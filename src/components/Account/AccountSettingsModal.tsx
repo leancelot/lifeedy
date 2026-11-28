@@ -939,7 +939,7 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
 
                 {/* Biometria para Finanças */}
                 <div className="p-3.5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="flex items-center gap-2.5 min-w-0 flex-1">
                     <div
                       className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
                         financeLockEnabled
@@ -949,7 +949,7 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
                     >
                       <Fingerprint className="w-4 h-4" />
                     </div>
-                    <div className="min-w-0">
+                    <div className="min-w-0 flex-1">
                       <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100 block">
                         Biometria em Finanças {financeLockEnabled ? '· Ativa' : ''}
                       </span>
@@ -982,77 +982,92 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
                 </div>
 
                 {/* Leitura Automática de Bancos */}
-                <div className="p-3.5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div
-                      className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                        bankListenerSupported && bankListenerPermission
-                          ? 'bg-emerald-100 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400'
-                          : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-500'
-                      }`}
-                    >
-                      {bankListenerSupported && bankListenerPermission ? (
-                        <ShieldCheck className="w-4 h-4" />
-                      ) : (
-                        <Smartphone className="w-4 h-4" />
-                      )}
+                <div className="p-3.5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 space-y-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-start gap-2.5 min-w-0 flex-1">
+                      <div
+                        className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 mt-0.5 ${
+                          bankListenerSupported && bankListenerPermission
+                            ? 'bg-emerald-100 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400'
+                            : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-500'
+                        }`}
+                      >
+                        {bankListenerSupported && bankListenerPermission ? (
+                          <ShieldCheck className="w-4 h-4" />
+                        ) : (
+                          <Smartphone className="w-4 h-4" />
+                        )}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100 block">
+                          Leitura Financeira{' '}
+                          {bankListenerSupported
+                            ? bankListenerPermission
+                              ? '· Ativa'
+                              : '· Inativa'
+                            : ''}
+                        </span>
+                        <span className="text-[11px] text-zinc-500 dark:text-zinc-400 block mt-0.5 leading-relaxed">
+                          {[
+                            bankCaptureSettings.captureBanksEnabled ? 'Bancos' : null,
+                            bankCaptureSettings.captureWalletEnabled ? 'Google Wallet' : null,
+                            bankCaptureSettings.captureSmsEnabled ? 'SMS' : null,
+                            bankCaptureSettings.manualApps.filter((a) => a.enabled).length > 0
+                              ? `${bankCaptureSettings.manualApps.filter((a) => a.enabled).length} manual(is)`
+                              : null,
+                            scheduledValueMessages.filter((m) => m.enabled).length > 0
+                              ? `${scheduledValueMessages.filter((m) => m.enabled).length} programada(s)`
+                              : null,
+                          ]
+                            .filter(Boolean)
+                            .join(' · ') || 'Fontes desativadas'}
+                        </span>
+                      </div>
                     </div>
-                    <div className="min-w-0">
-                      <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100 block">
-                        Leitura Financeira {bankListenerSupported ? (bankListenerPermission ? '· Ativa' : '· Inativa') : ''}
-                      </span>
-                      <span className="text-[11px] text-zinc-500 dark:text-zinc-400 block">
-                        {[
-                          bankCaptureSettings.captureBanksEnabled ? 'Bancos' : null,
-                          bankCaptureSettings.captureWalletEnabled ? 'Google Wallet' : null,
-                          bankCaptureSettings.captureSmsEnabled ? 'SMS' : null,
-                          bankCaptureSettings.manualApps.filter((a) => a.enabled).length > 0
-                            ? `${bankCaptureSettings.manualApps.filter((a) => a.enabled).length} manual(is)`
-                            : null,
-                          scheduledValueMessages.filter((m) => m.enabled).length > 0
-                            ? `${scheduledValueMessages.filter((m) => m.enabled).length} programada(s)`
-                            : null,
-                        ]
-                          .filter(Boolean)
-                          .join(' · ') || 'Fontes desativadas'}
-                      </span>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
-                    {onOpenBankCaptureInFinance && (
+
+                    {bankListenerSupported && (
                       <button
                         type="button"
-                        onClick={() => {
-                          hapticSelection();
-                          onClose();
-                          onOpenBankCaptureInFinance();
-                        }}
-                        className="pressable min-h-[40px] px-3 rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                        onClick={() => void refreshBankListenerPermission()}
+                        aria-label="Verificar permissão bancária"
+                        title="Verificar permissão bancária"
+                        className="pressable w-9 h-9 rounded-xl border border-zinc-200 dark:border-zinc-700 flex items-center justify-center text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer shrink-0"
                       >
-                        <span>Configurar em Finanças</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
+                        <RefreshCw className="w-3.5 h-3.5" />
                       </button>
                     )}
-                    {bankListenerSupported && (
-                      <>
+                  </div>
+
+                  {(onOpenBankCaptureInFinance || bankListenerSupported) && (
+                    <div className="pt-2.5 border-t border-zinc-100 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2">
+                      {onOpenBankCaptureInFinance ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            hapticSelection();
+                            onClose();
+                            onOpenBankCaptureInFinance();
+                          }}
+                          className="pressable min-h-[38px] px-3 rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                        >
+                          <span>Configurar em Finanças</span>
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </button>
+                      ) : (
+                        <span />
+                      )}
+
+                      {bankListenerSupported && (
                         <button
                           type="button"
                           onClick={() => void openBankListenerSettings()}
-                          className="pressable min-h-[40px] px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer whitespace-nowrap"
+                          className="pressable min-h-[38px] px-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer whitespace-nowrap ml-auto"
                         >
                           Permissão
                         </button>
-                        <button
-                          type="button"
-                          onClick={() => void refreshBankListenerPermission()}
-                          aria-label="Verificar permissão bancária"
-                          className="pressable w-10 h-10 rounded-xl border border-zinc-200 dark:border-zinc-700 flex items-center justify-center text-zinc-600 dark:text-zinc-300 cursor-pointer"
-                        >
-                          <RefreshCw className="w-3.5 h-3.5" />
-                        </button>
-                      </>
-                    )}
-                  </div>
+                      )}
+                    </div>
+                  )}
                 </div>
               </section>
 
