@@ -381,7 +381,7 @@ export const RichDraftModal: React.FC<RichDraftModalProps> = ({
                 onClose();
               }}
               aria-label="Fechar"
-              className="pressable w-9 h-9 rounded-full text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 flex items-center justify-center cursor-pointer"
+              className="pressable w-10 h-10 rounded-full text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-center cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -395,7 +395,7 @@ export const RichDraftModal: React.FC<RichDraftModalProps> = ({
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Título do rascunho (opcional)"
-            className="w-full h-11 px-3.5 text-sm font-semibold rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+            className="lifeedy-field font-semibold"
           />
 
           {/* Texto livre */}
@@ -404,7 +404,7 @@ export const RichDraftModal: React.FC<RichDraftModalProps> = ({
             value={content}
             onChange={(e) => setContent(e.target.value)}
             placeholder="Anote ideias, lembretes ou observações..."
-            className="w-full px-3.5 py-2.5 text-sm rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 resize-none"
+            className="lifeedy-field min-h-0 py-2.5 resize-none"
           />
 
           {/* Lista / Checklist */}
@@ -491,13 +491,13 @@ export const RichDraftModal: React.FC<RichDraftModalProps> = ({
                   }
                 }}
                 placeholder="Adicionar item à lista..."
-                className="flex-1 h-10 px-3 text-xs sm:text-sm rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 focus:outline-none"
+                className="lifeedy-field flex-1 min-h-0 h-10 text-xs sm:text-sm"
               />
               <button
                 type="button"
                 onClick={handleAddChecklistItem}
                 disabled={!newItemText.trim()}
-                className="pressable h-10 px-3 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 text-zinc-700 dark:text-zinc-200 text-xs font-semibold inline-flex items-center gap-1 disabled:opacity-40 cursor-pointer"
+                className="pressable h-10 px-3.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 text-zinc-700 dark:text-zinc-200 text-xs font-semibold inline-flex items-center gap-1 disabled:opacity-40 cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 <span>Item</span>

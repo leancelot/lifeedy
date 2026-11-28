@@ -101,15 +101,15 @@ export const NotificationCenterModal: React.FC<NotificationCenterModalProps> = (
             hapticSelection();
             onClose();
           }}
-          className="pressable absolute top-5 right-5 p-1.5 rounded-full text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
+          className="pressable absolute top-4 right-4 w-10 h-10 rounded-full text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-center cursor-pointer"
           aria-label="Fechar"
         >
           <X className="w-5 h-5" />
         </button>
 
         {/* Header */}
-        <div className="flex items-center gap-3 mb-5 pr-8">
-          <div className="w-11 h-11 rounded-2xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shadow-xs">
+        <div className="flex items-center gap-3 mb-5 pr-10">
+          <div className="w-11 h-11 rounded-2xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
             <BellRing className="w-5 h-5" />
           </div>
           <div>
@@ -153,7 +153,7 @@ export const NotificationCenterModal: React.FC<NotificationCenterModalProps> = (
               <button
                 type="button"
                 onClick={triggerTestNotification}
-                className="pressable min-h-[36px] px-2.5 py-1.5 rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-700 text-[11px] font-semibold text-zinc-700 dark:text-zinc-300 cursor-pointer"
+                className="pressable min-h-[40px] px-3 py-1.5 rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-700 text-xs font-semibold text-zinc-700 dark:text-zinc-300 cursor-pointer"
               >
                 Testar Alerta
               </button>
@@ -161,7 +161,7 @@ export const NotificationCenterModal: React.FC<NotificationCenterModalProps> = (
               <button
                 type="button"
                 onClick={enableNotifications}
-                className="pressable min-h-[36px] px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-xs cursor-pointer"
+                className="pressable min-h-[40px] px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-xs cursor-pointer"
               >
                 Ativar Agora
               </button>
@@ -175,9 +175,9 @@ export const NotificationCenterModal: React.FC<NotificationCenterModalProps> = (
           {(pendingBankNotifications.length > 0 || backupHealth.shouldRemind) && (
             <div className="space-y-2">
               {pendingBankNotifications.length > 0 && (
-                <div className="p-3.5 rounded-2xl bg-violet-50/70 dark:bg-violet-950/25 border border-violet-200/80 dark:border-violet-900/50 flex items-center justify-between gap-3">
+                <div className="p-3.5 rounded-2xl bg-indigo-50/55 dark:bg-indigo-950/20 border border-indigo-200/70 dark:border-indigo-900/50 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-8 h-8 rounded-xl bg-white dark:bg-zinc-800 text-violet-600 dark:text-violet-400 flex items-center justify-center shrink-0">
+                    <div className="w-9 h-9 rounded-xl bg-white dark:bg-zinc-800 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
                       {isFinanceLocked ? (
                         <Lock className="w-4 h-4" />
                       ) : (
@@ -203,7 +203,7 @@ export const NotificationCenterModal: React.FC<NotificationCenterModalProps> = (
                         onClose();
                         onOpenFinance();
                       }}
-                      className="pressable min-h-[36px] px-3 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer shrink-0 whitespace-nowrap"
+                      className="pressable min-h-[40px] px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer shrink-0 whitespace-nowrap"
                     >
                       <span>Revisar em Finanças</span>
                       <ArrowRight className="w-3 h-3" />
@@ -357,17 +357,23 @@ export const NotificationCenterModal: React.FC<NotificationCenterModalProps> = (
             </div>
 
             {notificationsList.length === 0 ? (
-              <div className="py-8 text-center text-zinc-400 dark:text-zinc-500 space-y-1">
-                <Bell className="w-8 h-8 mx-auto stroke-1 opacity-40 mb-1" />
-                <p className="text-xs font-medium">Nenhum alerta recente</p>
-                <p className="text-[11px]">Você será avisado quando houver prazos ou novidades.</p>
+              <div className="py-8 text-center space-y-2">
+                <div className="w-11 h-11 rounded-2xl bg-zinc-100 dark:bg-zinc-800 text-zinc-400 mx-auto flex items-center justify-center">
+                  <Bell className="w-5 h-5" />
+                </div>
+                <p className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+                  Nenhum alerta recente
+                </p>
+                <p className="text-xs text-zinc-500 dark:text-zinc-400 max-w-xs mx-auto leading-relaxed">
+                  Você será avisado quando houver prazos ou novidades.
+                </p>
               </div>
             ) : (
               <div className="space-y-2">
                 {notificationsList.map((notif) => (
                   <div
                     key={notif.id}
-                    className="p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-100 dark:border-zinc-800/80 flex items-start justify-between gap-3 group"
+                    className="p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200/70 dark:border-zinc-800 flex items-start justify-between gap-3 group"
                   >
                     <div className="min-w-0 space-y-0.5">
                       <div className="flex items-center gap-1.5">
@@ -389,8 +395,9 @@ export const NotificationCenterModal: React.FC<NotificationCenterModalProps> = (
                     <button
                       type="button"
                       onClick={() => dismissNotification(notif.id)}
+                      aria-label="Excluir notificação"
                       title="Excluir notificação"
-                      className="text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 p-1 rounded-lg opacity-60 hover:opacity-100 transition-opacity cursor-pointer shrink-0"
+                      className="pressable w-8 h-8 rounded-lg flex items-center justify-center text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-200/60 dark:hover:bg-zinc-700/60 cursor-pointer shrink-0"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
@@ -406,7 +413,7 @@ export const NotificationCenterModal: React.FC<NotificationCenterModalProps> = (
           <button
             type="button"
             onClick={onClose}
-            className="pressable min-h-[40px] px-4 py-2 rounded-xl text-xs font-semibold bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 transition-colors cursor-pointer"
+            className="pressable min-h-[44px] px-5 py-2 rounded-xl text-xs font-semibold bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 transition-colors cursor-pointer"
           >
             Fechar
           </button>

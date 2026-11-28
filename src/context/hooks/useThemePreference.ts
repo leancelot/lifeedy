@@ -29,7 +29,7 @@ export function useThemePreference() {
 
     const metaThemeColor = document.querySelector('meta[name="theme-color"]');
     if (metaThemeColor) {
-      metaThemeColor.setAttribute('content', isDark ? '#1C1715' : '#FAF6F1');
+      metaThemeColor.setAttribute('content', isDark ? '#141110' : '#FAF6F1');
     }
 
     try {

@@ -283,7 +283,7 @@ export const EncryptedBackupExportModal: React.FC<EncryptedBackupExportModalProp
           onClick={onClose}
           disabled={isExporting}
           aria-label="Fechar"
-          className="pressable absolute top-4 right-4 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 cursor-pointer"
+          className="pressable absolute top-4 right-4 w-10 h-10 flex items-center justify-center rounded-full text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
         >
           <X className="w-5 h-5" />
         </button>
@@ -310,12 +310,12 @@ export const EncryptedBackupExportModal: React.FC<EncryptedBackupExportModalProp
             </span>
           </div>
 
-          <div className="space-y-1">
+          <div className="space-y-1.5">
             <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
               Senha de proteção *
             </label>
             <div className="relative">
-              <Lock className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Lock className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type={showPass ? 'text' : 'password'}
                 required
@@ -324,20 +324,20 @@ export const EncryptedBackupExportModal: React.FC<EncryptedBackupExportModalProp
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Mínimo 4 caracteres (recomendado 6+)"
-                className="w-full h-11 pl-10 pr-11 text-sm rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                className="lifeedy-field pl-10 pr-11"
               />
               <button
                 type="button"
                 onClick={() => setShowPass((p) => !p)}
                 aria-label={showPass ? 'Ocultar senha' : 'Mostrar senha'}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-zinc-400 hover:text-zinc-600 cursor-pointer"
+                className="pressable absolute right-1.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-lg flex items-center justify-center text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-pointer"
               >
                 {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
             </div>
           </div>
 
-          <div className="space-y-1">
+          <div className="space-y-1.5">
             <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
               Confirmar senha *
             </label>
@@ -348,7 +348,7 @@ export const EncryptedBackupExportModal: React.FC<EncryptedBackupExportModalProp
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="Repita a senha"
-              className="w-full h-11 px-3.5 text-sm rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+              className="lifeedy-field"
             />
           </div>
 
@@ -363,12 +363,12 @@ export const EncryptedBackupExportModal: React.FC<EncryptedBackupExportModalProp
             </div>
           )}
 
-          <div className="pt-2 flex flex-wrap justify-end gap-2 border-t border-zinc-100 dark:border-zinc-800">
+          <div className="pt-3 flex flex-wrap justify-end gap-2 border-t border-zinc-100 dark:border-zinc-800">
             <button
               type="button"
               onClick={onClose}
               disabled={isExporting}
-              className="min-h-[44px] px-4 rounded-xl text-xs font-medium text-zinc-600 dark:text-zinc-300 cursor-pointer"
+              className="pressable min-h-[44px] px-4 rounded-xl text-xs font-medium text-zinc-700 dark:text-zinc-300 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 cursor-pointer"
             >
               Cancelar
             </button>
@@ -484,7 +484,7 @@ export const BackupImportModal: React.FC<BackupImportModalProps> = ({
           onClick={onClose}
           disabled={isImporting}
           aria-label="Fechar"
-          className="pressable absolute top-4 right-4 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 cursor-pointer"
+          className="pressable absolute top-4 right-4 w-10 h-10 flex items-center justify-center rounded-full text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
         >
           <X className="w-5 h-5" />
         </button>
@@ -532,12 +532,12 @@ export const BackupImportModal: React.FC<BackupImportModalProps> = ({
               </div>
 
               {inspection.format === 'encrypted' && (
-                <div className="space-y-1">
+                <div className="space-y-1.5">
                   <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
                     Senha do arquivo *
                   </label>
                   <div className="relative">
-                    <Lock className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <Lock className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       type={showPass ? 'text' : 'password'}
                       required
@@ -545,13 +545,13 @@ export const BackupImportModal: React.FC<BackupImportModalProps> = ({
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="Digite a senha usada ao exportar"
-                      className="w-full h-11 pl-10 pr-11 text-sm rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                      className="lifeedy-field pl-10 pr-11"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPass((p) => !p)}
                       aria-label={showPass ? 'Ocultar senha' : 'Mostrar senha'}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-zinc-400 hover:text-zinc-600 cursor-pointer"
+                      className="pressable absolute right-1.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-lg flex items-center justify-center text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-pointer"
                     >
                       {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
@@ -574,12 +574,12 @@ export const BackupImportModal: React.FC<BackupImportModalProps> = ({
             </div>
           )}
 
-          <div className="pt-2 flex justify-end gap-2 border-t border-zinc-100 dark:border-zinc-800">
+          <div className="pt-3 flex justify-end gap-2 border-t border-zinc-100 dark:border-zinc-800">
             <button
               type="button"
               onClick={onClose}
               disabled={isImporting}
-              className="min-h-[44px] px-4 rounded-xl text-xs font-medium text-zinc-600 dark:text-zinc-300 cursor-pointer"
+              className="pressable min-h-[44px] px-4 rounded-xl text-xs font-medium text-zinc-700 dark:text-zinc-300 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 cursor-pointer"
             >
               Cancelar
             </button>
@@ -905,7 +905,7 @@ export const IncomingFileCoordinator: React.FC<IncomingFileCoordinatorProps> = (
               type="button"
               onClick={() => setPendingIcsFile(null)}
               aria-label="Fechar"
-              className="pressable absolute top-4 right-4 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 cursor-pointer"
+              className="pressable absolute top-4 right-4 w-10 h-10 flex items-center justify-center rounded-full text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -938,7 +938,7 @@ export const IncomingFileCoordinator: React.FC<IncomingFileCoordinatorProps> = (
               <button
                 type="button"
                 onClick={() => setPendingIcsFile(null)}
-                className="min-h-[44px] px-4 rounded-xl text-xs font-medium text-zinc-600 dark:text-zinc-300 cursor-pointer"
+                className="pressable min-h-[44px] px-4 rounded-xl text-xs font-medium text-zinc-700 dark:text-zinc-300 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 cursor-pointer"
               >
                 Cancelar
               </button>
@@ -973,7 +973,7 @@ export const IncomingFileCoordinator: React.FC<IncomingFileCoordinatorProps> = (
               type="button"
               onClick={() => setPendingImageFile(null)}
               aria-label="Fechar"
-              className="pressable absolute top-4 right-4 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 cursor-pointer"
+              className="pressable absolute top-4 right-4 w-10 h-10 flex items-center justify-center rounded-full text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -1004,7 +1004,7 @@ export const IncomingFileCoordinator: React.FC<IncomingFileCoordinatorProps> = (
               <button
                 type="button"
                 onClick={() => setPendingImageFile(null)}
-                className="min-h-[44px] px-4 rounded-xl text-xs font-medium text-zinc-600 dark:text-zinc-300 cursor-pointer"
+                className="pressable min-h-[44px] px-4 rounded-xl text-xs font-medium text-zinc-700 dark:text-zinc-300 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 cursor-pointer"
               >
                 Cancelar
               </button>
@@ -1037,7 +1037,7 @@ export const IncomingFileCoordinator: React.FC<IncomingFileCoordinatorProps> = (
               type="button"
               onClick={() => setPendingSharedText(null)}
               aria-label="Fechar"
-              className="pressable absolute top-4 right-4 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 cursor-pointer"
+              className="pressable absolute top-4 right-4 w-10 h-10 flex items-center justify-center rounded-full text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>

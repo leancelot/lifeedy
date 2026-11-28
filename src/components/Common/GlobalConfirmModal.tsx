@@ -36,14 +36,14 @@ export const GlobalConfirmModal: React.FC<GlobalConfirmModalProps> = ({ config, 
     >
       <div className="w-full sm:max-w-md bg-white dark:bg-zinc-900 border-t sm:border border-zinc-200 dark:border-zinc-800 rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 sm:p-6 pb-[max(1.25rem,env(safe-area-inset-bottom,0px))] sm:pb-6 keyboard-modal-sheet overflow-y-auto relative animate-bottom-sheet">
         <div className="sm:hidden w-10 h-1 rounded-full bg-zinc-300 dark:bg-zinc-700 mx-auto mb-3 shrink-0" />
-        <h3 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+        <h3 className="text-lg font-bold text-balance text-zinc-900 dark:text-zinc-100">
           {config.title}
         </h3>
-        <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
+        <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
           {config.message}
         </p>
         {config.details && config.details.length > 0 && (
-          <div className="mt-3 p-3 bg-zinc-50 dark:bg-zinc-800/60 rounded-xl text-xs text-zinc-600 dark:text-zinc-400 space-y-1">
+          <div className="mt-3 p-3 bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200/70 dark:border-zinc-800 rounded-2xl text-xs text-zinc-600 dark:text-zinc-400 space-y-1">
             {config.details.map((d, i) => (
               <div key={i}>• {d}</div>
             ))}
@@ -57,7 +57,7 @@ export const GlobalConfirmModal: React.FC<GlobalConfirmModalProps> = ({ config, 
               onClose();
             }}
             disabled={config.isProcessing}
-            className="pressable min-h-[40px] px-4 py-2 rounded-xl text-sm font-medium text-zinc-700 dark:text-zinc-300 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 cursor-pointer"
+            className="pressable min-h-[44px] px-4 py-2 rounded-xl text-sm font-medium text-zinc-700 dark:text-zinc-300 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 cursor-pointer"
           >
             Cancelar
           </button>
@@ -65,7 +65,7 @@ export const GlobalConfirmModal: React.FC<GlobalConfirmModalProps> = ({ config, 
             type="button"
             onClick={config.onConfirm}
             disabled={config.isProcessing}
-            className={`pressable min-h-[40px] px-4 py-2 rounded-xl text-sm font-medium text-white shadow-xs cursor-pointer ${
+            className={`pressable min-h-[44px] px-5 py-2 rounded-xl text-sm font-semibold text-white shadow-xs cursor-pointer ${
               config.isDestructive
                 ? 'bg-rose-600 hover:bg-rose-700'
                 : 'bg-indigo-600 hover:bg-indigo-700'

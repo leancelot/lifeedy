@@ -245,7 +245,7 @@ export const BankCaptureConfigModal: React.FC<BankCaptureConfigModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Fechar configurações de captura"
-            className="pressable p-2 rounded-full text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-pointer shrink-0"
+            className="pressable w-10 h-10 rounded-full text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-center cursor-pointer shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
@@ -421,7 +421,7 @@ export const BankCaptureConfigModal: React.FC<BankCaptureConfigModalProps> = ({
                   Apps manuais configurados ({bankCaptureSettings.manualApps.length})
                 </h3>
                 {bankCaptureSettings.manualApps.length === 0 ? (
-                  <p className="text-xs text-zinc-500 dark:text-zinc-400 py-3 px-3.5 rounded-xl border border-dashed border-zinc-200 dark:border-zinc-800">
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400 py-3.5 px-4 rounded-xl bg-zinc-50/70 dark:bg-zinc-800/40 border border-zinc-200/80 dark:border-zinc-800">
                     Nenhum aplicativo manual ativado ainda. Selecione uma sugestão, escolha um app instalado ou informe o pacote abaixo.
                   </p>
                 ) : (
@@ -524,13 +524,13 @@ export const BankCaptureConfigModal: React.FC<BankCaptureConfigModalProps> = ({
                   </div>
 
                   <div className="relative">
-                    <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />
+                    <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 pointer-events-none" />
                     <input
                       type="text"
                       value={appSearch}
                       onChange={(e) => setAppSearch(e.target.value)}
                       placeholder="Buscar app instalado ou pacote..."
-                      className="w-full pl-8 pr-3 py-2 text-xs rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+                      className="lifeedy-field min-h-0 h-10 pl-8 pr-3 text-xs"
                     />
                   </div>
 
@@ -606,7 +606,7 @@ export const BankCaptureConfigModal: React.FC<BankCaptureConfigModalProps> = ({
                     value={customAppLabel}
                     onChange={(e) => setCustomAppLabel(e.target.value)}
                     placeholder="Nome (ex.: Mercado Livre)"
-                    className="px-3 py-2 text-xs rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+                    className="lifeedy-field min-h-0 h-10 text-xs bg-white dark:bg-zinc-900"
                   />
                   <input
                     type="text"
@@ -616,7 +616,7 @@ export const BankCaptureConfigModal: React.FC<BankCaptureConfigModalProps> = ({
                       if (manualAppError) setManualAppError(null);
                     }}
                     placeholder="Pacote (ex.: com.mercadolibre)"
-                    className="px-3 py-2 text-xs font-mono rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+                    className="lifeedy-field min-h-0 h-10 text-xs font-mono bg-white dark:bg-zinc-900"
                   />
                 </div>
                 {manualAppError && (
@@ -624,7 +624,7 @@ export const BankCaptureConfigModal: React.FC<BankCaptureConfigModalProps> = ({
                 )}
                 <button
                   type="submit"
-                  className="pressable px-3.5 py-2 rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                  className="pressable min-h-[40px] px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Adicionar app manual</span>
@@ -655,7 +655,7 @@ export const BankCaptureConfigModal: React.FC<BankCaptureConfigModalProps> = ({
                       value={schedTitle}
                       onChange={(e) => setSchedTitle(e.target.value)}
                       placeholder="Ex.: Aluguel Apartamento"
-                      className="w-full px-3 py-2 text-xs rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+                      className="lifeedy-field min-h-0 h-10 text-xs bg-white dark:bg-zinc-900"
                     />
                   </div>
                   <div>
@@ -669,7 +669,7 @@ export const BankCaptureConfigModal: React.FC<BankCaptureConfigModalProps> = ({
                       value={schedAmount}
                       onChange={(e) => setSchedAmount(e.target.value)}
                       placeholder="Ex.: 1850,00"
-                      className="w-full px-3 py-2 text-xs rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+                      className="lifeedy-field min-h-0 h-10 text-xs font-mono tabular-nums bg-white dark:bg-zinc-900"
                     />
                   </div>
                 </div>
@@ -683,7 +683,7 @@ export const BankCaptureConfigModal: React.FC<BankCaptureConfigModalProps> = ({
                     value={schedMessageText}
                     onChange={(e) => handleSchedMessageChange(e.target.value)}
                     placeholder="Ex.: Pagar Pix do aluguel R$ 1.850,00 para Imobiliária"
-                    className="w-full px-3 py-2 text-xs rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+                    className="lifeedy-field min-h-0 h-10 text-xs bg-white dark:bg-zinc-900"
                   />
                 </div>
 
@@ -695,7 +695,7 @@ export const BankCaptureConfigModal: React.FC<BankCaptureConfigModalProps> = ({
                     <select
                       value={schedType}
                       onChange={(e) => setSchedType(e.target.value as TransactionType)}
-                      className="w-full px-2.5 py-2 text-xs rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+                      className="lifeedy-field min-h-0 h-10 px-2.5 text-xs bg-white dark:bg-zinc-900"
                     >
                       <option value="despesa">Despesa</option>
                       <option value="receita">Receita</option>
@@ -709,7 +709,7 @@ export const BankCaptureConfigModal: React.FC<BankCaptureConfigModalProps> = ({
                     <select
                       value={schedCategory}
                       onChange={(e) => setSchedCategory(e.target.value as FinanceCategory)}
-                      className="w-full px-2.5 py-2 text-xs rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+                      className="lifeedy-field min-h-0 h-10 px-2.5 text-xs bg-white dark:bg-zinc-900"
                     >
                       {CATEGORY_OPTIONS.map((c) => (
                         <option key={c.value} value={c.value}>
@@ -730,7 +730,7 @@ export const BankCaptureConfigModal: React.FC<BankCaptureConfigModalProps> = ({
                           e.target.value as NonNullable<Transaction['paymentMethod']>
                         )
                       }
-                      className="w-full px-2.5 py-2 text-xs rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+                      className="lifeedy-field min-h-0 h-10 px-2.5 text-xs bg-white dark:bg-zinc-900"
                     >
                       <option value="pix">Pix</option>
                       <option value="cartao_credito">Cartão de Crédito</option>
@@ -749,7 +749,7 @@ export const BankCaptureConfigModal: React.FC<BankCaptureConfigModalProps> = ({
                     <select
                       value={schedFrequency}
                       onChange={(e) => setSchedFrequency(e.target.value as 'monthly' | 'once')}
-                      className="w-full px-2.5 py-2 text-xs rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+                      className="lifeedy-field min-h-0 h-10 px-2.5 text-xs bg-white dark:bg-zinc-900"
                     >
                       <option value="monthly">Mensal</option>
                       <option value="once">Data única</option>
@@ -767,7 +767,7 @@ export const BankCaptureConfigModal: React.FC<BankCaptureConfigModalProps> = ({
                         max={31}
                         value={schedDayOfMonth}
                         onChange={(e) => setSchedDayOfMonth(e.target.value)}
-                        className="w-full px-2.5 py-2 text-xs rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+                        className="lifeedy-field min-h-0 h-10 px-2.5 text-xs font-mono tabular-nums bg-white dark:bg-zinc-900"
                       />
                     </div>
                   ) : (
@@ -779,7 +779,7 @@ export const BankCaptureConfigModal: React.FC<BankCaptureConfigModalProps> = ({
                         type="date"
                         value={schedSpecificDate}
                         onChange={(e) => setSchedSpecificDate(e.target.value)}
-                        className="w-full px-2.5 py-2 text-xs rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+                        className="lifeedy-field min-h-0 h-10 px-2.5 text-xs font-mono tabular-nums bg-white dark:bg-zinc-900"
                       />
                     </div>
                   )}
@@ -792,7 +792,7 @@ export const BankCaptureConfigModal: React.FC<BankCaptureConfigModalProps> = ({
                       type="time"
                       value={schedTimeOfDay}
                       onChange={(e) => setSchedTimeOfDay(e.target.value)}
-                      className="w-full px-2.5 py-2 text-xs rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+                      className="lifeedy-field min-h-0 h-10 px-2.5 text-xs font-mono tabular-nums bg-white dark:bg-zinc-900"
                     />
                   </div>
                 </div>
@@ -805,7 +805,7 @@ export const BankCaptureConfigModal: React.FC<BankCaptureConfigModalProps> = ({
 
                 <button
                   type="submit"
-                  className="pressable w-full sm:w-auto px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="pressable w-full sm:w-auto min-h-[40px] px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <BellRing className="w-3.5 h-3.5" />
                   <span>Salvar mensagem programada</span>
@@ -818,7 +818,7 @@ export const BankCaptureConfigModal: React.FC<BankCaptureConfigModalProps> = ({
                   Mensagens cadastradas ({scheduledValueMessages.length})
                 </h3>
                 {scheduledValueMessages.length === 0 ? (
-                  <p className="text-xs text-zinc-500 dark:text-zinc-400 py-3 px-3.5 rounded-xl border border-dashed border-zinc-200 dark:border-zinc-800">
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400 py-3.5 px-4 rounded-xl bg-zinc-50/70 dark:bg-zinc-800/40 border border-zinc-200/80 dark:border-zinc-800">
                     Nenhuma mensagem programada com valor cadastrada ainda.
                   </p>
                 ) : (

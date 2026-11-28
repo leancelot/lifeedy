@@ -53,9 +53,10 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
       >
         <div className="sm:hidden w-10 h-1 rounded-full bg-zinc-300 dark:bg-zinc-700 mx-auto mb-3 shrink-0" />
         <button
+          type="button"
           onClick={onCancel}
           disabled={isProcessing}
-          className="pressable absolute top-4 right-4 p-1.5 rounded-full text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
+          className="pressable absolute top-4 right-4 w-10 h-10 rounded-full text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-center cursor-pointer"
           aria-label="Fechar"
         >
           <X className="w-5 h-5" />
@@ -105,7 +106,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
               onCancel();
             }}
             disabled={isProcessing}
-            className="pressable min-h-[40px] px-4 py-2 rounded-xl text-sm font-medium text-zinc-700 dark:text-zinc-300 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 cursor-pointer"
+            className="pressable min-h-[44px] px-4 py-2 rounded-xl text-sm font-medium text-zinc-700 dark:text-zinc-300 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 cursor-pointer"
           >
             {cancelText}
           </button>
@@ -113,7 +114,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
             type="button"
             onClick={onConfirm}
             disabled={isProcessing}
-            className={`pressable min-h-[40px] px-4 py-2 rounded-xl text-sm font-medium text-white shadow-xs flex items-center gap-2 cursor-pointer ${
+            className={`pressable min-h-[44px] px-5 py-2 rounded-xl text-sm font-semibold text-white shadow-xs flex items-center gap-2 cursor-pointer ${
               isDestructive
                 ? 'bg-rose-600 hover:bg-rose-700 focus:ring-2 focus:ring-rose-500/20'
                 : 'bg-indigo-600 hover:bg-indigo-700 focus:ring-2 focus:ring-indigo-500/20'

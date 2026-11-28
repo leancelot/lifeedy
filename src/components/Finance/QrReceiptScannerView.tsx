@@ -296,7 +296,7 @@ export const QrReceiptScannerView: React.FC<QrReceiptScannerViewProps> = ({
               <button
                 type="button"
                 onClick={() => void openAndroidPermissionSettings('appDetails')}
-                className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold cursor-pointer"
+                className="pressable min-h-[38px] px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold cursor-pointer"
               >
                 Abrir ajustes de câmera
               </button>
@@ -311,12 +311,12 @@ export const QrReceiptScannerView: React.FC<QrReceiptScannerViewProps> = ({
           type="button"
           disabled={isReadingFileQr}
           onClick={() => fileInputRef.current?.click()}
-          className="pressable flex-1 flex items-center justify-center gap-2 py-2.5 px-3 min-h-[42px] rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/70 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 text-xs font-semibold cursor-pointer disabled:opacity-60"
+          className="pressable flex-1 flex items-center justify-center gap-2 py-2.5 px-3 min-h-[44px] rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/70 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 text-xs font-semibold cursor-pointer disabled:opacity-60"
         >
           {isReadingFileQr ? (
-            <Loader2 className="w-4 h-4 animate-spin text-emerald-600" />
+            <Loader2 className="w-4 h-4 animate-spin text-indigo-600 dark:text-indigo-400" />
           ) : (
-            <ImageIcon className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+            <ImageIcon className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
           )}
           <span>{isReadingFileQr ? 'Lendo QR da imagem...' : 'Ler QR Code de uma Foto'}</span>
         </button>
@@ -327,7 +327,7 @@ export const QrReceiptScannerView: React.FC<QrReceiptScannerViewProps> = ({
             stopCameraStream();
             onBackToUpload();
           }}
-          className="pressable py-2.5 px-3.5 min-h-[42px] rounded-2xl border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-semibold cursor-pointer whitespace-nowrap"
+          className="pressable py-2.5 px-4 min-h-[44px] rounded-2xl border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-semibold cursor-pointer whitespace-nowrap"
         >
           Voltar
         </button>
@@ -348,10 +348,10 @@ export const QrReceiptScannerView: React.FC<QrReceiptScannerViewProps> = ({
       {/* Manual URL / 44-digit Access Key Form */}
       <form
         onSubmit={handleManualSubmit}
-        className="p-3.5 rounded-2xl bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200/80 dark:border-zinc-700/80 space-y-2.5"
+        className="p-3.5 rounded-2xl bg-zinc-50/70 dark:bg-zinc-800/40 border border-zinc-200/80 dark:border-zinc-700/80 space-y-2.5"
       >
         <label className="flex items-center gap-1.5 text-xs font-semibold text-zinc-700 dark:text-zinc-200">
-          <KeyRound className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+          <KeyRound className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
           <span>Ou cole a URL da NFC-e / chave de 44 dígitos</span>
         </label>
         <div className="flex gap-2">
@@ -363,11 +363,11 @@ export const QrReceiptScannerView: React.FC<QrReceiptScannerViewProps> = ({
               if (manualError) setManualError(null);
             }}
             placeholder="https://...fazenda...gov.br/... ou 44 dígitos"
-            className="flex-1 min-w-0 px-3 py-2 text-xs rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
+            className="lifeedy-field flex-1 min-w-0 min-h-0 h-10 text-xs bg-white dark:bg-zinc-900"
           />
           <button
             type="submit"
-            className="pressable px-3.5 py-2 min-h-[38px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+            className="pressable px-4 py-2 min-h-[40px] rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shrink-0"
           >
             <Search className="w-3.5 h-3.5" />
             <span>Consultar</span>

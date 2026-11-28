@@ -184,6 +184,13 @@ export async function fetchSefazQrPageNative(url: string): Promise<NativeSefazPa
   return OfflineReceiptOcrNative.fetchSefazQrPage({ url });
 }
 
+function resolveLocalTesseractAsset(assetPath: string): string {
+  if (typeof window !== 'undefined' && window.location?.origin && window.location.origin !== 'null') {
+    return `${window.location.origin}${assetPath}`;
+  }
+  return assetPath;
+}
+
 export async function extractReceiptTextOffline(imageBase64: string): Promise<OfflineOcrResult> {
   if (isNativeAndroidOcrAvailable()) {
     const res = await OfflineReceiptOcrNative.recognizeText({ imageBase64 });
@@ -196,30 +203,61 @@ export async function extractReceiptTextOffline(imageBase64: string): Promise<Of
     };
   }
 
-  // Web contingency: lazy-load tesseract.js + optional native browser BarcodeDetector
-  const [{ createWorker }, webQrCodes] = await Promise.all([
-    import('tesseract.js'),
-    detectWebQrCodes(imageBase64),
-  ]);
-  let worker: Awaited<ReturnType<typeof createWorker>> | null = null;
+  // Web contingency: detect QR codes first (pure local JS, zero external assets)
+  const webQrCodes = await detectWebQrCodes(imageBase64);
+  const qrParsed = extractBestQrFromList(webQrCodes);
+
+  let extractedText = '';
+  let ocrError: unknown = null;
+
   try {
+    const { createWorker, OEM } = await import('tesseract.js');
+    const workerOptions = {
+      workerPath: resolveLocalTesseractAsset('/tesseract/worker.min.js'),
+      corePath: resolveLocalTesseractAsset('/tesseract/tesseract-core-lstm.wasm.js'),
+      workerBlobURL: false,
+      errorHandler: () => {
+        // Prevent uncaught async throws inside worker.onmessage; promise rejections are caught below
+      },
+    };
+
+    let worker: Awaited<ReturnType<typeof createWorker>> | null = null;
     try {
-      worker = await createWorker('por');
-    } catch {
-      worker = await createWorker('eng');
+      try {
+        worker = await createWorker('por', OEM.LSTM_ONLY, workerOptions);
+      } catch {
+        worker = await createWorker('eng', OEM.LSTM_ONLY, workerOptions);
+      }
+      const result = await worker.recognize(imageBase64);
+      extractedText = (result?.data?.text || '').trim();
+    } finally {
+      if (worker) {
+        await worker.terminate().catch(() => {});
+      }
     }
-    const result = await worker.recognize(imageBase64);
+  } catch (err) {
+    ocrError = err;
+  }
+
+  if (extractedText || webQrCodes.length > 0) {
     return {
-      text: (result?.data?.text || '').trim(),
+      text: extractedText,
       engine: 'web-tesseract',
       qrCodes: webQrCodes,
-      qrParsed: extractBestQrFromList(webQrCodes),
+      qrParsed,
     };
-  } finally {
-    if (worker) {
-      await worker.terminate().catch(() => {});
-    }
   }
+
+  if (ocrError) {
+    throw ocrError;
+  }
+
+  return {
+    text: '',
+    engine: 'web-tesseract',
+    qrCodes: webQrCodes,
+    qrParsed,
+  };
 }
 
 function parseOcrCurrency(raw: string): number | null {

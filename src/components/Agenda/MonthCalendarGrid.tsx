@@ -32,13 +32,13 @@ export const MonthCalendarGrid: React.FC<MonthCalendarGridProps> = ({
   );
 
   return (
-    <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-3 sm:p-5 space-y-3">
+    <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-3 sm:p-5 space-y-3 shadow-[0_1px_2px_rgba(28,23,21,0.04)]">
       {/* Cabeçalho dos dias da semana */}
       <div className="grid grid-cols-7 gap-1 text-center">
         {WEEKDAY_HEADERS.map((wd) => (
           <div
             key={wd}
-            className="py-1 text-[11px] font-semibold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider"
+            className="py-1 text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 tracking-wide"
           >
             {wd}
           </div>
@@ -63,13 +63,13 @@ export const MonthCalendarGrid: React.FC<MonthCalendarGridProps> = ({
               }}
               aria-label={`Selecionar ${cell.dateStr}`}
               aria-pressed={isSelected}
-              className={`pressable min-h-[52px] sm:min-h-[64px] p-1 sm:p-1.5 rounded-2xl border flex flex-col items-center justify-between transition-colors cursor-pointer ${
+              className={`pressable min-h-[54px] sm:min-h-[64px] p-1 sm:p-1.5 rounded-2xl border flex flex-col items-center justify-between transition-colors cursor-pointer ${
                 isSelected
                   ? 'bg-indigo-600 border-indigo-600 text-white'
                   : isToday
-                  ? 'bg-indigo-50/80 dark:bg-indigo-950/40 border-indigo-300 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300'
+                  ? 'bg-indigo-50/80 dark:bg-indigo-950/40 border-indigo-300 dark:border-indigo-700 text-indigo-700 dark:text-indigo-300'
                   : cell.inCurrentMonth
-                  ? 'bg-zinc-50/60 dark:bg-zinc-800/40 border-zinc-200/70 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+                  ? 'bg-zinc-50/70 dark:bg-zinc-800/40 border-zinc-200/70 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800'
                   : 'bg-transparent border-transparent text-zinc-400 dark:text-zinc-600 hover:bg-zinc-50 dark:hover:bg-zinc-800/30'
               }`}
             >

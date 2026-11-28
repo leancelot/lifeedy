@@ -15,6 +15,7 @@ import {
   Edit3,
   Gift,
   MapPin,
+  MoreHorizontal,
   Pause,
   Play,
   Plus,
@@ -139,7 +140,9 @@ export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({
   const [icsFeedback, setIcsFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(
     null
   );
+  const [isAgendaMenuOpen, setIsAgendaMenuOpen] = useState(false);
   const icsFileInputRef = useRef<HTMLInputElement>(null);
+  const agendaMenuRef = useRef<HTMLDivElement>(null);
 
   // Modals
   const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
@@ -191,6 +194,31 @@ export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({
     setIsEditingEvent(false);
     return true;
   });
+
+  useBackHandler(isAgendaMenuOpen, () => {
+    setIsAgendaMenuOpen(false);
+    return true;
+  });
+
+  useEffect(() => {
+    if (!isAgendaMenuOpen) return;
+    const handlePointerDown = (event: MouseEvent) => {
+      if (agendaMenuRef.current && !agendaMenuRef.current.contains(event.target as Node)) {
+        setIsAgendaMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsAgendaMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isAgendaMenuOpen]);
 
   // Create Task state (no fictitious examples)
   const [newTitle, setNewTitle] = useState('');
@@ -686,22 +714,26 @@ export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({
     return (
       <div
         key={`task-${task.id}`}
-        className={`bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 rounded-2xl ${
+        className={`bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-[0_1px_2px_rgba(28,23,21,0.04)] ${
           compact ? 'p-3' : 'p-4'
         } transition-opacity ${task.completed ? 'opacity-60' : ''}`}
       >
-        <div className="flex items-start gap-3">
+        <div className="flex items-start gap-2">
           <button
             type="button"
             onClick={() => toggleTaskCompletion(task.id)}
             aria-label={task.completed ? 'Desmarcar tarefa' : 'Concluir tarefa'}
-            className={`pressable mt-0.5 min-w-[24px] min-h-[24px] w-6 h-6 rounded-lg flex items-center justify-center border cursor-pointer shrink-0 ${
-              task.completed
-                ? 'bg-emerald-600 border-emerald-600 text-white animate-check-pop'
-                : 'border-zinc-300 dark:border-zinc-700 hover:border-indigo-500 text-transparent'
-            }`}
+            className="pressable -ml-1.5 -mt-1.5 min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center cursor-pointer shrink-0 hover:bg-zinc-100/70 dark:hover:bg-zinc-800/60"
           >
-            <Check className="w-3.5 h-3.5 stroke-[3]" />
+            <span
+              className={`w-6 h-6 rounded-lg flex items-center justify-center border transition-colors ${
+                task.completed
+                  ? 'bg-emerald-600 border-emerald-600 text-white animate-check-pop'
+                  : 'border-zinc-300 dark:border-zinc-700 hover:border-indigo-500 text-transparent'
+              }`}
+            >
+              <Check className="w-3.5 h-3.5 stroke-[3]" />
+            </span>
           </button>
 
           <div className="flex-1 min-w-0">
@@ -786,21 +818,21 @@ export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({
             )}
 
             {/* Action row */}
-            <div className="flex flex-wrap items-center gap-3 mt-2.5 pt-2 border-t border-zinc-100 dark:border-zinc-800/80 text-xs">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 mt-2.5 pt-2 border-t border-zinc-100 dark:border-zinc-800/80 text-xs">
               {!task.completed && (
                 <>
                   <button
                     type="button"
                     onClick={() => snoozeTaskToTomorrow(task.id)}
                     title="Adiar tarefa para amanhã"
-                    className="pressable inline-flex items-center gap-1 text-zinc-600 dark:text-zinc-300 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium cursor-pointer"
+                    className="pressable min-h-[32px] inline-flex items-center gap-1 text-zinc-600 dark:text-zinc-300 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium cursor-pointer"
                   >
                     <CalendarClock className="w-3.5 h-3.5" />
                     <span>+1 dia</span>
                   </button>
                   <label
                     title="Mover tarefa para outra data"
-                    className="pressable relative inline-flex items-center gap-1 text-zinc-600 dark:text-zinc-300 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium cursor-pointer"
+                    className="pressable relative min-h-[32px] inline-flex items-center gap-1 text-zinc-600 dark:text-zinc-300 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium cursor-pointer"
                   >
                     <Calendar className="w-3.5 h-3.5" />
                     <span>Mover</span>
@@ -823,7 +855,7 @@ export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({
                 <button
                   type="button"
                   onClick={() => scheduleTaskInCalendar(task)}
-                  className="pressable inline-flex items-center gap-1 text-indigo-600 dark:text-indigo-400 hover:underline font-medium cursor-pointer"
+                  className="pressable min-h-[32px] inline-flex items-center gap-1 text-indigo-600 dark:text-indigo-400 hover:underline font-medium cursor-pointer"
                 >
                   <CalendarPlus className="w-3.5 h-3.5" />
                   <span>Agendar</span>
@@ -837,7 +869,7 @@ export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({
                   setTimerSeconds(25 * 60);
                   setIsTimerRunning(true);
                 }}
-                className="pressable inline-flex items-center gap-1 text-zinc-600 dark:text-zinc-300 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium cursor-pointer"
+                className="pressable min-h-[32px] inline-flex items-center gap-1 text-zinc-600 dark:text-zinc-300 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium cursor-pointer"
               >
                 <Play className="w-3 h-3" />
                 <span>Foco</span>
@@ -845,7 +877,7 @@ export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({
               <button
                 type="button"
                 onClick={() => openEditModal(task)}
-                className="pressable inline-flex items-center gap-1 text-zinc-600 dark:text-zinc-300 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium cursor-pointer"
+                className="pressable min-h-[32px] inline-flex items-center gap-1 text-zinc-600 dark:text-zinc-300 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium cursor-pointer"
               >
                 <Edit3 className="w-3 h-3" />
                 <span>Editar</span>
@@ -854,7 +886,7 @@ export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({
                 type="button"
                 onClick={() => deleteTask(task.id)}
                 aria-label="Excluir tarefa"
-                className="pressable ml-auto inline-flex items-center gap-1 text-zinc-400 hover:text-rose-500 cursor-pointer p-1"
+                className="pressable ml-auto w-9 h-9 rounded-lg inline-flex items-center justify-center text-zinc-400 hover:text-rose-500 hover:bg-rose-50/70 dark:hover:bg-rose-950/30 cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
               </button>
@@ -898,12 +930,20 @@ export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({
             openEventDetails(ev);
           }
         }}
-        className={`bg-indigo-50/50 dark:bg-indigo-950/20 hover:bg-indigo-50 dark:hover:bg-indigo-950/35 border border-indigo-200/70 dark:border-indigo-900/50 rounded-2xl ${
+        className={`bg-indigo-50/45 dark:bg-indigo-950/20 hover:bg-indigo-50/80 dark:hover:bg-indigo-950/35 border border-indigo-200/70 dark:border-indigo-900/50 rounded-2xl shadow-[0_1px_2px_rgba(28,23,21,0.04)] ${
           compact ? 'p-3' : 'p-4'
         } flex items-start justify-between gap-3 cursor-pointer transition-colors`}
       >
         <div className="flex items-start gap-3 min-w-0">
-          <div className="mt-0.5 w-8 h-8 rounded-xl bg-white dark:bg-zinc-800 border border-indigo-100 dark:border-zinc-700 flex items-center justify-center shrink-0">
+          <div
+            className={`mt-0.5 w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+              ev.eventCategory === 'birthday'
+                ? 'bg-violet-100/80 dark:bg-violet-950/50'
+                : ev.eventCategory === 'holiday' || ev.eventCategory === 'commemorative'
+                ? 'bg-amber-100/80 dark:bg-amber-950/50'
+                : 'bg-indigo-100/70 dark:bg-indigo-950/50'
+            }`}
+          >
             {renderCategoryIcon(ev.eventCategory)}
           </div>
 
@@ -945,7 +985,7 @@ export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({
               createTaskFromCalendarEvent(ev);
             }}
             title="Criar tarefa para este evento"
-            className="pressable h-8 px-2.5 rounded-lg bg-white/80 dark:bg-zinc-800 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 dark:hover:bg-indigo-950/60 text-xs font-semibold cursor-pointer whitespace-nowrap"
+            className="pressable h-9 px-2.5 rounded-lg bg-white/90 dark:bg-zinc-800 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 dark:hover:bg-indigo-950/60 text-xs font-semibold cursor-pointer whitespace-nowrap"
           >
             + Tarefa
           </button>
@@ -956,8 +996,9 @@ export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({
                 e.stopPropagation();
                 removeLocalEvent(ev.id);
               }}
+              aria-label="Excluir compromisso"
               title="Excluir"
-              className="p-2 rounded-lg text-zinc-400 hover:text-rose-500 transition-colors cursor-pointer"
+              className="pressable w-9 h-9 rounded-lg flex items-center justify-center text-zinc-400 hover:text-rose-500 hover:bg-rose-50/70 dark:hover:bg-rose-950/30 transition-colors cursor-pointer"
             >
               <Trash2 className="w-4 h-4" />
             </button>
@@ -970,41 +1011,24 @@ export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({
   return (
     <div className="space-y-5 pb-20">
       {/* Cabeçalho Unificado */}
-      <section className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-4 sm:p-6 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <section className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-4 sm:p-6 space-y-4 shadow-[0_1px_2px_rgba(28,23,21,0.04)]">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1">
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-balance text-zinc-900 dark:text-zinc-100">
               Agenda & Tarefas
             </h1>
             <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400 tabular-nums">
               <span>{totalPendingCount} pendente(s)</span>
               <span aria-hidden="true">·</span>
               <span>{calendarEvents.length} compromisso(s)</span>
-              <span aria-hidden="true">·</span>
-              <button
-                type="button"
-                onClick={() => icsFileInputRef.current?.click()}
-                className="text-indigo-600 dark:text-indigo-400 font-medium hover:underline inline-flex items-center gap-1 cursor-pointer"
-              >
-                <Upload className="w-3 h-3" />
-                <span>Importar .ics</span>
-              </button>
-              <button
-                type="button"
-                onClick={handleExportIcs}
-                className="text-zinc-600 dark:text-zinc-300 font-medium hover:underline inline-flex items-center gap-1 cursor-pointer"
-              >
-                <Download className="w-3 h-3" />
-                <span>Exportar .ics</span>
-              </button>
-              <input
-                ref={icsFileInputRef}
-                type="file"
-                accept={Capacitor.isNativePlatform() ? undefined : '.ics,text/calendar,application/ics,application/octet-stream'}
-                onChange={handleImportIcsFile}
-                className="hidden"
-              />
             </div>
+            <input
+              ref={icsFileInputRef}
+              type="file"
+              accept={Capacitor.isNativePlatform() ? undefined : '.ics,text/calendar,application/ics,application/octet-stream'}
+              onChange={handleImportIcsFile}
+              className="hidden"
+            />
             {icsFeedback && (
               <div
                 className={`mt-2 px-3 py-2 rounded-xl border flex items-center gap-2 text-xs font-medium ${
@@ -1023,93 +1047,141 @@ export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({
             )}
           </div>
 
-          {/* Segmented Dia / Semana / Mês + Ações de Criação */}
-          <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full lg:w-auto">
-            <div className="flex items-center gap-2 w-full sm:w-auto">
-              <div className="flex-1 sm:flex-initial grid grid-cols-3 sm:inline-flex items-center h-10 bg-zinc-100 dark:bg-zinc-800 p-1 rounded-xl text-xs font-semibold">
-                <button
-                  type="button"
-                  onClick={() => {
-                    hapticSelection();
-                    setViewMode('day');
-                  }}
-                  className={`h-8 px-3 rounded-lg transition-colors cursor-pointer whitespace-nowrap flex items-center justify-center ${
-                    viewMode === 'day'
-                      ? 'bg-white dark:bg-zinc-700 text-zinc-900 dark:text-zinc-100 shadow-2xs'
-                      : 'text-zinc-600 dark:text-zinc-400'
-                  }`}
-                >
-                  Dia
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    hapticSelection();
-                    setViewMode('week');
-                  }}
-                  className={`h-8 px-3 rounded-lg transition-colors cursor-pointer whitespace-nowrap flex items-center justify-center ${
-                    viewMode === 'week'
-                      ? 'bg-white dark:bg-zinc-700 text-zinc-900 dark:text-zinc-100 shadow-2xs'
-                      : 'text-zinc-600 dark:text-zinc-400'
-                  }`}
-                >
-                  Semana
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    hapticSelection();
-                    setViewMode('month');
-                  }}
-                  className={`h-8 px-3 rounded-lg transition-colors cursor-pointer whitespace-nowrap flex items-center justify-center ${
-                    viewMode === 'month'
-                      ? 'bg-white dark:bg-zinc-700 text-zinc-900 dark:text-zinc-100 shadow-2xs'
-                      : 'text-zinc-600 dark:text-zinc-400'
-                  }`}
-                >
-                  Mês
-                </button>
-              </div>
+          {/* Segmented Dia / Semana / Mês + Ação Primária + Mais Ações */}
+          <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full lg:w-auto">
+            <div className="flex-1 sm:flex-initial grid grid-cols-3 sm:inline-flex items-center h-10 bg-zinc-100 dark:bg-zinc-800 p-1 rounded-xl text-xs font-semibold">
+              <button
+                type="button"
+                onClick={() => {
+                  hapticSelection();
+                  setViewMode('day');
+                }}
+                className={`h-8 px-3 rounded-lg transition-colors cursor-pointer whitespace-nowrap flex items-center justify-center ${
+                  viewMode === 'day'
+                    ? 'bg-white dark:bg-zinc-700 text-zinc-900 dark:text-zinc-100 shadow-2xs'
+                    : 'text-zinc-600 dark:text-zinc-400'
+                }`}
+              >
+                Dia
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  hapticSelection();
+                  setViewMode('week');
+                }}
+                className={`h-8 px-3 rounded-lg transition-colors cursor-pointer whitespace-nowrap flex items-center justify-center ${
+                  viewMode === 'week'
+                    ? 'bg-white dark:bg-zinc-700 text-zinc-900 dark:text-zinc-100 shadow-2xs'
+                    : 'text-zinc-600 dark:text-zinc-400'
+                }`}
+              >
+                Semana
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  hapticSelection();
+                  setViewMode('month');
+                }}
+                className={`h-8 px-3 rounded-lg transition-colors cursor-pointer whitespace-nowrap flex items-center justify-center ${
+                  viewMode === 'month'
+                    ? 'bg-white dark:bg-zinc-700 text-zinc-900 dark:text-zinc-100 shadow-2xs'
+                    : 'text-zinc-600 dark:text-zinc-400'
+                }`}
+              >
+                Mês
+              </button>
             </div>
 
-            <div className="grid grid-cols-3 sm:flex items-center gap-2 w-full sm:w-auto">
+            <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => {
                   setNewDueDate(selectedDateStr);
                   setIsTaskModalOpen(true);
                 }}
-                className="h-10 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                className="pressable h-10 px-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
               >
                 <Plus className="w-4 h-4 shrink-0" />
                 <span>Tarefa</span>
               </button>
 
-              <button
-                type="button"
-                onClick={() => {
-                  setEventDate(selectedDateStr);
-                  setIsEventModalOpen(true);
-                }}
-                className="h-10 px-3 rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-100 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-              >
-                <CalendarPlus className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
-                <span>Evento</span>
-              </button>
+              <div className="relative" ref={agendaMenuRef}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    hapticSelection();
+                    setIsAgendaMenuOpen((prev) => !prev);
+                  }}
+                  aria-label="Mais ações da agenda"
+                  aria-expanded={isAgendaMenuOpen}
+                  aria-haspopup="menu"
+                  className="pressable w-10 h-10 rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-200 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                >
+                  <MoreHorizontal className="w-4 h-4" />
+                </button>
 
-              <button
-                type="button"
-                onClick={() => {
-                  hapticSelection();
-                  setSpecialDate(selectedDateStr);
-                  setIsSpecialModalOpen(true);
-                }}
-                title="Adicionar aniversário ou data comemorativa"
-                className="h-10 px-3 rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-100 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-              >
-                <Gift className="w-4 h-4 text-violet-500 shrink-0" />
-                <span>Aniv.</span>
-              </button>
+                {isAgendaMenuOpen && (
+                  <div
+                    role="menu"
+                    className="absolute right-0 mt-2 w-56 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-xl p-1.5 z-30 animate-sheet-up"
+                  >
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setIsAgendaMenuOpen(false);
+                        setEventDate(selectedDateStr);
+                        setIsEventModalOpen(true);
+                      }}
+                      className="w-full min-h-[42px] px-3 rounded-xl text-left text-xs font-medium text-zinc-800 dark:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2.5 cursor-pointer"
+                    >
+                      <CalendarPlus className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
+                      <span>Novo Compromisso</span>
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setIsAgendaMenuOpen(false);
+                        hapticSelection();
+                        setSpecialDate(selectedDateStr);
+                        setIsSpecialModalOpen(true);
+                      }}
+                      className="w-full min-h-[42px] px-3 rounded-xl text-left text-xs font-medium text-zinc-800 dark:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2.5 cursor-pointer"
+                    >
+                      <Gift className="w-4 h-4 text-violet-600 dark:text-violet-400 shrink-0" />
+                      <span>Aniversário ou Data</span>
+                    </button>
+                    <div className="my-1 border-t border-zinc-100 dark:border-zinc-800" />
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setIsAgendaMenuOpen(false);
+                        icsFileInputRef.current?.click();
+                      }}
+                      className="w-full min-h-[42px] px-3 rounded-xl text-left text-xs font-medium text-zinc-800 dark:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2.5 cursor-pointer"
+                    >
+                      <Upload className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
+                      <span>Importar arquivo .ics</span>
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setIsAgendaMenuOpen(false);
+                        handleExportIcs();
+                      }}
+                      className="w-full min-h-[42px] px-3 rounded-xl text-left text-xs font-medium text-zinc-800 dark:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2.5 cursor-pointer"
+                    >
+                      <Download className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
+                      <span>Exportar agenda .ics</span>
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>
@@ -1117,7 +1189,7 @@ export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({
         {/* Navegação de Data + Faixa Horizontal dos 7 Dias */}
         <div className="pt-3 border-t border-zinc-100 dark:border-zinc-800 space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-sm sm:text-base font-bold text-zinc-900 dark:text-zinc-100">
+            <h2 className="text-sm sm:text-base font-bold text-balance text-zinc-900 dark:text-zinc-100">
               {activeDayTitle}
             </h2>
 
@@ -1126,7 +1198,7 @@ export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({
                 type="button"
                 onClick={() => navigateStep(-1)}
                 aria-label="Período anterior"
-                className="w-9 h-9 rounded-xl border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-center cursor-pointer"
+                className="pressable w-10 h-10 rounded-xl border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-center cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -1136,7 +1208,7 @@ export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({
                   hapticSelection();
                   setSelectedDateStr(todayStr);
                 }}
-                className={`h-9 px-3.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer flex items-center justify-center ${
+                className={`pressable h-10 px-3.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer flex items-center justify-center ${
                   selectedDateStr === todayStr
                     ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400 bg-indigo-50/60 dark:bg-indigo-950/30'
                     : 'border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800'
@@ -1148,7 +1220,7 @@ export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({
                 type="button"
                 onClick={() => navigateStep(1)}
                 aria-label="Próximo período"
-                className="w-9 h-9 rounded-xl border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-center cursor-pointer"
+                className="pressable w-10 h-10 rounded-xl border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-center cursor-pointer"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -1289,7 +1361,7 @@ export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({
             value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value)}
             aria-label="Filtrar categoria"
-            className="min-h-[40px] px-3 py-1.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs font-medium text-zinc-700 dark:text-zinc-300 focus:outline-none cursor-pointer"
+            className="lifeedy-field min-h-0 h-10 w-auto px-3 py-1.5 text-xs font-medium cursor-pointer"
           >
             <option value="all">Todas categorias</option>
             <option value="trabalho">Trabalho</option>
@@ -1314,13 +1386,13 @@ export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({
         </div>
 
         <div className="relative min-w-[220px]">
-          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400" />
+          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400 pointer-events-none" />
           <input
             type="text"
             placeholder="Buscar na agenda e tarefas..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full min-h-[40px] pl-9 pr-4 py-2 text-xs sm:text-sm rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+            className="lifeedy-field min-h-0 h-10 pl-9 pr-4 text-xs sm:text-sm"
           />
         </div>
       </div>
@@ -1337,13 +1409,13 @@ export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({
                 ? 'Adicionar tarefa rápida para hoje...'
                 : 'Adicionar tarefa rápida para este dia...'
             }
-            className="w-full min-h-[46px] pl-4 pr-12 py-3 text-sm rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+            className="lifeedy-field min-h-[48px] pl-4 pr-12 py-3 text-sm rounded-2xl"
           />
           <button
             type="submit"
             disabled={!quickTaskTitle.trim()}
             aria-label="Adicionar tarefa rápida"
-            className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-30 text-white flex items-center justify-center transition-colors cursor-pointer"
+            className="pressable absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-30 text-white flex items-center justify-center transition-colors cursor-pointer"
           >
             <Plus className="w-4 h-4" />
           </button>
@@ -1368,12 +1440,14 @@ export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({
 
           {/* Linha do tempo unificada do dia selecionado */}
           {dayTimeline.length === 0 && typeFilter !== 'specials' ? (
-            <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-10 text-center space-y-3">
-              <CheckCircle2 className="w-9 h-9 mx-auto text-zinc-300 dark:text-zinc-700" />
-              <h3 className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">
+            <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-8 sm:p-10 text-center space-y-3 shadow-[0_1px_2px_rgba(28,23,21,0.04)]">
+              <div className="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 mx-auto flex items-center justify-center">
+                <CheckCircle2 className="w-6 h-6" />
+              </div>
+              <h3 className="text-sm font-semibold text-balance text-zinc-800 dark:text-zinc-200">
                 Nada agendado para este dia
               </h3>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400 max-w-sm mx-auto">
+              <p className="text-xs text-zinc-500 dark:text-zinc-400 max-w-sm mx-auto leading-relaxed">
                 Adicione uma tarefa acima, registre um evento ou salve um aniversário.
               </p>
               <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
@@ -1383,7 +1457,7 @@ export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({
                     setNewDueDate(selectedDateStr);
                     setIsTaskModalOpen(true);
                   }}
-                  className="min-h-[40px] px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer"
+                  className="pressable min-h-[42px] px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer"
                 >
                   Nova Tarefa
                 </button>
@@ -1393,7 +1467,7 @@ export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({
                     setEventDate(selectedDateStr);
                     setIsEventModalOpen(true);
                   }}
-                  className="min-h-[40px] px-4 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 text-xs font-semibold cursor-pointer"
+                  className="pressable min-h-[42px] px-4 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-xs font-semibold cursor-pointer"
                 >
                   Novo Evento
                 </button>
@@ -1403,7 +1477,7 @@ export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({
                     setSpecialDate(selectedDateStr);
                     setIsSpecialModalOpen(true);
                   }}
-                  className="min-h-[40px] px-4 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 text-xs font-semibold cursor-pointer"
+                  className="pressable min-h-[42px] px-4 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-xs font-semibold cursor-pointer"
                 >
                   Novo Aniversário
                 </button>
@@ -1497,13 +1571,13 @@ export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({
                 value={quickTaskTitle}
                 onChange={(e) => setQuickTaskTitle(e.target.value)}
                 placeholder="Adicionar tarefa neste dia..."
-                className="w-full h-10 pl-3 pr-10 text-xs sm:text-sm rounded-xl bg-zinc-50 dark:bg-zinc-800/70 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+                className="lifeedy-field min-h-0 h-10 pl-3 pr-10 text-xs sm:text-sm"
               />
               <button
                 type="submit"
                 disabled={!quickTaskTitle.trim()}
                 aria-label="Adicionar tarefa rápida"
-                className="absolute right-1 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:opacity-30 text-white flex items-center justify-center cursor-pointer"
+                className="pressable absolute right-1 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:opacity-30 text-white flex items-center justify-center cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
               </button>
@@ -1626,7 +1700,7 @@ export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({
                   hapticSelection();
                   setIsTaskModalOpen(false);
                 }}
-                className="pressable p-2 rounded-full text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-pointer"
+                className="pressable w-10 h-10 rounded-full text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-center cursor-pointer"
                 aria-label="Fechar"
               >
                 <X className="w-5 h-5" />
@@ -1635,7 +1709,7 @@ export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({
 
             <form onSubmit={handleCreateTask} className="mt-4 space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
+                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
                   Título *
                 </label>
                 <input
@@ -1644,12 +1718,12 @@ export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({
                   placeholder="Título da tarefa"
                   value={newTitle}
                   onChange={(e) => setNewTitle(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-sm rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+                  className="lifeedy-field"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
+                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
                   Descrição (Opcional)
                 </label>
                 <textarea
@@ -1657,13 +1731,13 @@ export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({
                   placeholder="Anotações ou detalhes"
                   value={newDescription}
                   onChange={(e) => setNewDescription(e.target.value)}
-                  className="w-full px-3.5 py-2 text-sm rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none resize-none"
+                  className="lifeedy-field min-h-[72px] resize-none"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
+                  <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
                     Data *
                   </label>
                   <input
@@ -1671,32 +1745,32 @@ export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({
                     required
                     value={newDueDate}
                     onChange={(e) => setNewDueDate(e.target.value)}
-                    className="w-full px-3.5 py-2 text-sm rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+                    className="lifeedy-field font-mono tabular-nums"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
+                  <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
                     Horário (Opcional)
                   </label>
                   <input
                     type="time"
                     value={newDueTime}
                     onChange={(e) => setNewDueTime(e.target.value)}
-                    className="w-full px-3.5 py-2 text-sm rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+                    className="lifeedy-field font-mono tabular-nums"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
+                  <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
                     Prioridade
                   </label>
                   <select
                     value={newPriority}
                     onChange={(e) => setNewPriority(e.target.value as TaskItem['priority'])}
-                    className="w-full px-3.5 py-2 text-sm rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+                    className="lifeedy-field"
                   >
                     <option value="low">Baixa</option>
                     <option value="medium">Média</option>
@@ -1705,13 +1779,13 @@ export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
+                  <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
                     Categoria
                   </label>
                   <select
                     value={newCategory}
                     onChange={(e) => setNewCategory(e.target.value as TaskItem['category'])}
-                    className="w-full px-3.5 py-2 text-sm rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+                    className="lifeedy-field"
                   >
                     <option value="trabalho">Trabalho</option>
                     <option value="pessoal">Pessoal</option>
@@ -1724,7 +1798,7 @@ export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
+                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
                   Etapas / Subtarefas
                 </label>
                 <div className="flex gap-2 mb-2">
@@ -1739,12 +1813,12 @@ export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({
                         handleAddSubtask();
                       }
                     }}
-                    className="flex-1 px-3 py-2 text-xs rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100"
+                    className="lifeedy-field flex-1 min-h-0 h-10 text-xs"
                   />
                   <button
                     type="button"
                     onClick={handleAddSubtask}
-                    className="px-3 py-2 bg-zinc-200 dark:bg-zinc-700 rounded-xl text-xs font-semibold text-zinc-800 dark:text-zinc-200 cursor-pointer"
+                    className="pressable h-10 px-3.5 bg-zinc-200 dark:bg-zinc-700 hover:bg-zinc-300 dark:hover:bg-zinc-600 rounded-xl text-xs font-semibold text-zinc-800 dark:text-zinc-200 cursor-pointer shrink-0"
                   >
                     Adicionar
                   </button>
@@ -1754,13 +1828,14 @@ export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({
                     {subtasksList.map((st, i) => (
                       <div
                         key={i}
-                        className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-xs text-zinc-700 dark:text-zinc-300"
+                        className="flex items-center justify-between px-3 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-xs text-zinc-700 dark:text-zinc-300"
                       >
                         <span>{st}</span>
                         <button
                           type="button"
                           onClick={() => setSubtasksList(subtasksList.filter((_, idx) => idx !== i))}
-                          className="text-zinc-400 hover:text-rose-500 cursor-pointer"
+                          aria-label="Remover etapa"
+                          className="w-7 h-7 rounded-lg flex items-center justify-center text-zinc-400 hover:text-rose-500 cursor-pointer"
                         >
                           <X className="w-3.5 h-3.5" />
                         </button>
@@ -1777,13 +1852,13 @@ export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({
                     hapticSelection();
                     setIsTaskModalOpen(false);
                   }}
-                  className="pressable min-h-[40px] px-4 py-2 rounded-xl text-sm font-medium text-zinc-700 dark:text-zinc-300 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 cursor-pointer"
+                  className="pressable min-h-[44px] px-4 py-2 rounded-xl text-sm font-medium text-zinc-700 dark:text-zinc-300 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
-                  className="pressable min-h-[40px] px-5 py-2 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 cursor-pointer"
+                  className="pressable min-h-[44px] px-5 py-2 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 cursor-pointer"
                 >
                   Salvar Tarefa
                 </button>
@@ -1814,7 +1889,7 @@ export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({
                   hapticSelection();
                   setEditingTask(null);
                 }}
-                className="pressable p-2 rounded-full text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-pointer"
+                className="pressable w-10 h-10 rounded-full text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-center cursor-pointer"
                 aria-label="Fechar"
               >
                 <X className="w-5 h-5" />
@@ -1823,7 +1898,7 @@ export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({
 
             <form onSubmit={handleSaveEdit} className="mt-4 space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
+                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
                   Título *
                 </label>
                 <input
@@ -1831,25 +1906,25 @@ export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({
                   required
                   value={editTitle}
                   onChange={(e) => setEditTitle(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-sm rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+                  className="lifeedy-field"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
+                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
                   Descrição
                 </label>
                 <textarea
                   rows={2}
                   value={editDescription}
                   onChange={(e) => setEditDescription(e.target.value)}
-                  className="w-full px-3.5 py-2 text-sm rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none resize-none"
+                  className="lifeedy-field min-h-[72px] resize-none"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
+                  <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
                     Data *
                   </label>
                   <input
@@ -1857,32 +1932,32 @@ export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({
                     required
                     value={editDueDate}
                     onChange={(e) => setEditDueDate(e.target.value)}
-                    className="w-full px-3.5 py-2 text-sm rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+                    className="lifeedy-field font-mono tabular-nums"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
+                  <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
                     Horário
                   </label>
                   <input
                     type="time"
                     value={editDueTime}
                     onChange={(e) => setEditDueTime(e.target.value)}
-                    className="w-full px-3.5 py-2 text-sm rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+                    className="lifeedy-field font-mono tabular-nums"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
+                  <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
                     Prioridade
                   </label>
                   <select
                     value={editPriority}
                     onChange={(e) => setEditPriority(e.target.value as TaskItem['priority'])}
-                    className="w-full px-3.5 py-2 text-sm rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+                    className="lifeedy-field"
                   >
                     <option value="low">Baixa</option>
                     <option value="medium">Média</option>
@@ -1891,13 +1966,13 @@ export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
+                  <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
                     Categoria
                   </label>
                   <select
                     value={editCategory}
                     onChange={(e) => setEditCategory(e.target.value as TaskItem['category'])}
-                    className="w-full px-3.5 py-2 text-sm rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+                    className="lifeedy-field"
                   >
                     <option value="trabalho">Trabalho</option>
                     <option value="pessoal">Pessoal</option>
@@ -1910,7 +1985,7 @@ export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
+                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
                   Etapas
                 </label>
                 <div className="flex gap-2 mb-2">
@@ -1925,12 +2000,12 @@ export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({
                         handleAddEditSubtask();
                       }
                     }}
-                    className="flex-1 px-3 py-2 text-xs rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100"
+                    className="lifeedy-field flex-1 min-h-0 h-10 text-xs"
                   />
                   <button
                     type="button"
                     onClick={handleAddEditSubtask}
-                    className="px-3 py-2 bg-zinc-200 dark:bg-zinc-700 rounded-xl text-xs font-semibold text-zinc-800 dark:text-zinc-200 cursor-pointer"
+                    className="pressable h-10 px-3.5 bg-zinc-200 dark:bg-zinc-700 hover:bg-zinc-300 dark:hover:bg-zinc-600 rounded-xl text-xs font-semibold text-zinc-800 dark:text-zinc-200 cursor-pointer shrink-0"
                   >
                     Adicionar
                   </button>
@@ -1940,7 +2015,7 @@ export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({
                     {editSubtasks.map((st) => (
                       <div
                         key={st.id}
-                        className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-xs text-zinc-700 dark:text-zinc-300"
+                        className="flex items-center justify-between px-3 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-xs text-zinc-700 dark:text-zinc-300"
                       >
                         <span className={st.completed ? 'line-through text-zinc-400' : ''}>
                           {st.title}
@@ -1948,7 +2023,8 @@ export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({
                         <button
                           type="button"
                           onClick={() => setEditSubtasks(editSubtasks.filter((s) => s.id !== st.id))}
-                          className="text-zinc-400 hover:text-rose-500 cursor-pointer"
+                          aria-label="Remover etapa"
+                          className="w-7 h-7 rounded-lg flex items-center justify-center text-zinc-400 hover:text-rose-500 cursor-pointer"
                         >
                           <X className="w-3.5 h-3.5" />
                         </button>
@@ -1965,13 +2041,13 @@ export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({
                     hapticSelection();
                     setEditingTask(null);
                   }}
-                  className="pressable min-h-[40px] px-4 py-2 rounded-xl text-sm font-medium text-zinc-700 dark:text-zinc-300 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 cursor-pointer"
+                  className="pressable min-h-[44px] px-4 py-2 rounded-xl text-sm font-medium text-zinc-700 dark:text-zinc-300 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
-                  className="pressable min-h-[40px] px-5 py-2 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 cursor-pointer"
+                  className="pressable min-h-[44px] px-5 py-2 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 cursor-pointer"
                 >
                   Salvar Alterações
                 </button>

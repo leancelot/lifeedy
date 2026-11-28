@@ -105,7 +105,7 @@ const CONTENT_SECURITY_POLICY = [
 app.use((req, res, next) => {
   res.header('X-Content-Type-Options', 'nosniff');
   res.header('Referrer-Policy', 'strict-origin-when-cross-origin');
-  res.header('Permissions-Policy', 'camera=(self), microphone=(self), geolocation=()');
+  res.header('Permissions-Policy', 'camera=(self), microphone=(self), geolocation=(self)');
   res.header('Content-Security-Policy', CONTENT_SECURITY_POLICY);
 
   const origin = req.headers.origin;
@@ -159,6 +159,7 @@ function createRateLimiter(bucketName: string, maxRequests: number, windowMs: nu
 const receiptRateLimiter = createRateLimiter('receipt', 15, 5 * 60 * 1000);
 const nfceRateLimiter = createRateLimiter('nfce', 25, 5 * 60 * 1000);
 const diagnosticsRateLimiter = createRateLimiter('diagnostics', 20, 5 * 60 * 1000);
+const weatherRateLimiter = createRateLimiter('weather', 45, 5 * 60 * 1000);
 
 // Increase body limit to support base64 photos/receipts
 app.use(express.json({ limit: '18mb' }));
@@ -239,6 +240,7 @@ function mapReceiptErrorToPortuguese(info: { code: number; status: string; messa
   userMessage: string;
 } {
   const st = info.status.toUpperCase();
+  const msg = info.message.toLowerCase();
   if (info.code === 503 || st === 'UNAVAILABLE') {
     return {
       httpStatus: 503,
@@ -253,7 +255,13 @@ function mapReceiptErrorToPortuguese(info: { code: number; status: string; messa
         'Limite temporário de leituras atingido. Aguarde alguns instantes e tente novamente.',
     };
   }
-  if (info.code === 403 || info.code === 401 || st === 'PERMISSION_DENIED') {
+  if (
+    info.code === 403 ||
+    info.code === 401 ||
+    st === 'PERMISSION_DENIED' ||
+    msg.includes('api key') ||
+    msg.includes('api_key_invalid')
+  ) {
     return {
       httpStatus: 403,
       userMessage:
@@ -297,6 +305,33 @@ const ALLOWED_RECEIPT_MIME_TYPES = new Set([
   'image/heif',
 ]);
 
+function sniffImageMimeFromBytes(buf: Buffer): string | null {
+  if (buf.length >= 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) {
+    return 'image/jpeg';
+  }
+  if (
+    buf.length >= 8 &&
+    buf[0] === 0x89 &&
+    buf[1] === 0x50 &&
+    buf[2] === 0x4e &&
+    buf[3] === 0x47 &&
+    buf[4] === 0x0d &&
+    buf[5] === 0x0a &&
+    buf[6] === 0x1a &&
+    buf[7] === 0x0a
+  ) {
+    return 'image/png';
+  }
+  if (
+    buf.length >= 12 &&
+    buf.subarray(0, 4).toString('ascii') === 'RIFF' &&
+    buf.subarray(8, 12).toString('ascii') === 'WEBP'
+  ) {
+    return 'image/webp';
+  }
+  return null;
+}
+
 app.post('/api/gemini/parse-receipt', receiptRateLimiter, async (req, res) => {
   try {
     if (!process.env.GEMINI_API_KEY) {
@@ -313,23 +348,39 @@ app.post('/api/gemini/parse-receipt', receiptRateLimiter, async (req, res) => {
       return res.status(400).json({ error: 'Nenhuma imagem de nota fiscal fornecida.' });
     }
 
-    const normalizedMime = typeof mimeType === 'string' && mimeType.trim()
-      ? mimeType.toLowerCase().trim()
-      : 'image/jpeg';
-    if (!ALLOWED_RECEIPT_MIME_TYPES.has(normalizedMime)) {
+    const rawNormalizedMime =
+      typeof mimeType === 'string' && mimeType.trim()
+        ? mimeType.toLowerCase().trim()
+        : 'image/jpeg';
+    const mappedMime =
+      rawNormalizedMime === 'image/jpg' || rawNormalizedMime === 'image/pjpeg'
+        ? 'image/jpeg'
+        : rawNormalizedMime;
+    if (!ALLOWED_RECEIPT_MIME_TYPES.has(mappedMime)) {
       return res.status(400).json({
         error: 'Formato de imagem não permitido. Use JPG, PNG, WEBP ou HEIC.',
       });
     }
 
-    // Clean potential base64 prefix and validate payload size (~12 MB binary max)
-    const cleanBase64 = imageBase64.replace(/^data:image\/[a-zA-Z0-9+.-]+;base64,/, '').trim();
+    // Strip any data-URL prefix (even non-image prefixes like application/octet-stream) and whitespace
+    const cleanBase64 = imageBase64
+      .replace(/^data:[^;]+;base64,/i, '')
+      .replace(/\s+/g, '')
+      .trim();
     if (cleanBase64.length < 32 || cleanBase64.length > 16_500_000) {
       return res.status(400).json({
         error: 'Imagem inválida ou acima do limite permitido (12 MB).',
       });
     }
 
+    const decodedBuffer = Buffer.from(cleanBase64, 'base64');
+    if (decodedBuffer.length < 32 || decodedBuffer.length > 12 * 1024 * 1024) {
+      return res.status(400).json({
+        error: 'Imagem inválida ou acima do limite permitido (12 MB).',
+      });
+    }
+
+    const normalizedMime = sniffImageMimeFromBytes(decodedBuffer) || mappedMime;
     const currentYear = new Date().getFullYear();
 
     const imagePart = {
@@ -415,10 +466,15 @@ Extraia com a máxima precisão os dados financeiros para lançamento de despesa
       }
     }
 
-    // 2. Fallback model if primary model failed due to transient unavailability/rate limit
+    // 2. Fallback model if primary model failed due to transient unavailability/rate limit or model argument rejection
     if (!response && lastError) {
       const info = extractErrorInfo(lastError);
-      if (isTransientGeminiError(info)) {
+      const isKeyOrPermError =
+        info.code === 401 ||
+        info.code === 403 ||
+        info.status.toUpperCase() === 'PERMISSION_DENIED' ||
+        info.message.toLowerCase().includes('api key');
+      if (isTransientGeminiError(info) || (info.code === 400 && !isKeyOrPermError)) {
         try {
           response = await callReceiptModel(RECEIPT_FALLBACK_MODEL);
           lastError = null;
@@ -912,6 +968,238 @@ app.post('/api/diagnostics/report', diagnosticsRateLimiter, (req, res) => {
   } catch (err) {
     console.error('Erro ao registrar relatório de diagnóstico:', err);
     return res.status(500).json({ error: 'Não foi possível registrar o diagnóstico.' });
+  }
+});
+
+const WEATHER_CACHE_TTL_MS = 15 * 60 * 1000;
+const WEATHER_TIMEOUT_MS = 6000;
+const weatherForecastCache = new Map<string, { expiresAt: number; payload: unknown }>();
+const weatherSearchCache = new Map<string, { expiresAt: number; payload: unknown }>();
+
+async function fetchJsonWithTimeout(url: string, timeoutMs = WEATHER_TIMEOUT_MS): Promise<any> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetch(url, {
+      method: 'GET',
+      signal: controller.signal,
+      headers: {
+        Accept: 'application/json',
+        'User-Agent': 'LifeedyWeatherProxy/1.0',
+      },
+    });
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+    return await response.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function resolveReverseGeocodeLabel(lat: number, lon: number): Promise<string> {
+  try {
+    const url = `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${encodeURIComponent(
+      String(lat)
+    )}&longitude=${encodeURIComponent(String(lon))}&localityLanguage=pt`;
+    const geo = await fetchJsonWithTimeout(url, 3500);
+    const city =
+      (typeof geo?.city === 'string' && geo.city.trim()) ||
+      (typeof geo?.locality === 'string' && geo.locality.trim()) ||
+      '';
+    const region =
+      typeof geo?.principalSubdivision === 'string' ? geo.principalSubdivision.trim() : '';
+    if (city && region && city.toLowerCase() !== region.toLowerCase()) {
+      return `${city}, ${region}`;
+    }
+    if (city) return city;
+    if (region) return region;
+  } catch {
+    // Fallback gracefully
+  }
+  return 'Sua localização';
+}
+
+app.get('/api/weather/search', weatherRateLimiter, async (req, res) => {
+  try {
+    const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+    if (q.length < 2 || q.length > 80) {
+      return res.status(400).json({ error: 'Digite ao menos 2 letras para buscar uma cidade.' });
+    }
+
+    const cacheKey = q.toLowerCase();
+    const cached = weatherSearchCache.get(cacheKey);
+    if (cached && cached.expiresAt > Date.now()) {
+      return res.json(cached.payload);
+    }
+
+    const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(
+      q
+    )}&count=6&language=pt&format=json`;
+    const data = await fetchJsonWithTimeout(url);
+    const rawResults = Array.isArray(data?.results) ? data.results : [];
+
+    const results = rawResults
+      .filter(
+        (item: any) =>
+          typeof item?.name === 'string' &&
+          Number.isFinite(Number(item?.latitude)) &&
+          Number.isFinite(Number(item?.longitude))
+      )
+      .map((item: any) => {
+        const name = String(item.name).trim();
+        const admin1 = typeof item.admin1 === 'string' ? item.admin1.trim() : '';
+        const country = typeof item.country === 'string' ? item.country.trim() : '';
+        const countryCode = typeof item.country_code === 'string' ? item.country_code.trim() : '';
+        const parts = [name];
+        if (admin1 && admin1.toLowerCase() !== name.toLowerCase()) {
+          parts.push(admin1);
+        } else if (country) {
+          parts.push(country);
+        }
+        return {
+          id: Number(item.id) || Math.round(Number(item.latitude) * 1000 + Number(item.longitude)),
+          name,
+          admin1: admin1 || undefined,
+          country: countryCode || country || undefined,
+          latitude: Number(item.latitude),
+          longitude: Number(item.longitude),
+          label: parts.join(', '),
+        };
+      });
+
+    const payload = { results };
+    weatherSearchCache.set(cacheKey, {
+      expiresAt: Date.now() + WEATHER_CACHE_TTL_MS,
+      payload,
+    });
+    if (weatherSearchCache.size > 100) {
+      const oldestKey = weatherSearchCache.keys().next().value;
+      if (oldestKey) weatherSearchCache.delete(oldestKey);
+    }
+    return res.json(payload);
+  } catch (err) {
+    console.error('Erro ao buscar cidades para previsão do tempo:', err);
+    return res.status(502).json({
+      error: 'Não foi possível buscar cidades agora. Tente novamente em instantes.',
+    });
+  }
+});
+
+app.get('/api/weather/forecast', weatherRateLimiter, async (req, res) => {
+  try {
+    const lat = Number(req.query.lat);
+    const lon = Number(req.query.lon);
+    const rawLabel = typeof req.query.label === 'string' ? req.query.label.trim().slice(0, 80) : '';
+
+    if (
+      !Number.isFinite(lat) ||
+      !Number.isFinite(lon) ||
+      lat < -90 ||
+      lat > 90 ||
+      lon < -180 ||
+      lon > 180
+    ) {
+      return res.status(400).json({ error: 'Coordenadas inválidas para consultar previsão.' });
+    }
+
+    const roundedLat = lat.toFixed(2);
+    const roundedLon = lon.toFixed(2);
+    const cacheKey = `${roundedLat},${roundedLon}`;
+    const cached = weatherForecastCache.get(cacheKey);
+    if (cached && cached.expiresAt > Date.now()) {
+      const cachedPayload = cached.payload as Record<string, unknown>;
+      return res.json(rawLabel ? { ...cachedPayload, locationLabel: rawLabel } : cachedPayload);
+    }
+
+    const forecastUrl = `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(
+      String(lat)
+    )}&longitude=${encodeURIComponent(
+      String(lon)
+    )}&current=temperature_2m,apparent_temperature,weather_code,is_day,precipitation_probability,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&hourly=temperature_2m,weather_code,precipitation_probability&forecast_days=2&timezone=auto`;
+
+    const [weatherData, resolvedLabel] = await Promise.all([
+      fetchJsonWithTimeout(forecastUrl),
+      rawLabel ? Promise.resolve(rawLabel) : resolveReverseGeocodeLabel(lat, lon),
+    ]);
+
+    const current = weatherData?.current || {};
+    const daily = weatherData?.daily || {};
+    const hourly = weatherData?.hourly || {};
+
+    const todayIso =
+      Array.isArray(daily.time) && typeof daily.time[0] === 'string'
+        ? daily.time[0]
+        : typeof current.time === 'string'
+          ? current.time.slice(0, 10)
+          : getServerLocalDateIso();
+
+    const currentHourPrefix = typeof current.time === 'string' ? current.time.slice(0, 13) : '';
+    const hourlyTimes: string[] = Array.isArray(hourly.time) ? hourly.time : [];
+    const hourlyTemps: number[] = Array.isArray(hourly.temperature_2m) ? hourly.temperature_2m : [];
+    const hourlyCodes: number[] = Array.isArray(hourly.weather_code) ? hourly.weather_code : [];
+    const hourlyPrecip: number[] = Array.isArray(hourly.precipitation_probability)
+      ? hourly.precipitation_probability
+      : [];
+
+    const hourlyToday: Array<{
+      time: string;
+      hourLabel: string;
+      temp: number;
+      weatherCode: number;
+      precipChance: number;
+    }> = [];
+
+    for (let i = 0; i < hourlyTimes.length; i++) {
+      const t = hourlyTimes[i];
+      if (typeof t !== 'string') continue;
+      if (!t.startsWith(todayIso)) continue;
+      if (currentHourPrefix && t.slice(0, 13) < currentHourPrefix) continue;
+      hourlyToday.push({
+        time: t,
+        hourLabel: `${t.slice(11, 13)}h`,
+        temp: Math.round(Number(hourlyTemps[i] ?? current.temperature_2m ?? 0)),
+        weatherCode: Number(hourlyCodes[i] ?? current.weather_code ?? 0),
+        precipChance: Math.round(Number(hourlyPrecip[i] ?? 0)),
+      });
+    }
+
+    const sampledHourly = hourlyToday.filter((_, idx) => idx % 3 === 0).slice(0, 5);
+    const payload = {
+      locationLabel: resolvedLabel,
+      latitude: Number(weatherData?.latitude ?? lat),
+      longitude: Number(weatherData?.longitude ?? lon),
+      currentTemp: Math.round(Number(current.temperature_2m ?? 0)),
+      apparentTemp: Math.round(Number(current.apparent_temperature ?? current.temperature_2m ?? 0)),
+      tempMin: Math.round(Number(daily.temperature_2m_min?.[0] ?? current.temperature_2m ?? 0)),
+      tempMax: Math.round(Number(daily.temperature_2m_max?.[0] ?? current.temperature_2m ?? 0)),
+      weatherCode: Number(current.weather_code ?? daily.weather_code?.[0] ?? 0),
+      isDay: Number(current.is_day ?? 1) === 1,
+      precipitationChance: Math.round(
+        Number(
+          daily.precipitation_probability_max?.[0] ?? current.precipitation_probability ?? 0
+        )
+      ),
+      windSpeedKmh: Math.round(Number(current.wind_speed_10m ?? 0)),
+      hourlyToday: sampledHourly,
+      fetchedAt: new Date().toISOString(),
+    };
+
+    weatherForecastCache.set(cacheKey, {
+      expiresAt: Date.now() + WEATHER_CACHE_TTL_MS,
+      payload,
+    });
+    if (weatherForecastCache.size > 150) {
+      const oldestKey = weatherForecastCache.keys().next().value;
+      if (oldestKey) weatherForecastCache.delete(oldestKey);
+    }
+
+    return res.json(payload);
+  } catch (err) {
+    console.error('Erro ao consultar previsão do tempo:', err);
+    return res.status(502).json({
+      error: 'Não foi possível carregar a previsão do tempo agora.',
+    });
   }
 });
 

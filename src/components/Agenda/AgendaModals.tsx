@@ -64,7 +64,7 @@ export const AgendaEventCreateModal: React.FC<AgendaEventCreateModalProps> = ({
               hapticSelection();
               onClose();
             }}
-            className="pressable p-2 rounded-full text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-pointer"
+            className="pressable w-10 h-10 rounded-full text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-center cursor-pointer"
             aria-label="Fechar"
           >
             <X className="w-5 h-5" />
@@ -73,7 +73,7 @@ export const AgendaEventCreateModal: React.FC<AgendaEventCreateModalProps> = ({
 
         <form onSubmit={onSubmit} className="mt-4 space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
+            <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
               Título do Compromisso *
             </label>
             <input
@@ -82,12 +82,12 @@ export const AgendaEventCreateModal: React.FC<AgendaEventCreateModalProps> = ({
               placeholder="Título do compromisso"
               value={eventSummary}
               onChange={(e) => setEventSummary(e.target.value)}
-              className="w-full px-3.5 py-2.5 text-sm rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+              className="lifeedy-field"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
+            <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
               Descrição
             </label>
             <textarea
@@ -95,12 +95,12 @@ export const AgendaEventCreateModal: React.FC<AgendaEventCreateModalProps> = ({
               placeholder="Detalhes do compromisso"
               value={eventDescription}
               onChange={(e) => setEventDescription(e.target.value)}
-              className="w-full px-3.5 py-2 text-sm rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none resize-none"
+              className="lifeedy-field min-h-[72px] resize-none"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
+            <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
               Localização ou Link
             </label>
             <input
@@ -108,11 +108,11 @@ export const AgendaEventCreateModal: React.FC<AgendaEventCreateModalProps> = ({
               placeholder="Local ou link"
               value={eventLocation}
               onChange={(e) => setEventLocation(e.target.value)}
-              className="w-full px-3.5 py-2 text-sm rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+              className="lifeedy-field"
             />
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 min-h-[36px]">
             <input
               type="checkbox"
               id="unifiedAllDayCheckbox"
@@ -130,7 +130,7 @@ export const AgendaEventCreateModal: React.FC<AgendaEventCreateModalProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className={eventAllDay ? 'sm:col-span-3' : 'sm:col-span-1'}>
-              <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
+              <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
                 Data *
               </label>
               <input
@@ -138,14 +138,14 @@ export const AgendaEventCreateModal: React.FC<AgendaEventCreateModalProps> = ({
                 required
                 value={eventDate}
                 onChange={(e) => setEventDate(e.target.value)}
-                className="w-full px-3 py-2 text-xs rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+                className="lifeedy-field font-mono tabular-nums text-xs"
               />
             </div>
 
             {!eventAllDay && (
               <>
                 <div>
-                  <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
+                  <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
                     Início *
                   </label>
                   <input
@@ -153,12 +153,12 @@ export const AgendaEventCreateModal: React.FC<AgendaEventCreateModalProps> = ({
                     required
                     value={eventStartTime}
                     onChange={(e) => setEventStartTime(e.target.value)}
-                    className="w-full px-3 py-2 text-xs rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+                    className="lifeedy-field font-mono tabular-nums text-xs"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
+                  <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
                     Fim *
                   </label>
                   <input
@@ -166,7 +166,7 @@ export const AgendaEventCreateModal: React.FC<AgendaEventCreateModalProps> = ({
                     required
                     value={eventEndTime}
                     onChange={(e) => setEventEndTime(e.target.value)}
-                    className="w-full px-3 py-2 text-xs rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+                    className="lifeedy-field font-mono tabular-nums text-xs"
                   />
                 </div>
               </>
@@ -180,13 +180,13 @@ export const AgendaEventCreateModal: React.FC<AgendaEventCreateModalProps> = ({
                 hapticSelection();
                 onClose();
               }}
-              className="pressable min-h-[40px] px-4 py-2 rounded-xl text-sm font-medium text-zinc-700 dark:text-zinc-300 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 cursor-pointer"
+              className="pressable min-h-[44px] px-4 py-2 rounded-xl text-sm font-medium text-zinc-700 dark:text-zinc-300 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 cursor-pointer"
             >
               Cancelar
             </button>
             <button
               type="submit"
-              className="pressable min-h-[40px] px-5 py-2 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 cursor-pointer"
+              className="pressable min-h-[44px] px-5 py-2 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 cursor-pointer"
             >
               Salvar Compromisso
             </button>
@@ -262,7 +262,7 @@ export const AgendaEventDetailModal: React.FC<AgendaEventDetailModalProps> = ({
 
         <div className="flex items-start justify-between gap-3 pb-3 border-b border-zinc-100 dark:border-zinc-800">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 flex items-center justify-center shrink-0">
               {renderCategoryIcon(selectedEvent.eventCategory)}
             </div>
             <div className="min-w-0">
@@ -284,7 +284,7 @@ export const AgendaEventDetailModal: React.FC<AgendaEventDetailModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Fechar"
-            className="pressable w-9 h-9 rounded-full text-zinc-400 hover:text-zinc-600 flex items-center justify-center cursor-pointer shrink-0"
+            className="pressable w-10 h-10 rounded-full text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-center cursor-pointer shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
@@ -298,16 +298,16 @@ export const AgendaEventDetailModal: React.FC<AgendaEventDetailModalProps> = ({
               value={editEventSummary}
               onChange={(e) => setEditEventSummary(e.target.value)}
               placeholder="Título do evento"
-              className="w-full h-11 px-3.5 text-sm rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+              className="lifeedy-field"
             />
             <input
               type="date"
               required
               value={editEventDate}
               onChange={(e) => setEditEventDate(e.target.value)}
-              className="w-full h-11 px-3.5 text-sm rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+              className="lifeedy-field font-mono tabular-nums"
             />
-            <label className="flex items-center gap-2 text-xs text-zinc-600 dark:text-zinc-300 cursor-pointer">
+            <label className="flex items-center gap-2 min-h-[32px] text-xs text-zinc-600 dark:text-zinc-300 cursor-pointer">
               <input
                 type="checkbox"
                 checked={editEventAllDay}
@@ -322,13 +322,13 @@ export const AgendaEventDetailModal: React.FC<AgendaEventDetailModalProps> = ({
                   type="time"
                   value={editEventStartTime}
                   onChange={(e) => setEditEventStartTime(e.target.value)}
-                  className="h-10 px-3 text-sm rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100"
+                  className="lifeedy-field font-mono tabular-nums"
                 />
                 <input
                   type="time"
                   value={editEventEndTime}
                   onChange={(e) => setEditEventEndTime(e.target.value)}
-                  className="h-10 px-3 text-sm rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100"
+                  className="lifeedy-field font-mono tabular-nums"
                 />
               </div>
             )}
@@ -337,19 +337,19 @@ export const AgendaEventDetailModal: React.FC<AgendaEventDetailModalProps> = ({
               value={editEventLocation}
               onChange={(e) => setEditEventLocation(e.target.value)}
               placeholder="Local (opcional)"
-              className="w-full h-10 px-3.5 text-sm rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+              className="lifeedy-field"
             />
-            <div className="flex justify-end gap-2 pt-2">
+            <div className="flex justify-end gap-2 pt-3 border-t border-zinc-100 dark:border-zinc-800">
               <button
                 type="button"
                 onClick={() => setIsEditingEvent(false)}
-                className="min-h-[40px] px-4 rounded-xl text-xs font-medium text-zinc-600 dark:text-zinc-300 cursor-pointer"
+                className="pressable min-h-[44px] px-4 rounded-xl text-xs font-medium text-zinc-600 dark:text-zinc-300 bg-zinc-100 dark:bg-zinc-800 cursor-pointer"
               >
                 Voltar
               </button>
               <button
                 type="submit"
-                className="pressable min-h-[40px] px-4 rounded-xl bg-indigo-600 text-white text-xs font-semibold cursor-pointer"
+                className="pressable min-h-[44px] px-5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer"
               >
                 Salvar
               </button>
@@ -488,7 +488,7 @@ export const AgendaSpecialDateModal: React.FC<AgendaSpecialDateModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Fechar"
-            className="pressable w-9 h-9 rounded-full text-zinc-400 hover:text-zinc-600 flex items-center justify-center cursor-pointer"
+            className="pressable w-10 h-10 rounded-full text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-center cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -502,7 +502,7 @@ export const AgendaSpecialDateModal: React.FC<AgendaSpecialDateModalProps> = ({
             value={specialTitle}
             onChange={(e) => setSpecialTitle(e.target.value)}
             placeholder="Nome (ex: Aniversário da Maria)"
-            className="w-full h-11 px-3.5 text-sm rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+            className="lifeedy-field"
           />
 
           <div className="grid grid-cols-3 gap-1.5">
@@ -520,7 +520,7 @@ export const AgendaSpecialDateModal: React.FC<AgendaSpecialDateModalProps> = ({
                   hapticSelection();
                   setSpecialCategory(cat.id);
                 }}
-                className={`min-h-[40px] px-2 rounded-xl text-xs font-semibold border cursor-pointer ${
+                className={`pressable min-h-[40px] px-2 rounded-xl text-xs font-semibold border cursor-pointer ${
                   specialCategory === cat.id
                     ? 'bg-indigo-600 border-indigo-600 text-white'
                     : 'border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300'
@@ -536,10 +536,10 @@ export const AgendaSpecialDateModal: React.FC<AgendaSpecialDateModalProps> = ({
             required
             value={specialDate}
             onChange={(e) => setSpecialDate(e.target.value)}
-            className="w-full h-11 px-3.5 text-sm rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+            className="lifeedy-field font-mono tabular-nums"
           />
 
-          <label className="flex items-center gap-2 text-xs text-zinc-600 dark:text-zinc-300 cursor-pointer">
+          <label className="flex items-center gap-2 min-h-[32px] text-xs text-zinc-600 dark:text-zinc-300 cursor-pointer">
             <input
               type="checkbox"
               checked={specialRecurring}
@@ -554,14 +554,14 @@ export const AgendaSpecialDateModal: React.FC<AgendaSpecialDateModalProps> = ({
             value={specialNotes}
             onChange={(e) => setSpecialNotes(e.target.value)}
             placeholder="Observação ou ideia de presente (opcional)"
-            className="w-full h-10 px-3.5 text-sm rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+            className="lifeedy-field"
           />
 
-          <div className="pt-2 flex justify-end gap-2 border-t border-zinc-100 dark:border-zinc-800">
+          <div className="pt-3 flex justify-end gap-2 border-t border-zinc-100 dark:border-zinc-800">
             <button
               type="button"
               onClick={onClose}
-              className="min-h-[44px] px-4 rounded-xl text-xs font-medium text-zinc-600 dark:text-zinc-300 cursor-pointer"
+              className="pressable min-h-[44px] px-4 rounded-xl text-xs font-medium text-zinc-600 dark:text-zinc-300 bg-zinc-100 dark:bg-zinc-800 cursor-pointer"
             >
               Cancelar
             </button>

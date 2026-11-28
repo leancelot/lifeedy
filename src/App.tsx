@@ -32,6 +32,7 @@ import {
   markQuickTourCompleted,
 } from './constants/quickTourSteps';
 import type { SettingsCategoryTab } from './components/Account/AccountSettingsModal';
+import type { QuickCreateTab } from './components/Common/QuickCreateModal';
 
 const AgendaTasksView = lazyWithRetry(
   () => import('./components/Agenda/AgendaTasksView').then((m) => ({ default: m.AgendaTasksView })),
@@ -69,17 +70,24 @@ const GlobalSearchModal = lazyWithRetry(
   () => import('./components/Common/GlobalSearchModal').then((m) => ({ default: m.GlobalSearchModal })),
   'global-search-modal'
 );
+const QuickCreateModal = lazyWithRetry(
+  () => import('./components/Common/QuickCreateModal').then((m) => ({ default: m.QuickCreateModal })),
+  'quick-create-modal'
+);
 
 const TabLoadingFallback: React.FC = () => (
-  <div className="max-w-6xl mx-auto space-y-4 pb-16 animate-pulse" aria-busy="true">
-    <div className="h-28 rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800" />
+  <div className="max-w-6xl mx-auto space-y-5 pb-16 animate-pulse" aria-busy="true">
+    <div className="space-y-2 pt-1">
+      <div className="h-7 w-52 rounded-xl bg-zinc-200/70 dark:bg-zinc-800" />
+      <div className="h-4 w-72 rounded-lg bg-zinc-200/50 dark:bg-zinc-800/70" />
+    </div>
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
       <div className="h-24 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800" />
       <div className="h-24 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800" />
       <div className="h-24 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 hidden lg:block" />
       <div className="h-24 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 hidden lg:block" />
     </div>
-    <div className="h-52 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800" />
+    <div className="h-56 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800" />
   </div>
 );
 
@@ -90,17 +98,62 @@ const MainApp: React.FC = () => {
   const backNavigation = useBackNavigation();
   const [currentTab, setCurrentTab] = useState<string>('dashboard');
   const [agendaQuickOpen, setAgendaQuickOpen] = useState<'task' | 'event' | null>(null);
-  const [financeQuickOpen, setFinanceQuickOpen] = useState<'new-transaction' | 'scan-receipt' | 'scan-qr' | null>(null);
+  const [financeQuickOpen, setFinanceQuickOpen] = useState<
+    'new-transaction' | 'scan-receipt' | 'scan-qr' | 'bank-sources' | null
+  >(null);
   const [quickDraftFocusToken, setQuickDraftFocusToken] = useState(0);
   const [isAccountModalOpen, setIsAccountModalOpen] = useState(false);
   const [accountInitialTab, setAccountInitialTab] = useState<SettingsCategoryTab>('general');
   const [isNotificationCenterOpen, setIsNotificationCenterOpen] = useState(false);
   const [isGlobalSearchOpen, setIsGlobalSearchOpen] = useState(false);
   const [sharedReceiptFile, setSharedReceiptFile] = useState<File | null>(null);
-  const [isQuickMenuOpen, setIsQuickMenuOpen] = useState(false);
+  const [isQuickCreateOpen, setIsQuickCreateOpen] = useState(false);
+  const [quickCreateInitialTab, setQuickCreateInitialTab] = useState<QuickCreateTab>('task');
+  const [quickCreateFeedback, setQuickCreateFeedback] = useState<{
+    text: string;
+    targetTab?: 'dashboard' | 'agenda' | 'financas';
+  } | null>(null);
+  const quickFeedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [quickTourDone, setQuickTourDone] = useState<boolean>(() => hasCompletedQuickTour());
   const [isQuickTourOpen, setIsQuickTourOpen] = useState(false);
   const prevOnboardingRef = useRef<boolean>(onboardingCompleted);
+
+  const openQuickCreateForTab = useCallback(
+    (tabOverride?: QuickCreateTab) => {
+      const resolvedTab: QuickCreateTab =
+        tabOverride ||
+        (currentTab === 'financas'
+          ? 'transaction'
+          : currentTab === 'agenda'
+            ? 'task'
+            : 'task');
+      setQuickCreateInitialTab(resolvedTab);
+      setIsQuickCreateOpen(true);
+    },
+    [currentTab]
+  );
+
+  const showQuickCreateFeedback = useCallback(
+    (text: string, targetTab?: 'dashboard' | 'agenda' | 'financas') => {
+      setQuickCreateFeedback({ text, targetTab });
+      if (quickFeedbackTimerRef.current) {
+        clearTimeout(quickFeedbackTimerRef.current);
+      }
+      quickFeedbackTimerRef.current = setTimeout(() => {
+        quickFeedbackTimerRef.current = null;
+        setQuickCreateFeedback(null);
+      }, 3600);
+    },
+    []
+  );
+
+  useEffect(() => {
+    return () => {
+      if (quickFeedbackTimerRef.current) {
+        clearTimeout(quickFeedbackTimerRef.current);
+      }
+    };
+  }, []);
 
   // Finance biometric gate state (locked when enabled until verified in active foreground session)
   const biometricNative = isBiometricSupportedOnPlatform();
@@ -227,19 +280,17 @@ const MainApp: React.FC = () => {
       const action = parsed.searchParams.get('action');
       if (!action) return;
 
-      setIsQuickMenuOpen(false);
+      setIsQuickCreateOpen(false);
       setIsAccountModalOpen(false);
       setIsNotificationCenterOpen(false);
       setIsGlobalSearchOpen(false);
 
       if (action === 'new-task') {
-        setCurrentTab('agenda');
-        setAgendaQuickOpen('task');
+        openQuickCreateForTab('task');
       } else if (action === 'agenda') {
         setCurrentTab('agenda');
       } else if (action === 'new-transaction') {
-        setCurrentTab('financas');
-        setFinanceQuickOpen('new-transaction');
+        openQuickCreateForTab('transaction');
       } else if (action === 'scan-receipt') {
         setCurrentTab('financas');
         setFinanceQuickOpen('scan-receipt');
@@ -247,15 +298,14 @@ const MainApp: React.FC = () => {
         setCurrentTab('financas');
         setFinanceQuickOpen('scan-qr');
       } else if (action === 'quick-draft') {
-        setCurrentTab('dashboard');
-        setQuickDraftFocusToken((t) => t + 1);
+        openQuickCreateForTab('draft');
       } else if (action === 'dashboard') {
         setCurrentTab('dashboard');
       }
     } catch {
       // ignore malformed URL
     }
-  }, []);
+  }, [openQuickCreateForTab]);
 
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return;
@@ -328,7 +378,7 @@ const MainApp: React.FC = () => {
   // Route user directly when tapping an Android LocalNotification
   useEffect(() => {
     if (!pendingNotificationTarget) return;
-    setIsQuickMenuOpen(false);
+    setIsQuickCreateOpen(false);
     setIsNotificationCenterOpen(false);
 
     if (pendingNotificationTarget.target === 'agenda') {
@@ -360,7 +410,7 @@ const MainApp: React.FC = () => {
       <Header
         currentTab={currentTab}
         setCurrentTab={(tab) => {
-          setIsQuickMenuOpen(false);
+          setIsQuickCreateOpen(false);
           setCurrentTab(tab);
         }}
         openAccountModal={() => {
@@ -380,16 +430,12 @@ const MainApp: React.FC = () => {
               setCurrentTab={setCurrentTab}
               showTourPrompt={!quickTourDone}
               onOpenQuickTour={() => {
-                setIsQuickMenuOpen(false);
+                setIsQuickCreateOpen(false);
                 setIsNotificationCenterOpen(false);
                 setIsAccountModalOpen(false);
                 setIsQuickTourOpen(true);
               }}
               onDismissTourPrompt={() => finishQuickTour()}
-              onOpenBackupSettings={() => {
-                setAccountInitialTab('account');
-                setIsAccountModalOpen(true);
-              }}
               isFinanceLocked={isFinanceLocked}
               quickDraftFocusToken={quickDraftFocusToken}
             />
@@ -404,21 +450,21 @@ const MainApp: React.FC = () => {
           )}
           {currentTab === 'financas' &&
             (isFinanceLocked ? (
-              <div className="max-w-md mx-auto mt-8 sm:mt-14 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 sm:p-8 shadow-xs text-center space-y-5">
-                <div className="w-14 h-14 mx-auto rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 border border-indigo-200/70 dark:border-indigo-800/70 flex items-center justify-center">
+              <div className="max-w-md mx-auto mt-8 sm:mt-16 bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 rounded-3xl p-6 sm:p-8 shadow-sm text-center space-y-5">
+                <div className="w-14 h-14 mx-auto rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 border border-indigo-200/80 dark:border-indigo-800/70 flex items-center justify-center">
                   <Lock className="w-6 h-6" />
                 </div>
                 <div className="space-y-1.5">
-                  <h2 className="text-lg font-bold text-zinc-900 dark:text-zinc-100">
+                  <h2 className="text-xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100 text-balance">
                     Finanças Protegidas
                   </h2>
-                  <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
+                  <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed max-w-xs mx-auto">
                     Confirme sua identidade com biometria ou PIN do aparelho para visualizar saldos e lançamentos.
                   </p>
                 </div>
 
                 {financeUnlockError && (
-                  <p className="text-xs font-medium text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 rounded-xl px-3 py-2">
+                  <p className="text-xs font-medium text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 rounded-xl px-3.5 py-2.5">
                     {financeUnlockError}
                   </p>
                 )}
@@ -431,7 +477,7 @@ const MainApp: React.FC = () => {
                       void requestFinanceUnlock();
                     }}
                     disabled={isUnlockingFinance}
-                    className="pressable w-full h-12 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold flex items-center justify-center gap-2 shadow-md shadow-indigo-600/20 cursor-pointer disabled:opacity-60"
+                    className="pressable w-full min-h-[48px] px-5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold flex items-center justify-center gap-2 shadow-sm cursor-pointer disabled:opacity-60"
                   >
                     <Fingerprint className="w-4 h-4" />
                     <span>{isUnlockingFinance ? 'Verificando...' : 'Desbloquear com Biometria'}</span>
@@ -442,7 +488,7 @@ const MainApp: React.FC = () => {
                       hapticImpactLight();
                       setCurrentTab('dashboard');
                     }}
-                    className="pressable w-full h-10 rounded-xl text-xs font-semibold text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200 cursor-pointer"
+                    className="pressable w-full min-h-[44px] rounded-xl text-xs font-semibold text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
                   >
                     Voltar para Início
                   </button>
@@ -466,33 +512,69 @@ const MainApp: React.FC = () => {
       </main>
 
       <QuickActionFab
-        isOpen={isQuickMenuOpen}
-        onOpenChange={setIsQuickMenuOpen}
-        onTriggerAgendaModal={(mode) => {
-          setCurrentTab('agenda');
-          setAgendaQuickOpen(mode);
-        }}
-        onTriggerFinanceModal={(mode) => {
-          setCurrentTab('financas');
-          setFinanceQuickOpen(mode);
-        }}
-        onTriggerQuickDraft={() => {
-          setCurrentTab('dashboard');
-          setQuickDraftFocusToken((t) => t + 1);
+        isOpen={isQuickCreateOpen}
+        onToggle={() => {
+          if (isQuickCreateOpen) {
+            setIsQuickCreateOpen(false);
+          } else {
+            openQuickCreateForTab();
+          }
         }}
       />
+
+      {quickCreateFeedback && (
+        <div className="fixed bottom-24 md:bottom-8 left-1/2 -translate-x-1/2 z-40 px-4 py-2.5 rounded-2xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950 shadow-xl flex items-center gap-3 text-xs font-semibold animate-sheet-up max-w-[calc(100vw-2rem)]">
+          <span className="truncate">{quickCreateFeedback.text}</span>
+          {quickCreateFeedback.targetTab && quickCreateFeedback.targetTab !== currentTab && (
+            <button
+              type="button"
+              onClick={() => {
+                const target = quickCreateFeedback.targetTab;
+                setQuickCreateFeedback(null);
+                if (target) setCurrentTab(target);
+              }}
+              className="text-indigo-300 dark:text-indigo-700 underline shrink-0 cursor-pointer"
+            >
+              Ver
+            </button>
+          )}
+        </div>
+      )}
 
       <ToastUndo />
 
       <MobileNav
         currentTab={currentTab}
         setCurrentTab={(tab) => {
-          setIsQuickMenuOpen(false);
+          setIsQuickCreateOpen(false);
           setCurrentTab(tab);
         }}
-        isQuickMenuOpen={isQuickMenuOpen}
-        onToggleQuickMenu={() => setIsQuickMenuOpen((prev) => !prev)}
+        isQuickMenuOpen={isQuickCreateOpen}
+        onToggleQuickMenu={() => {
+          if (isQuickCreateOpen) {
+            setIsQuickCreateOpen(false);
+          } else {
+            openQuickCreateForTab();
+          }
+        }}
       />
+
+      {isQuickCreateOpen && (
+        <Suspense fallback={null}>
+          <QuickCreateModal
+            isOpen={isQuickCreateOpen}
+            initialTab={quickCreateInitialTab}
+            isFinanceLocked={isFinanceLocked}
+            onClose={() => setIsQuickCreateOpen(false)}
+            onUnlockFinance={() => setCurrentTab('financas')}
+            onOpenQrScanner={() => {
+              setCurrentTab('financas');
+              setFinanceQuickOpen('scan-qr');
+            }}
+            onCreated={showQuickCreateFeedback}
+          />
+        </Suspense>
+      )}
 
       {isAccountModalOpen && (
         <Suspense fallback={null}>
@@ -501,6 +583,10 @@ const MainApp: React.FC = () => {
             onClose={() => setIsAccountModalOpen(false)}
             initialTab={accountInitialTab}
             onOpenQuickTour={() => setIsQuickTourOpen(true)}
+            onOpenBankCaptureInFinance={() => {
+              setCurrentTab('financas');
+              setFinanceQuickOpen('bank-sources');
+            }}
           />
         </Suspense>
       )}

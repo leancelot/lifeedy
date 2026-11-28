@@ -47,14 +47,14 @@ export const OnboardingView: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 flex flex-col overflow-y-auto px-4 pt-[calc(max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px))+2rem)] pb-[calc(max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px))+var(--keyboard-inset,0px)+2rem)] transition-colors">
-      <div className="w-full max-w-lg mx-auto my-auto bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 rounded-3xl p-6 sm:p-8 shadow-sm space-y-7">
+      <div className="w-full max-w-lg mx-auto my-auto bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 sm:p-8 shadow-[0_1px_2px_rgba(28,23,21,0.04)] space-y-7">
         {/* Marca & Boas-vindas */}
         <header className="space-y-3">
-          <div className="flex items-center gap-2.5 text-indigo-600 dark:text-indigo-400">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#DC7B62] to-[#BE6272] dark:from-[#F2A68E] dark:to-[#E69BA7] text-white dark:text-[#24120E] flex items-center justify-center shadow-xs">
+          <div className="flex items-center gap-2.5">
+            <div className="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-xs">
               <Sparkles className="w-4 h-4" />
             </div>
-            <span className="text-sm font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
+            <span className="text-base font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
               Lifeedy
             </span>
           </div>
@@ -77,7 +77,7 @@ export const OnboardingView: React.FC = () => {
               Como gostaria de ser chamado? *
             </label>
             <div className="relative">
-              <User className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <User className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 id="onboarding-name"
                 type="text"
@@ -86,7 +86,7 @@ export const OnboardingView: React.FC = () => {
                 value={nameInput}
                 onChange={(e) => setNameInput(e.target.value)}
                 placeholder="Digite seu nome"
-                className="w-full h-12 pl-10 pr-4 text-sm rounded-2xl bg-zinc-50 dark:bg-zinc-800/70 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+                className="lifeedy-field h-12 pl-10 pr-4 rounded-2xl"
               />
             </div>
           </div>
@@ -103,10 +103,10 @@ export const OnboardingView: React.FC = () => {
                   hapticSelection();
                   setThemeMode('light');
                 }}
-                className={`min-h-[56px] p-3.5 rounded-2xl border flex items-center justify-between transition-colors cursor-pointer ${
+                className={`pressable min-h-[56px] p-3.5 rounded-2xl border flex items-center justify-between transition-colors cursor-pointer ${
                   theme === 'light'
                     ? 'border-indigo-600 bg-indigo-50/70 dark:bg-indigo-950/30 text-indigo-700 dark:text-indigo-300'
-                    : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-800/40 text-zinc-700 dark:text-zinc-300 hover:border-zinc-300 dark:hover:border-zinc-700'
+                    : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50/80 dark:bg-zinc-800/40 text-zinc-700 dark:text-zinc-300 hover:border-zinc-300 dark:hover:border-zinc-700'
                 }`}
               >
                 <span className="flex items-center gap-2.5 text-sm font-semibold">
@@ -122,14 +122,14 @@ export const OnboardingView: React.FC = () => {
                   hapticSelection();
                   setThemeMode('dark');
                 }}
-                className={`min-h-[56px] p-3.5 rounded-2xl border flex items-center justify-between transition-colors cursor-pointer ${
+                className={`pressable min-h-[56px] p-3.5 rounded-2xl border flex items-center justify-between transition-colors cursor-pointer ${
                   theme === 'dark'
                     ? 'border-indigo-500 bg-indigo-50/70 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300'
-                    : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-800/40 text-zinc-700 dark:text-zinc-300 hover:border-zinc-300 dark:hover:border-zinc-700'
+                    : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50/80 dark:bg-zinc-800/40 text-zinc-700 dark:text-zinc-300 hover:border-zinc-300 dark:hover:border-zinc-700'
                 }`}
               >
                 <span className="flex items-center gap-2.5 text-sm font-semibold">
-                  <Moon className="w-4 h-4 text-indigo-400" />
+                  <Moon className="w-4 h-4 text-indigo-500 dark:text-indigo-400" />
                   Escuro
                 </span>
                 {theme === 'dark' && <Check className="w-4 h-4 text-indigo-400" />}
@@ -149,10 +149,10 @@ export const OnboardingView: React.FC = () => {
                 hapticImpactLight();
                 fileInputRef.current?.click();
               }}
-              className="w-full min-h-[52px] px-4 py-3 rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/60 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer"
+              className="pressable w-full min-h-[56px] px-4 py-3 rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50/80 dark:bg-zinc-800/60 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-8 h-8 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                <div className="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
                   <Upload className="w-4 h-4" />
                 </div>
                 <div className="min-w-0">
@@ -188,7 +188,7 @@ export const OnboardingView: React.FC = () => {
           <button
             type="submit"
             disabled={!nameInput.trim()}
-            className="w-full min-h-[48px] px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 disabled:hover:bg-indigo-600 text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            className="pressable w-full min-h-[48px] px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 disabled:hover:bg-indigo-600 text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
           >
             <span>Começar a usar</span>
             <ArrowRight className="w-4 h-4" />

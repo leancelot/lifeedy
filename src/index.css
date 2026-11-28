@@ -142,6 +142,49 @@
   }
 }
 
+/* Shared crisp form field styling across modals and views */
+@layer components {
+  .lifeedy-field {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.875rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    border-radius: 0.75rem;
+    background-color: #FAF6F1;
+    border: 1px solid #D6C6B8;
+    color: #1C1715;
+    transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+  }
+
+  .lifeedy-field::placeholder {
+    color: #9E8E84;
+  }
+
+  .lifeedy-field:focus {
+    outline: none;
+    border-color: #B6543C;
+    box-shadow: 0 0 0 3px rgba(182, 84, 60, 0.16);
+    background-color: #FFFFFF;
+  }
+
+  .dark .lifeedy-field {
+    background-color: rgba(41, 34, 31, 0.85);
+    border-color: #3D342F;
+    color: #FAF6F1;
+  }
+
+  .dark .lifeedy-field::placeholder {
+    color: #75675F;
+  }
+
+  .dark .lifeedy-field:focus {
+    border-color: #E28065;
+    box-shadow: 0 0 0 3px rgba(226, 128, 101, 0.2);
+    background-color: #29221F;
+  }
+}
+
 /* Hide scrollbar utility for clean mobile carousels and horizontal pill bars */
 .no-scrollbar::-webkit-scrollbar {
   display: none;

@@ -1,4 +1,4 @@
-import React, { Suspense, useEffect, useMemo, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowDownRight,
@@ -19,6 +19,7 @@ import {
   Eye,
   EyeOff,
   Lock,
+  MoreHorizontal,
   Pencil,
   PieChart as PieChartIcon,
   PiggyBank,
@@ -95,13 +96,13 @@ const CATEGORY_LABELS: Record<FinanceCategory, string> = {
 };
 
 const CATEGORY_COLORS: Record<string, string> = {
-  moradia: '#6366f1',
-  alimentacao: '#f59e0b',
-  transporte: '#3b82f6',
-  saude: '#10b981',
-  lazer: '#ec4899',
-  educacao: '#8b5cf6',
-  outros: '#94a3b8',
+  moradia: '#B6543C',
+  alimentacao: '#D5942C',
+  transporte: '#C87A5B',
+  saude: '#317D57',
+  lazer: '#B45769',
+  educacao: '#75675F',
+  outros: '#9E8E84',
 };
 
 const PAYMENT_METHOD_LABELS: Record<NonNullable<Transaction['paymentMethod']>, string> = {
@@ -113,7 +114,7 @@ const PAYMENT_METHOD_LABELS: Record<NonNullable<Transaction['paymentMethod']>, s
 };
 
 interface FinanceViewProps {
-  quickOpenAction?: 'new-transaction' | 'scan-receipt' | 'scan-qr' | null;
+  quickOpenAction?: 'new-transaction' | 'scan-receipt' | 'scan-qr' | 'bank-sources' | null;
   onConsumeQuickOpen?: () => void;
   initialReceiptFile?: File | null;
   onConsumeInitialReceiptFile?: () => void;
@@ -218,6 +219,32 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
     }
   });
 
+  const [isMoreActionsOpen, setIsMoreActionsOpen] = useState(false);
+  const moreActionsRef = useRef<HTMLDivElement>(null);
+
+  useBackHandler(isMoreActionsOpen, () => {
+    setIsMoreActionsOpen(false);
+    return true;
+  });
+
+  useEffect(() => {
+    if (!isMoreActionsOpen) return;
+    const handleOutside = (ev: MouseEvent) => {
+      if (moreActionsRef.current && !moreActionsRef.current.contains(ev.target as Node)) {
+        setIsMoreActionsOpen(false);
+      }
+    };
+    const handleKey = (ev: KeyboardEvent) => {
+      if (ev.key === 'Escape') setIsMoreActionsOpen(false);
+    };
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('keydown', handleKey);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('keydown', handleKey);
+    };
+  }, [isMoreActionsOpen]);
+
   useBackHandler(isPasteBankModalOpen, () => {
     setIsPasteBankModalOpen(false);
     return true;
@@ -263,6 +290,10 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
     } else if (quickOpenAction === 'scan-qr') {
       setScannerInitialMode('qr');
       setIsScannerOpen(true);
+    } else if (quickOpenAction === 'bank-sources') {
+      setActiveSubTab('lancamentos');
+      setCaptureConfigInitialTab('sources');
+      setIsCaptureConfigOpen(true);
     }
     onConsumeQuickOpen?.();
   }, [quickOpenAction, onConsumeQuickOpen]);
@@ -699,17 +730,17 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
 
   return (
     <div className="space-y-4 pb-16">
-      {/* Compact Month Bar + Primary Actions + Sub-tabs */}
+      {/* Compact Month Bar + Exclusive Privacy Toggle + Primary Actions */}
       <div className="space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-1.5">
-            <div className="flex items-center h-9 bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 rounded-xl p-0.5">
+            <div className="flex items-center h-10 bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 rounded-xl p-0.5 shadow-[0_1px_2px_rgba(28,23,21,0.04)]">
               <button
                 type="button"
                 onClick={prevMonth}
                 title="Mês anterior"
                 aria-label="Mês anterior"
-                className="pressable w-8 h-8 flex items-center justify-center rounded-lg text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
+                className="pressable w-9 h-9 flex items-center justify-center rounded-lg text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -721,7 +752,7 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
                 onClick={nextMonth}
                 title="Próximo mês"
                 aria-label="Próximo mês"
-                className="pressable w-8 h-8 flex items-center justify-center rounded-lg text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
+                className="pressable w-9 h-9 flex items-center justify-center rounded-lg text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -733,52 +764,17 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
               title={hideValues ? 'Mostrar valores' : 'Ocultar valores'}
               aria-label={hideValues ? 'Mostrar valores' : 'Ocultar valores'}
               aria-pressed={hideValues}
-              className={`pressable w-9 h-9 flex items-center justify-center rounded-xl border cursor-pointer shrink-0 ${
+              className={`pressable w-10 h-10 flex items-center justify-center rounded-xl border shadow-[0_1px_2px_rgba(28,23,21,0.04)] cursor-pointer shrink-0 ${
                 hideValues
                   ? 'bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 border-indigo-200 dark:border-indigo-800'
-                  : 'bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 border-zinc-200/80 dark:border-zinc-800'
+                  : 'bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 border-zinc-200/80 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-800'
               }`}
             >
               {hideValues ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
           </div>
 
-          <div className="flex items-center gap-1.5 flex-wrap">
-            {financeLockEnabled && onRelockFinance && (
-              <button
-                type="button"
-                onClick={() => {
-                  hapticImpactLight();
-                  onRelockFinance();
-                }}
-                title="Bloquear aba Finanças"
-                aria-label="Bloquear Finanças"
-                className="pressable w-9 h-9 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-center cursor-pointer shrink-0"
-              >
-                <Lock className="w-4 h-4" />
-              </button>
-            )}
-
-            <button
-              type="button"
-              onClick={() => void exportToCSV()}
-              title="Exportar CSV do mês"
-              aria-label="Exportar CSV"
-              className="pressable w-9 h-9 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-center cursor-pointer shrink-0"
-            >
-              <Download className="w-4 h-4" />
-            </button>
-
-            <button
-              type="button"
-              onClick={openBudgetModal}
-              title="Definir limites de orçamento"
-              aria-label="Limites de orçamento"
-              className="pressable w-9 h-9 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-center cursor-pointer shrink-0"
-            >
-              <SlidersHorizontal className="w-4 h-4" />
-            </button>
-
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={() => {
@@ -787,9 +783,9 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
                 setIsScannerOpen(true);
               }}
               title="Ler Nota Fiscal (QR Code SEFAZ ou Foto)"
-              className="pressable h-9 px-3 rounded-xl bg-gradient-to-r from-[#B6543C] to-[#A64B5E] text-white font-semibold text-xs inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+              className="pressable h-10 px-3 rounded-xl border border-indigo-200 dark:border-indigo-800/80 bg-indigo-50/80 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100/80 dark:hover:bg-indigo-900/40 font-semibold text-xs inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
             >
-              <QrCode className="w-3.5 h-3.5 text-amber-100 shrink-0" />
+              <QrCode className="w-3.5 h-3.5 shrink-0" />
               <span>Ler Nota / QR</span>
             </button>
 
@@ -799,11 +795,77 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
                 hapticImpactLight();
                 openNewTransactionModal('despesa');
               }}
-              className="pressable h-9 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs inline-flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
+              className="pressable h-10 px-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs inline-flex items-center gap-1 shadow-sm shadow-indigo-600/20 cursor-pointer whitespace-nowrap shrink-0"
             >
               <Plus className="w-4 h-4 shrink-0" />
               <span>Nova</span>
             </button>
+
+            <div ref={moreActionsRef} className="relative">
+              <button
+                type="button"
+                onClick={() => {
+                  hapticSelection();
+                  setIsMoreActionsOpen((prev) => !prev);
+                }}
+                title="Mais ações"
+                aria-label="Mais ações"
+                aria-expanded={isMoreActionsOpen}
+                aria-haspopup="menu"
+                className="pressable w-10 h-10 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 shadow-[0_1px_2px_rgba(28,23,21,0.04)] flex items-center justify-center cursor-pointer shrink-0"
+              >
+                <MoreHorizontal className="w-4 h-4" />
+              </button>
+
+              {isMoreActionsOpen && (
+                <div
+                  role="menu"
+                  className="absolute right-0 mt-1.5 w-52 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-xl p-1.5 z-30 space-y-0.5 animate-sheet-up"
+                >
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setIsMoreActionsOpen(false);
+                      openBudgetModal();
+                    }}
+                    className="w-full min-h-[40px] px-3 rounded-xl text-left text-xs font-medium text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2.5 cursor-pointer"
+                  >
+                    <SlidersHorizontal className="w-4 h-4 text-zinc-500 shrink-0" />
+                    <span>Limites de orçamento</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setIsMoreActionsOpen(false);
+                      void exportToCSV();
+                    }}
+                    className="w-full min-h-[40px] px-3 rounded-xl text-left text-xs font-medium text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2.5 cursor-pointer"
+                  >
+                    <Download className="w-4 h-4 text-zinc-500 shrink-0" />
+                    <span>Exportar CSV do mês</span>
+                  </button>
+
+                  {financeLockEnabled && onRelockFinance && (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setIsMoreActionsOpen(false);
+                        hapticImpactLight();
+                        onRelockFinance();
+                      }}
+                      className="w-full min-h-[40px] px-3 rounded-xl text-left text-xs font-medium text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center gap-2.5 cursor-pointer"
+                    >
+                      <Lock className="w-4 h-4 text-zinc-500 shrink-0" />
+                      <span>Bloquear Finanças</span>
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
         </div>
 
@@ -1225,7 +1287,7 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
           {/* Visual Expense Breakdown Chart + Actionable Category Budget Limits */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
             {/* Interactive Distribution Chart */}
-            <div className="lg:col-span-1 bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 flex flex-col justify-between space-y-3">
+            <div className="lg:col-span-1 bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-[0_1px_2px_rgba(28,23,21,0.04)] flex flex-col justify-between space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <PieChartIcon className="w-4 h-4 text-indigo-600" />
@@ -1239,12 +1301,17 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
               </div>
 
               {totalExpense === 0 ? (
-                <div className="py-8 text-center text-xs text-zinc-400 space-y-2">
-                  <p>Nenhuma despesa registrada neste mês.</p>
+                <div className="py-8 text-center space-y-2.5">
+                  <div className="w-11 h-11 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mx-auto">
+                    <PieChartIcon className="w-5 h-5" />
+                  </div>
+                  <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                    Nenhuma despesa registrada neste mês.
+                  </p>
                   <button
                     type="button"
                     onClick={() => openNewTransactionModal('despesa')}
-                    className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+                    className="pressable min-h-[36px] px-3.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-xs font-semibold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 cursor-pointer"
                   >
                     + Registrar primeira despesa
                   </button>
@@ -1254,7 +1321,7 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
                   <div className="w-full h-3.5 rounded-lg overflow-hidden flex bg-zinc-100 dark:bg-zinc-800">
                     {Object.entries(categoryExpenses).map(([cat, amount]) => {
                       const pct = (amount / totalExpense) * 100;
-                      const color = CATEGORY_COLORS[cat] || '#94a3b8';
+                      const color = CATEGORY_COLORS[cat] || '#9E8E84';
                       return (
                         <button
                           key={cat}
@@ -1308,7 +1375,7 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
             </div>
 
             {/* Actionable Category Budget Limits */}
-            <div className="lg:col-span-2 bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 space-y-3">
+            <div className="lg:col-span-2 bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-[0_1px_2px_rgba(28,23,21,0.04)] space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <div>
                   <h3 className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
@@ -1328,15 +1395,17 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
               </div>
 
               {budgetLimits.filter((b) => b.monthlyLimit > 0).length === 0 ? (
-                <div className="py-8 text-center text-zinc-400 space-y-2">
-                  <SlidersHorizontal className="w-6 h-6 mx-auto text-zinc-300 dark:text-zinc-600" />
+                <div className="py-8 text-center space-y-2.5">
+                  <div className="w-11 h-11 rounded-2xl bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 flex items-center justify-center mx-auto">
+                    <SlidersHorizontal className="w-5 h-5" />
+                  </div>
                   <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
                     Nenhum teto de gasto configurado ainda
                   </p>
                   <button
                     type="button"
                     onClick={openBudgetModal}
-                    className="text-xs text-indigo-600 dark:text-indigo-400 font-semibold hover:underline cursor-pointer"
+                    className="pressable min-h-[36px] px-3.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-xs text-indigo-700 dark:text-indigo-300 font-semibold hover:bg-indigo-100 cursor-pointer"
                   >
                     Configurar limites por categoria
                   </button>
@@ -1600,7 +1669,7 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
                             </span>
                           </div>
 
-                          <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 truncate">
+                          <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 leading-snug break-words">
                             {item.title}
                           </p>
 
@@ -1693,13 +1762,13 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
 
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                 <div className="relative min-w-[200px] flex-1">
-                  <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />
+                  <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 pointer-events-none" />
                   <input
                     type="text"
                     placeholder="Buscar transações..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pl-8 pr-3 py-2 min-h-[38px] text-xs rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+                    className="lifeedy-field min-h-0 h-10 pl-8 pr-3 text-xs"
                   />
                 </div>
 
@@ -1712,7 +1781,7 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
                       );
                       setIsPasteBankModalOpen(true);
                     }}
-                    className="flex items-center justify-center gap-1.5 px-3 py-2 min-h-[38px] rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50/70 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 text-xs font-semibold cursor-pointer transition-colors whitespace-nowrap shrink-0"
+                    className="flex items-center justify-center gap-1.5 px-3 py-2 min-h-[40px] rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50/70 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 text-xs font-semibold cursor-pointer transition-colors whitespace-nowrap shrink-0"
                   >
                     <ClipboardPaste className="w-3.5 h-3.5" />
                     <span>Colar aviso / SMS</span>
@@ -1723,7 +1792,7 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
                       setCaptureConfigInitialTab('sources');
                       setIsCaptureConfigOpen(true);
                     }}
-                    className="flex items-center justify-center gap-1.5 px-3 py-2 min-h-[38px] rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-700 text-xs font-semibold cursor-pointer transition-colors whitespace-nowrap shrink-0"
+                    className="flex items-center justify-center gap-1.5 px-3 py-2 min-h-[40px] rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-700 text-xs font-semibold cursor-pointer transition-colors whitespace-nowrap shrink-0"
                   >
                     <Settings2 className="w-3.5 h-3.5" />
                     <span>
@@ -1757,18 +1826,25 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
             )}
 
             {visibleTransactions.length === 0 ? (
-              <div className="py-12 text-center text-zinc-400 space-y-2.5">
-                <CreditCard className="w-8 h-8 mx-auto text-zinc-300 dark:text-zinc-600" />
-                <p className="text-sm font-medium">
-                  {categoryFilter
-                    ? 'Nenhuma transação encontrada nesta categoria neste mês'
-                    : 'Nenhuma transação encontrada para este mês'}
-                </p>
-                <div className="flex items-center justify-center gap-3 flex-wrap">
+              <div className="py-10 text-center space-y-3">
+                <div className="w-12 h-12 rounded-2xl bg-zinc-100 dark:bg-zinc-800 text-zinc-400 flex items-center justify-center mx-auto">
+                  <CreditCard className="w-6 h-6" />
+                </div>
+                <div className="space-y-1">
+                  <p className="text-sm font-bold text-zinc-800 dark:text-zinc-200">
+                    {categoryFilter
+                      ? 'Nenhuma transação nesta categoria'
+                      : 'Nenhuma transação neste mês'}
+                  </p>
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                    Lance uma compra, escaneie um QR Code ou importe avisos bancários.
+                  </p>
+                </div>
+                <div className="flex items-center justify-center gap-2 flex-wrap">
                   {categoryFilter && (
                     <button
                       onClick={() => setCategoryFilter(null)}
-                      className="text-xs text-zinc-600 dark:text-zinc-300 font-semibold hover:underline cursor-pointer"
+                      className="pressable min-h-[38px] px-3.5 rounded-xl border border-zinc-200 dark:border-zinc-700 text-xs text-zinc-600 dark:text-zinc-300 font-semibold hover:bg-zinc-50 dark:hover:bg-zinc-800 cursor-pointer"
                     >
                       Ver todas as categorias
                     </button>
@@ -1776,14 +1852,14 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
                   <button
                     type="button"
                     onClick={() => openNewTransactionModal(filterType === 'receita' ? 'receita' : 'despesa')}
-                    className="text-xs text-indigo-600 dark:text-indigo-400 font-semibold hover:underline cursor-pointer"
+                    className="pressable min-h-[38px] px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-xs text-white font-semibold cursor-pointer"
                   >
-                    Adicionar transação
+                    + Adicionar transação
                   </button>
                 </div>
               </div>
             ) : (
-              <div className="divide-y divide-zinc-100 dark:divide-zinc-800">
+              <div className="space-y-2.5">
                 {visibleTransactions.map((tx) => {
                   const isIncome = tx.type === 'receita';
                   const formattedDate = new Intl.DateTimeFormat('pt-BR', {
@@ -1803,55 +1879,62 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
                           openEditTransactionModal(tx);
                         }
                       }}
-                      className="py-2.5 flex items-center justify-between gap-2.5 hover:bg-zinc-50/70 dark:hover:bg-zinc-800/30 px-2 rounded-xl transition-colors cursor-pointer"
+                      className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-zinc-50/55 dark:bg-zinc-800/35 hover:bg-zinc-100/70 dark:hover:bg-zinc-800/60 p-3.5 sm:p-4 transition-colors cursor-pointer space-y-3"
                     >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <div
-                          className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                            isIncome
-                              ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600'
-                              : 'bg-rose-50 dark:bg-rose-950/40 text-rose-600'
-                          }`}
-                        >
-                          {isIncome ? (
-                            <ArrowUpRight className="w-4 h-4" />
-                          ) : (
-                            <ArrowDownRight className="w-4 h-4" />
-                          )}
-                        </div>
-
-                        <div className="min-w-0">
-                          <p className="text-xs sm:text-sm font-semibold text-zinc-900 dark:text-zinc-100 truncate">
-                            {tx.title}
-                          </p>
-                          <div className="flex items-center gap-1.5 text-[11px] text-zinc-400 mt-0.5 flex-wrap">
-                            <span>{getCategoryLabel(tx.category)}</span>
-                            <span aria-hidden="true">·</span>
-                            <span className="font-mono tabular-nums">{formattedDate}</span>
-                            {tx.paymentMethod && (
-                              <>
-                                <span aria-hidden="true">·</span>
-                                <span>
-                                  {PAYMENT_METHOD_LABELS[tx.paymentMethod] ||
-                                    tx.paymentMethod.replace('_', ' ')}
-                                </span>
-                              </>
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex items-start gap-3 min-w-0 flex-1">
+                          <div
+                            className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 mt-0.5 ${
+                              isIncome
+                                ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600'
+                                : 'bg-rose-50 dark:bg-rose-950/40 text-rose-600'
+                            }`}
+                          >
+                            {isIncome ? (
+                              <ArrowUpRight className="w-4 h-4" />
+                            ) : (
+                              <ArrowDownRight className="w-4 h-4" />
                             )}
-                            {tx.recurring && (
-                              <>
-                                <span aria-hidden="true">·</span>
-                                <span className="text-indigo-600 dark:text-indigo-400 font-semibold">
-                                  Fixa
-                                </span>
-                              </>
+                          </div>
+
+                          <div className="min-w-0 flex-1 space-y-1">
+                            <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 leading-snug break-words">
+                              {tx.title}
+                            </p>
+
+                            <div className="flex items-center gap-x-1.5 gap-y-0.5 text-xs text-zinc-500 dark:text-zinc-400 flex-wrap">
+                              <span>{getCategoryLabel(tx.category)}</span>
+                              <span aria-hidden="true">·</span>
+                              <span className="font-mono tabular-nums">{formattedDate}</span>
+                              {tx.paymentMethod && (
+                                <>
+                                  <span aria-hidden="true">·</span>
+                                  <span>
+                                    {PAYMENT_METHOD_LABELS[tx.paymentMethod] ||
+                                      tx.paymentMethod.replace('_', ' ')}
+                                  </span>
+                                </>
+                              )}
+                              {tx.recurring && (
+                                <>
+                                  <span aria-hidden="true">·</span>
+                                  <span className="text-indigo-600 dark:text-indigo-400 font-semibold">
+                                    Fixa
+                                  </span>
+                                </>
+                              )}
+                            </div>
+
+                            {tx.notes && (
+                              <p className="text-[11px] text-zinc-500 dark:text-zinc-400 line-clamp-2 break-words">
+                                {tx.notes}
+                              </p>
                             )}
                           </div>
                         </div>
-                      </div>
 
-                      <div className="flex items-center gap-1 shrink-0">
                         <span
-                          className={`text-xs sm:text-sm font-bold whitespace-nowrap font-mono tabular-nums mr-1 ${
+                          className={`text-sm sm:text-base font-bold whitespace-nowrap font-mono tabular-nums shrink-0 pt-0.5 ${
                             isIncome
                               ? 'text-emerald-600 dark:text-emerald-400'
                               : 'text-zinc-900 dark:text-zinc-100'
@@ -1859,32 +1942,38 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
                         >
                           {isIncome ? '+' : '-'} {formatMoney(tx.amount)}
                         </span>
+                      </div>
 
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleRepeatTransactionToday(tx);
-                          }}
-                          title="Repetir este lançamento hoje"
-                          aria-label={`Repetir ${tx.title} hoje`}
-                          className="pressable w-8 h-8 rounded-lg text-zinc-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 flex items-center justify-center cursor-pointer"
-                        >
-                          <CopyPlus className="w-3.5 h-3.5" />
-                        </button>
+                      <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-zinc-200/70 dark:border-zinc-800/80 flex-wrap">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleRepeatTransactionToday(tx);
+                            }}
+                            title="Multiplicar este lançamento para hoje"
+                            aria-label={`Multiplicar ${tx.title} hoje`}
+                            className="pressable inline-flex items-center gap-1.5 min-h-[36px] px-2.5 sm:px-3 rounded-xl border border-zinc-200 dark:border-zinc-700/80 bg-white dark:bg-zinc-900/80 text-[11px] font-semibold text-zinc-700 dark:text-zinc-200 hover:border-indigo-300 hover:text-indigo-700 dark:hover:text-indigo-300 cursor-pointer transition-colors"
+                          >
+                            <CopyPlus className="w-3.5 h-3.5" />
+                            <span>Multiplicar</span>
+                          </button>
 
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            openEditTransactionModal(tx);
-                          }}
-                          title="Editar lançamento"
-                          aria-label={`Editar ${tx.title}`}
-                          className="pressable w-8 h-8 rounded-lg text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-center cursor-pointer"
-                        >
-                          <Pencil className="w-3.5 h-3.5" />
-                        </button>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              openEditTransactionModal(tx);
+                            }}
+                            title="Editar lançamento"
+                            aria-label={`Editar ${tx.title}`}
+                            className="pressable inline-flex items-center gap-1.5 min-h-[36px] px-2.5 sm:px-3 rounded-xl border border-zinc-200 dark:border-zinc-700/80 bg-white dark:bg-zinc-900/80 text-[11px] font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer transition-colors"
+                          >
+                            <Pencil className="w-3.5 h-3.5" />
+                            <span>Editar</span>
+                          </button>
+                        </div>
 
                         <button
                           type="button"
@@ -1894,9 +1983,10 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
                           }}
                           title="Excluir lançamento"
                           aria-label={`Excluir ${tx.title}`}
-                          className="pressable w-8 h-8 rounded-lg text-zinc-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 flex items-center justify-center cursor-pointer"
+                          className="pressable inline-flex items-center gap-1.5 min-h-[36px] px-2.5 sm:px-3 rounded-xl border border-rose-200/80 dark:border-rose-900/50 bg-rose-50/60 dark:bg-rose-950/25 text-[11px] font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-100/80 dark:hover:bg-rose-950/50 cursor-pointer transition-colors"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
+                          <span>Excluir</span>
                         </button>
                       </div>
                     </div>
@@ -1935,15 +2025,17 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
             </div>
 
             {financialGoals.length === 0 ? (
-              <div className="py-10 text-center text-zinc-400 space-y-2">
-                <Target className="w-7 h-7 mx-auto text-zinc-300 dark:text-zinc-600" />
+              <div className="py-10 text-center space-y-2.5">
+                <div className="w-11 h-11 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mx-auto">
+                  <Target className="w-5 h-5" />
+                </div>
                 <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
-                  Nenhuma meta financeira cadastrada
+                  Nenhuma meta financeira cadastrada ainda
                 </p>
                 <button
                   type="button"
                   onClick={openNewGoalModal}
-                  className="text-xs text-indigo-600 dark:text-indigo-400 font-semibold hover:underline cursor-pointer"
+                  className="pressable min-h-[38px] px-4 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-xs text-indigo-700 dark:text-indigo-300 font-semibold hover:bg-indigo-100 cursor-pointer"
                 >
                   Criar primeira meta
                 </button>
@@ -2097,7 +2189,7 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
                   hapticSelection();
                   setIsPasteBankModalOpen(false);
                 }}
-                className="pressable p-1.5 rounded-full text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-pointer"
+                className="pressable w-10 h-10 rounded-full text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-center cursor-pointer"
                 aria-label="Fechar"
               >
                 <X className="w-5 h-5" />
@@ -2118,7 +2210,7 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
                     if (pasteError) setPasteError(null);
                   }}
                   placeholder="Ex.: Padaria Central R$ 24,50 com Visa •••• 1234 | SMS Itaú | Pix agendado..."
-                  className="w-full px-3.5 py-2.5 text-sm rounded-xl bg-zinc-50 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                  className="lifeedy-field min-h-0 py-2.5 resize-none"
                 />
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <span className="text-[11px] text-zinc-500 dark:text-zinc-400">Exemplos:</span>
@@ -2128,7 +2220,7 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
                       setPasteBankName('Google Wallet');
                       setPasteBankText('Padaria Central R$ 24,50 com Visa •••• 1234');
                     }}
-                    className="px-2 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-[11px] font-medium text-zinc-700 dark:text-zinc-300 cursor-pointer"
+                    className="px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-[11px] font-medium text-zinc-700 dark:text-zinc-300 cursor-pointer"
                   >
                     Google Wallet
                   </button>
@@ -2138,7 +2230,7 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
                       setPasteBankName('');
                       setPasteBankText('CAIXA: Compra aprovada R$62,40 MERCADO BOM DIA 23/11 10:15');
                     }}
-                    className="px-2 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-[11px] font-medium text-zinc-700 dark:text-zinc-300 cursor-pointer"
+                    className="px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-[11px] font-medium text-zinc-700 dark:text-zinc-300 cursor-pointer"
                   >
                     SMS Banco
                   </button>
@@ -2149,7 +2241,7 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
                       setIncludeScheduledInPaste(true);
                       setPasteBankText('Nubank: Pix agendado de R$ 450,00 para Condominio para 05/12');
                     }}
-                    className="px-2 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-[11px] font-medium text-zinc-700 dark:text-zinc-300 cursor-pointer"
+                    className="px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-[11px] font-medium text-zinc-700 dark:text-zinc-300 cursor-pointer"
                   >
                     Pix Agendado
                   </button>
@@ -2182,7 +2274,7 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
                   value={pasteBankName}
                   onChange={(e) => setPasteBankName(e.target.value)}
                   placeholder="Detectado automaticamente se citado no texto"
-                  className="w-full px-3.5 py-2 text-sm rounded-xl bg-zinc-50 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+                  className="lifeedy-field"
                 />
               </div>
 
@@ -2214,21 +2306,21 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
                     <span className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 truncate">
                       {livePastePreview.title}
                     </span>
-                    <span className="text-base font-bold text-zinc-900 dark:text-zinc-100 tabular-nums shrink-0">
+                    <span className="text-base font-bold text-zinc-900 dark:text-zinc-100 font-mono tabular-nums shrink-0">
                       {formatMoney(livePastePreview.amount)}
                     </span>
                   </div>
 
                   <div className="flex items-center gap-2 text-[11px] text-zinc-500 dark:text-zinc-400 flex-wrap">
                     <span>{getCategoryLabel(livePastePreview.category)}</span>
-                    <span>•</span>
+                    <span>·</span>
                     <span>
                       {livePastePreview.paymentMethod
                         ? PAYMENT_METHOD_LABELS[livePastePreview.paymentMethod]
                         : 'Transferência'}
                     </span>
-                    <span>•</span>
-                    <span>{livePastePreview.date}</span>
+                    <span>·</span>
+                    <span className="font-mono tabular-nums">{livePastePreview.date}</span>
                   </div>
                 </div>
               )}
@@ -2244,7 +2336,7 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
                     hapticSelection();
                     setIsPasteBankModalOpen(false);
                   }}
-                  className="pressable min-h-[40px] px-4 py-2 rounded-xl text-xs font-medium text-zinc-700 dark:text-zinc-300 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 cursor-pointer"
+                  className="pressable min-h-[44px] px-4 py-2 rounded-xl text-xs font-medium text-zinc-700 dark:text-zinc-300 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 cursor-pointer"
                 >
                   Cancelar
                 </button>
@@ -2252,14 +2344,14 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
                   type="button"
                   disabled={!livePastePreview}
                   onClick={handleEditFromPastedText}
-                  className="pressable min-h-[40px] px-4 py-2 rounded-xl text-xs font-semibold border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 disabled:opacity-40 cursor-pointer"
+                  className="pressable min-h-[44px] px-4 py-2 rounded-xl text-xs font-semibold border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 disabled:opacity-40 cursor-pointer"
                 >
                   Editar campos
                 </button>
                 <button
                   type="submit"
                   disabled={!livePastePreview}
-                  className="pressable min-h-[40px] px-4 py-2 rounded-xl text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 cursor-pointer"
+                  className="pressable min-h-[44px] px-5 py-2 rounded-xl text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 cursor-pointer"
                 >
                   Enviar para fila
                 </button>

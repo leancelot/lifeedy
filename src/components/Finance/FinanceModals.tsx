@@ -78,7 +78,7 @@ export const FinanceTransactionModal: React.FC<FinanceTransactionModalProps> = (
               hapticSelection();
               onClose();
             }}
-            className="pressable p-1.5 rounded-full text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-pointer"
+            className="pressable w-10 h-10 rounded-full text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-center cursor-pointer"
             aria-label="Fechar"
           >
             <X className="w-5 h-5" />
@@ -121,7 +121,7 @@ export const FinanceTransactionModal: React.FC<FinanceTransactionModalProps> = (
               placeholder="Descrição da transação"
               value={txTitle}
               onChange={(e) => setTxTitle(e.target.value)}
-              className="w-full px-3.5 py-2.5 text-sm rounded-xl bg-zinc-50 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+              className="lifeedy-field"
             />
           </div>
 
@@ -135,10 +135,10 @@ export const FinanceTransactionModal: React.FC<FinanceTransactionModalProps> = (
                 step="0.01"
                 min="0.01"
                 required
-                placeholder="Valor"
+                placeholder="0,00"
                 value={txAmount}
                 onChange={(e) => setTxAmount(e.target.value)}
-                className="w-full px-3.5 py-2 text-sm rounded-xl bg-zinc-50 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+                className="lifeedy-field font-mono tabular-nums font-semibold"
               />
             </div>
 
@@ -151,7 +151,7 @@ export const FinanceTransactionModal: React.FC<FinanceTransactionModalProps> = (
                 required
                 value={txDate}
                 onChange={(e) => setTxDate(e.target.value)}
-                className="w-full px-3.5 py-2 text-sm rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+                className="lifeedy-field font-mono tabular-nums"
               />
             </div>
           </div>
@@ -164,7 +164,7 @@ export const FinanceTransactionModal: React.FC<FinanceTransactionModalProps> = (
               <select
                 value={txCategory}
                 onChange={(e) => setTxCategory(e.target.value as FinanceCategory)}
-                className="w-full px-3.5 py-2 text-sm rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+                className="lifeedy-field"
               >
                 <option value="moradia">Moradia & Contas</option>
                 <option value="alimentacao">Alimentação</option>
@@ -186,7 +186,7 @@ export const FinanceTransactionModal: React.FC<FinanceTransactionModalProps> = (
               <select
                 value={txPaymentMethod}
                 onChange={(e) => setTxPaymentMethod(e.target.value as Transaction['paymentMethod'])}
-                className="w-full px-3.5 py-2 text-sm rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+                className="lifeedy-field"
               >
                 <option value="pix">Pix</option>
                 <option value="cartao_credito">Cartão de Crédito</option>
@@ -197,13 +197,13 @@ export const FinanceTransactionModal: React.FC<FinanceTransactionModalProps> = (
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 min-h-[36px]">
             <input
               type="checkbox"
               id="txRecurringCheckbox"
               checked={txRecurring}
               onChange={(e) => setTxRecurring(e.target.checked)}
-              className="w-4 h-4 rounded text-emerald-600 cursor-pointer"
+              className="w-4 h-4 rounded accent-indigo-600 cursor-pointer"
             />
             <label
               htmlFor="txRecurringCheckbox"
@@ -222,7 +222,7 @@ export const FinanceTransactionModal: React.FC<FinanceTransactionModalProps> = (
               placeholder="Observações (opcional)"
               value={txNotes}
               onChange={(e) => setTxNotes(e.target.value)}
-              className="w-full px-3.5 py-2 text-sm rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+              className="lifeedy-field"
             />
           </div>
 
@@ -233,17 +233,13 @@ export const FinanceTransactionModal: React.FC<FinanceTransactionModalProps> = (
                 hapticSelection();
                 onClose();
               }}
-              className="pressable min-h-[40px] px-4 py-2 rounded-xl text-sm font-medium text-zinc-700 dark:text-zinc-300 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 cursor-pointer"
+              className="pressable min-h-[44px] px-4 py-2 rounded-xl text-sm font-medium text-zinc-700 dark:text-zinc-300 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 cursor-pointer"
             >
               Cancelar
             </button>
             <button
               type="submit"
-              className={`pressable min-h-[40px] px-5 py-2 rounded-xl text-sm font-semibold text-white shadow-md cursor-pointer ${
-                txType === 'receita'
-                  ? 'bg-emerald-600 hover:bg-emerald-700 shadow-emerald-600/20'
-                  : 'bg-rose-600 hover:bg-rose-700 shadow-rose-600/20'
-              }`}
+              className="pressable min-h-[44px] px-5 py-2 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-md shadow-indigo-600/20 cursor-pointer"
             >
               {editingPendingBankId
                 ? 'Confirmar e Lançar'
@@ -299,7 +295,7 @@ export const FinanceBudgetModal: React.FC<FinanceBudgetModalProps> = ({
               hapticSelection();
               onClose();
             }}
-            className="pressable p-1.5 rounded-full text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-pointer"
+            className="pressable w-10 h-10 rounded-full text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-center cursor-pointer"
             aria-label="Fechar"
           >
             <X className="w-5 h-5" />
@@ -333,7 +329,7 @@ export const FinanceBudgetModal: React.FC<FinanceBudgetModalProps> = ({
                     onChange={(e) =>
                       setBudgetDrafts((prev) => ({ ...prev, [cat]: e.target.value }))
                     }
-                    className="w-28 px-2.5 py-1.5 text-xs rounded-lg bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 text-right font-semibold tabular-nums focus:outline-none"
+                    className="lifeedy-field w-28 min-h-0 h-9 px-2.5 text-xs text-right font-mono font-semibold tabular-nums"
                   />
                 </div>
               </div>
@@ -347,13 +343,13 @@ export const FinanceBudgetModal: React.FC<FinanceBudgetModalProps> = ({
                 hapticSelection();
                 onClose();
               }}
-              className="pressable min-h-[40px] px-4 py-2 rounded-xl text-sm font-medium text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
+              className="pressable min-h-[44px] px-4 py-2 rounded-xl text-sm font-medium text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
             >
               Cancelar
             </button>
             <button
               type="submit"
-              className="pressable min-h-[40px] px-4 py-2 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 cursor-pointer"
+              className="pressable min-h-[44px] px-5 py-2 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 cursor-pointer"
             >
               Salvar Limites
             </button>
@@ -417,7 +413,7 @@ export const FinanceGoalModal: React.FC<FinanceGoalModalProps> = ({
               hapticSelection();
               onClose();
             }}
-            className="pressable p-1.5 rounded-full text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-pointer"
+            className="pressable w-10 h-10 rounded-full text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-center cursor-pointer"
             aria-label="Fechar"
           >
             <X className="w-5 h-5" />
@@ -435,7 +431,7 @@ export const FinanceGoalModal: React.FC<FinanceGoalModalProps> = ({
               placeholder="Nome da meta"
               value={goalTitle}
               onChange={(e) => setGoalTitle(e.target.value)}
-              className="w-full px-3.5 py-2 text-sm rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+              className="lifeedy-field"
             />
           </div>
 
@@ -449,10 +445,10 @@ export const FinanceGoalModal: React.FC<FinanceGoalModalProps> = ({
                 required
                 min="0.01"
                 step="0.01"
-                placeholder="Valor alvo"
+                placeholder="0,00"
                 value={goalTarget}
                 onChange={(e) => setGoalTarget(e.target.value)}
-                className="w-full px-3.5 py-2 text-sm rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+                className="lifeedy-field font-mono tabular-nums"
               />
             </div>
 
@@ -464,10 +460,10 @@ export const FinanceGoalModal: React.FC<FinanceGoalModalProps> = ({
                 type="number"
                 min="0"
                 step="0.01"
-                placeholder="Valor inicial"
+                placeholder="0,00"
                 value={goalCurrent}
                 onChange={(e) => setGoalCurrent(e.target.value)}
-                className="w-full px-3.5 py-2 text-sm rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+                className="lifeedy-field font-mono tabular-nums"
               />
             </div>
           </div>
@@ -480,7 +476,7 @@ export const FinanceGoalModal: React.FC<FinanceGoalModalProps> = ({
               type="date"
               value={goalDate}
               onChange={(e) => setGoalDate(e.target.value)}
-              className="w-full px-3.5 py-2 text-sm rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+              className="lifeedy-field font-mono tabular-nums"
             />
           </div>
 
@@ -491,13 +487,13 @@ export const FinanceGoalModal: React.FC<FinanceGoalModalProps> = ({
                 hapticSelection();
                 onClose();
               }}
-              className="pressable min-h-[40px] px-4 py-2 rounded-xl text-sm font-medium text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
+              className="pressable min-h-[44px] px-4 py-2 rounded-xl text-sm font-medium text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
             >
               Cancelar
             </button>
             <button
               type="submit"
-              className="pressable min-h-[40px] px-5 py-2 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 cursor-pointer"
+              className="pressable min-h-[44px] px-5 py-2 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 cursor-pointer"
             >
               Salvar Meta
             </button>
@@ -551,7 +547,7 @@ export const FinanceAddToGoalModal: React.FC<FinanceAddToGoalModalProps> = ({
               hapticSelection();
               onClose();
             }}
-            className="pressable p-1.5 rounded-full text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-pointer"
+            className="pressable w-10 h-10 rounded-full text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-center cursor-pointer"
             aria-label="Fechar"
           >
             <X className="w-5 h-5" />
@@ -572,10 +568,10 @@ export const FinanceAddToGoalModal: React.FC<FinanceAddToGoalModalProps> = ({
               min="0.01"
               step="0.01"
               autoFocus
-              placeholder="Valor"
+              placeholder="0,00"
               value={addGoalAmount}
               onChange={(e) => setAddGoalAmount(e.target.value)}
-              className="w-full px-3.5 py-2.5 text-sm rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none font-mono tabular-nums"
+              className="lifeedy-field font-mono tabular-nums font-semibold"
             />
           </div>
 
@@ -588,7 +584,7 @@ export const FinanceAddToGoalModal: React.FC<FinanceAddToGoalModalProps> = ({
               role="switch"
               checked={recordTransaction}
               onChange={(e) => setRecordTransaction(e.target.checked)}
-              className="w-4 h-4 rounded accent-emerald-600 cursor-pointer shrink-0"
+              className="w-4 h-4 rounded accent-indigo-600 cursor-pointer shrink-0"
             />
           </label>
 
@@ -599,13 +595,13 @@ export const FinanceAddToGoalModal: React.FC<FinanceAddToGoalModalProps> = ({
                 hapticSelection();
                 onClose();
               }}
-              className="pressable min-h-[40px] px-4 py-2 rounded-xl text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
+              className="pressable min-h-[44px] px-4 py-2 rounded-xl text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
             >
               Cancelar
             </button>
             <button
               type="submit"
-              className="pressable min-h-[40px] px-4 py-2 rounded-xl text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 cursor-pointer"
+              className="pressable min-h-[44px] px-5 py-2 rounded-xl text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 cursor-pointer"
             >
               Adicionar
             </button>

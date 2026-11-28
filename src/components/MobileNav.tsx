@@ -109,7 +109,7 @@ export const MobileNav: React.FC<MobileNavProps> = ({
             aria-current={currentTab === 'financas' ? 'page' : undefined}
             className={`relative flex flex-col items-center justify-center h-12 rounded-2xl select-none transition-all duration-150 active:scale-95 cursor-pointer ${
               currentTab === 'financas'
-                ? 'bg-violet-100/85 dark:bg-violet-950/65 text-violet-700 dark:text-violet-300'
+                ? 'bg-indigo-100/85 dark:bg-indigo-950/65 text-indigo-700 dark:text-indigo-300'
                 : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200'
             }`}
           >
@@ -122,7 +122,7 @@ export const MobileNav: React.FC<MobileNavProps> = ({
               Finanças
             </span>
             {currentTab === 'financas' && (
-              <span className="absolute bottom-1 w-4 h-0.5 rounded-full bg-violet-500 dark:bg-violet-300" />
+              <span className="absolute bottom-1 w-4 h-0.5 rounded-full bg-indigo-500 dark:bg-indigo-300" />
             )}
           </button>
 

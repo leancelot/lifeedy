@@ -203,7 +203,7 @@ export const QuickTourModal: React.FC<QuickTourModalProps> = ({
             borderRadius: `${currentStep.spotlightRadius}px`,
             boxShadow: '0 0 0 9999px rgba(10, 10, 14, 0.68)',
           }}
-          className="fixed z-50 border-2 border-indigo-400 dark:border-indigo-300 bg-transparent cursor-pointer transition-all duration-200 ease-out focus:outline-none"
+          className="fixed z-50 border-2 border-indigo-500 dark:border-indigo-400 bg-transparent cursor-pointer transition-all duration-200 ease-out focus:outline-none"
         />
       )}
 
@@ -236,7 +236,7 @@ export const QuickTourModal: React.FC<QuickTourModalProps> = ({
             type="button"
             onClick={handleDismiss}
             aria-label="Fechar tutorial"
-            className="pressable inline-flex items-center gap-1 min-h-[32px] px-2 rounded-lg text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
+            className="pressable inline-flex items-center gap-1 min-h-[36px] px-2.5 rounded-lg text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
           >
             <span>Pular</span>
             <X className="w-3.5 h-3.5" />
@@ -247,7 +247,7 @@ export const QuickTourModal: React.FC<QuickTourModalProps> = ({
         <div className="space-y-1">
           <h2
             id="quick-tour-title"
-            className="text-sm sm:text-base font-bold text-zinc-900 dark:text-zinc-100 leading-snug"
+            className="text-sm sm:text-base font-bold text-balance text-zinc-900 dark:text-zinc-100 leading-snug"
           >
             {currentStep.title}
           </h2>
@@ -258,7 +258,7 @@ export const QuickTourModal: React.FC<QuickTourModalProps> = ({
 
         {/* Footer: 4 step dots + Next/Finish button */}
         <div className="pt-1 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5" role="tablist" aria-label="Etapas">
+          <div className="flex items-center gap-1" role="tablist" aria-label="Etapas">
             {QUICK_TOUR_STEPS.map((step, index) => (
               <button
                 key={step.id}
@@ -270,7 +270,7 @@ export const QuickTourModal: React.FC<QuickTourModalProps> = ({
                   hapticSelection();
                   setStepIndex(index);
                 }}
-                className="p-1 cursor-pointer"
+                className="min-w-[24px] min-h-[24px] flex items-center justify-center cursor-pointer"
               >
                 <span
                   className={`block h-1.5 rounded-full transition-all ${
@@ -298,7 +298,7 @@ export const QuickTourModal: React.FC<QuickTourModalProps> = ({
             <button
               type="button"
               onClick={handleNextOrFinish}
-              className="pressable min-h-[40px] px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+              className="pressable min-h-[42px] px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
             >
               {isLastStep ? (
                 <>

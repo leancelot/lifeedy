@@ -391,9 +391,17 @@ export async function scanReceiptWithAI(
   throw new ReceiptScanError(combinedMessage, diagnostics);
 }
 
+function normalizeClientImageMime(rawMime: string): string {
+  const lower = String(rawMime || '').toLowerCase().trim();
+  if (lower === 'image/jpg' || lower === 'image/pjpeg') return 'image/jpeg';
+  return lower || 'image/jpeg';
+}
+
 async function prepareReceiptImage(file: File): Promise<{ dataUrl: string; mimeType: string }> {
   const originalDataUrl = await fileToBase64(file);
-  const originalMime = file.type || 'image/jpeg';
+  const originalMime = normalizeClientImageMime(file.type);
+  const hasStandardDataPrefix =
+    /^data:image\/(jpeg|png|webp);base64,/i.test(originalDataUrl);
 
   if (typeof document === 'undefined' || typeof Image === 'undefined') {
     return { dataUrl: originalDataUrl, mimeType: originalMime };
@@ -408,7 +416,11 @@ async function prepareReceiptImage(file: File): Promise<{ dataUrl: string; mimeT
     });
 
     const maxSide = Math.max(img.width, img.height);
-    if (maxSide <= MAX_UPLOAD_DIMENSION && file.size <= 700 * 1024) {
+    const isStandardDirect =
+      hasStandardDataPrefix &&
+      (originalMime === 'image/jpeg' || originalMime === 'image/png' || originalMime === 'image/webp');
+
+    if (isStandardDirect && maxSide <= MAX_UPLOAD_DIMENSION && file.size <= 700 * 1024) {
       return { dataUrl: originalDataUrl, mimeType: originalMime };
     }
 
@@ -424,11 +436,18 @@ async function prepareReceiptImage(file: File): Promise<{ dataUrl: string; mimeT
       return { dataUrl: originalDataUrl, mimeType: originalMime };
     }
 
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, targetWidth, targetHeight);
     ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
-    const compressedUrl = canvas.toDataURL('image/jpeg', 0.86);
-    return compressedUrl.length < originalDataUrl.length
-      ? { dataUrl: compressedUrl, mimeType: 'image/jpeg' }
-      : { dataUrl: originalDataUrl, mimeType: originalMime };
+    const compressedUrl = canvas.toDataURL('image/jpeg', 0.88);
+    if (!compressedUrl || compressedUrl === 'data:,') {
+      return { dataUrl: originalDataUrl, mimeType: originalMime };
+    }
+
+    if (!isStandardDirect || compressedUrl.length < originalDataUrl.length || maxSide > MAX_UPLOAD_DIMENSION) {
+      return { dataUrl: compressedUrl, mimeType: 'image/jpeg' };
+    }
+    return { dataUrl: originalDataUrl, mimeType: originalMime };
   } catch {
     return { dataUrl: originalDataUrl, mimeType: originalMime };
   }

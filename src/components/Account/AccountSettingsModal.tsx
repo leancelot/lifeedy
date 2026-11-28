@@ -1,8 +1,9 @@
-import React, { Suspense, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
 import {
   AlertCircle,
   AlertTriangle,
+  ArrowRight,
   CheckCircle2,
   Compass,
   Cpu,
@@ -58,14 +59,8 @@ import {
   getCustomAppServerUrl,
   saveCustomAppServerUrl,
 } from '../../utils/appServerUrl';
-import { lazyWithRetry } from '../../utils/lazyWithRetry';
 import { BackupImportModal, EncryptedBackupExportModal } from '../Backup/BackupModals';
 import { DiagnosticsAndPermissionsSection } from './DiagnosticsAndPermissionsSection';
-
-const BankCaptureConfigModal = lazyWithRetry(
-  () => import('../Finance/BankCaptureConfigModal').then((m) => ({ default: m.BankCaptureConfigModal })),
-  'bank-capture-config-modal'
-);
 
 export type SettingsCategoryTab = 'general' | 'account' | 'security' | 'system';
 
@@ -74,6 +69,7 @@ interface AccountSettingsModalProps {
   onClose: () => void;
   initialTab?: SettingsCategoryTab;
   onOpenQuickTour?: () => void;
+  onOpenBankCaptureInFinance?: () => void;
 }
 
 const CATEGORY_TABS: Array<{
@@ -92,6 +88,7 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
   onClose,
   initialTab,
   onOpenQuickTour,
+  onOpenBankCaptureInFinance,
 }) => {
   const {
     theme,
@@ -168,7 +165,6 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
     Boolean(getCustomAppServerUrl())
   );
   const [isTestingServerUrl, setIsTestingServerUrl] = useState<boolean>(false);
-  const [isBankSourcesModalOpen, setIsBankSourcesModalOpen] = useState<boolean>(false);
 
   useBackHandler(isOpen, () => {
     onClose();
@@ -493,7 +489,7 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
                     value={nameDraft}
                     onChange={(e) => setNameDraft(e.target.value)}
                     placeholder="Seu nome"
-                    className="flex-1 h-11 px-3.5 text-sm rounded-xl bg-zinc-50 dark:bg-zinc-800/70 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                    className="lifeedy-field flex-1"
                   />
                   <button
                     type="submit"
@@ -520,23 +516,55 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
                     </div>
                     <div className="min-w-0">
                       <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100 block">
-                        Tema atual
+                        Tema do aplicativo
                       </span>
                       <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
-                        {theme === 'dark' ? 'Modo Escuro' : 'Modo Claro'}
+                        {theme === 'dark' ? 'Modo Escuro ativo' : 'Modo Claro ativo'}
                       </span>
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      hapticImpactLight();
-                      toggleTheme();
-                    }}
-                    className="pressable min-h-[40px] px-4 rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-semibold text-zinc-700 dark:text-zinc-200 cursor-pointer shrink-0 whitespace-nowrap"
+                  <div
+                    role="group"
+                    aria-label="Escolher tema"
+                    className="inline-flex items-center gap-1 p-1 rounded-xl bg-zinc-100 dark:bg-zinc-800/80 shrink-0"
                   >
-                    Alternar tema
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (theme !== 'light') {
+                          hapticImpactLight();
+                          toggleTheme();
+                        }
+                      }}
+                      aria-pressed={theme === 'light'}
+                      className={`pressable min-h-[36px] px-3 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+                        theme === 'light'
+                          ? 'bg-white text-zinc-900 shadow-xs'
+                          : 'text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200'
+                      }`}
+                    >
+                      <Sun className="w-3.5 h-3.5 text-amber-500" />
+                      <span>Claro</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (theme !== 'dark') {
+                          hapticImpactLight();
+                          toggleTheme();
+                        }
+                      }}
+                      aria-pressed={theme === 'dark'}
+                      className={`pressable min-h-[36px] px-3 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+                        theme === 'dark'
+                          ? 'bg-zinc-900 text-zinc-100 shadow-xs'
+                          : 'text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200'
+                      }`}
+                    >
+                      <Moon className="w-3.5 h-3.5 text-indigo-400" />
+                      <span>Escuro</span>
+                    </button>
+                  </div>
                 </div>
               </section>
 
@@ -802,7 +830,7 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
                                   ? 'Nova senha (para alterar)'
                                   : 'Mínimo 4 caracteres'
                               }
-                              className="flex-1 h-10 px-3 text-xs rounded-xl bg-zinc-50 dark:bg-zinc-800/70 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                              className="lifeedy-field flex-1 min-h-0 h-10 text-xs"
                             />
                             <button
                               type="submit"
@@ -991,13 +1019,20 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
                     </div>
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
-                    <button
-                      type="button"
-                      onClick={() => setIsBankSourcesModalOpen(true)}
-                      className="pressable min-h-[40px] px-3 rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-semibold cursor-pointer whitespace-nowrap"
-                    >
-                      Fontes & Apps
-                    </button>
+                    {onOpenBankCaptureInFinance && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          hapticSelection();
+                          onClose();
+                          onOpenBankCaptureInFinance();
+                        }}
+                        className="pressable min-h-[40px] px-3 rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                      >
+                        <span>Configurar em Finanças</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </button>
+                    )}
                     {bankListenerSupported && (
                       <>
                         <button
@@ -1089,7 +1124,7 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
                               value={githubRepo}
                               onChange={(e) => setGithubRepo(e.target.value)}
                               placeholder="usuario/repositorio"
-                              className="w-full h-9 px-3 text-xs rounded-lg bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-700 font-mono"
+                              className="lifeedy-field min-h-0 h-10 px-3 text-xs font-mono"
                             />
                           </label>
                           <label className="block space-y-1">
@@ -1102,7 +1137,7 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
                               onChange={(e) => setGithubToken(e.target.value)}
                               placeholder="ghp_..."
                               autoComplete="off"
-                              className="w-full h-9 px-3 text-xs rounded-lg bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-700 font-mono"
+                              className="lifeedy-field min-h-0 h-10 px-3 text-xs font-mono"
                             />
                           </label>
                         </div>
@@ -1354,7 +1389,7 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
                         value={serverUrlDraft}
                         onChange={(e) => setServerUrlDraft(e.target.value)}
                         placeholder="https://seu-app.run.app"
-                        className="flex-1 h-10 px-3 text-xs rounded-xl bg-zinc-50 dark:bg-zinc-800/70 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                        className="lifeedy-field flex-1 min-h-0 h-10 px-3 text-xs font-mono"
                       />
                       <button
                         type="submit"
@@ -1387,15 +1422,6 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
         onClose={() => setPendingImportFile(null)}
         onImported={() => showTempFeedback('success', 'Backup restaurado com sucesso!')}
       />
-
-      {isBankSourcesModalOpen && (
-        <Suspense fallback={null}>
-          <BankCaptureConfigModal
-            isOpen={isBankSourcesModalOpen}
-            onClose={() => setIsBankSourcesModalOpen(false)}
-          />
-        </Suspense>
-      )}
     </div>
   );
 };

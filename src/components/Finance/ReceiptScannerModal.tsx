@@ -511,7 +511,7 @@ export const ReceiptScannerModal: React.FC<ReceiptScannerModalProps> = ({
         <div className="sm:hidden w-10 h-1 rounded-full bg-zinc-300 dark:bg-zinc-700 mx-auto mb-3 shrink-0" />
         <button
           onClick={handleClose}
-          className="pressable absolute top-5 right-5 p-1.5 rounded-full text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
+          className="pressable absolute top-4 right-4 w-10 h-10 rounded-full text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-center cursor-pointer"
           aria-label="Fechar"
         >
           <X className="w-5 h-5" />
@@ -582,7 +582,7 @@ export const ReceiptScannerModal: React.FC<ReceiptScannerModalProps> = ({
                 hapticSelection();
                 setStep('qr');
               }}
-              className="pressable w-full flex items-center justify-between gap-3 p-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white shadow-md shadow-emerald-600/20 cursor-pointer text-left"
+              className="pressable w-full flex items-center justify-between gap-3 p-4 rounded-2xl bg-gradient-to-r from-[#B6543C] to-[#9C432E] hover:from-[#9C432E] hover:to-[#8B3F2D] text-white shadow-md shadow-[#B6543C]/20 cursor-pointer text-left"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
@@ -592,7 +592,7 @@ export const ReceiptScannerModal: React.FC<ReceiptScannerModalProps> = ({
                   <span className="block text-sm font-bold truncate">
                     Ler QR Code da Nota (Receita Federal)
                   </span>
-                  <span className="block text-[11px] text-emerald-50/90 truncate">
+                  <span className="block text-[11px] text-indigo-50/90 truncate">
                     Puxa estabelecimento, valor, itens e categoria direto da SEFAZ
                   </span>
                 </div>
@@ -731,9 +731,9 @@ export const ReceiptScannerModal: React.FC<ReceiptScannerModalProps> = ({
           <form onSubmit={handleConfirmAndSave} className="space-y-4">
             {renderSourceBadge()}
 
-            <div className="flex gap-4">
+            <div className="flex items-start gap-3.5">
               {selectedImagePreview && (
-                <div className="w-24 h-24 rounded-2xl overflow-hidden border border-zinc-200 dark:border-zinc-700 shrink-0">
+                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border border-zinc-200 dark:border-zinc-700 shadow-xs shrink-0">
                   <img
                     src={selectedImagePreview}
                     alt="Nota Fiscal"
@@ -742,8 +742,8 @@ export const ReceiptScannerModal: React.FC<ReceiptScannerModalProps> = ({
                 </div>
               )}
 
-              <div className="flex-1">
-                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
+              <div className="flex-1 min-w-0">
+                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
                   Estabelecimento / Loja *
                 </label>
                 <input
@@ -752,14 +752,14 @@ export const ReceiptScannerModal: React.FC<ReceiptScannerModalProps> = ({
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="Nome do estabelecimento"
-                  className="w-full px-3 py-2 text-sm rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 font-semibold focus:outline-none"
+                  className="lifeedy-field font-semibold"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
+                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
                   Valor Total Pago (R$) *
                 </label>
                 <input
@@ -767,15 +767,15 @@ export const ReceiptScannerModal: React.FC<ReceiptScannerModalProps> = ({
                   step="0.01"
                   min="0.01"
                   required
-                  placeholder="Valor"
+                  placeholder="0,00"
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
-                  className="w-full px-3 py-2 text-base rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-rose-600 dark:text-rose-400 font-bold tabular-nums focus:outline-none"
+                  className="lifeedy-field text-base font-mono tabular-nums font-bold text-rose-600 dark:text-rose-400"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
+                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
                   Data da Compra *
                 </label>
                 <input
@@ -783,20 +783,20 @@ export const ReceiptScannerModal: React.FC<ReceiptScannerModalProps> = ({
                   required
                   value={date}
                   onChange={(e) => setDate(e.target.value)}
-                  className="w-full px-3 py-2 text-sm rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+                  className="lifeedy-field font-mono tabular-nums"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
+                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
                   Categoria Sugerida
                 </label>
                 <select
                   value={category}
                   onChange={(e) => setCategory(e.target.value as FinanceCategory)}
-                  className="w-full px-3 py-2 text-xs rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none capitalize"
+                  className="lifeedy-field text-xs capitalize"
                 >
                   <option value="alimentacao">Alimentação</option>
                   <option value="transporte">Transporte</option>
@@ -809,7 +809,7 @@ export const ReceiptScannerModal: React.FC<ReceiptScannerModalProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
+                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
                   Forma de Pagamento
                 </label>
                 <select
@@ -817,7 +817,7 @@ export const ReceiptScannerModal: React.FC<ReceiptScannerModalProps> = ({
                   onChange={(e) =>
                     setPaymentMethod(e.target.value as Transaction['paymentMethod'])
                   }
-                  className="w-full px-3 py-2 text-xs rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none"
+                  className="lifeedy-field text-xs"
                 >
                   <option value="cartao_credito">Cartão de Crédito</option>
                   <option value="cartao_debito">Cartão de Débito</option>
@@ -829,7 +829,7 @@ export const ReceiptScannerModal: React.FC<ReceiptScannerModalProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
+              <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
                 Itens e Dados Fiscais Identificados
               </label>
               <textarea
@@ -837,7 +837,7 @@ export const ReceiptScannerModal: React.FC<ReceiptScannerModalProps> = ({
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Itens ou observações do comprovante"
-                className="w-full px-3 py-2 text-xs rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none resize-none"
+                className="lifeedy-field min-h-0 py-2 text-xs resize-none"
               />
             </div>
 
@@ -845,7 +845,7 @@ export const ReceiptScannerModal: React.FC<ReceiptScannerModalProps> = ({
               <button
                 type="button"
                 onClick={() => resetAll(scanSource === 'sefaz_qr' || scanSource === 'pix_qr' ? 'qr' : 'upload')}
-                className="pressable min-h-[40px] px-2 text-xs text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 cursor-pointer whitespace-nowrap"
+                className="pressable min-h-[44px] px-2 text-xs font-medium text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 cursor-pointer whitespace-nowrap"
               >
                 {scanSource === 'sefaz_qr' || scanSource === 'pix_qr' ? 'Ler outro QR' : 'Ler outra foto'}
               </button>
@@ -860,7 +860,7 @@ export const ReceiptScannerModal: React.FC<ReceiptScannerModalProps> = ({
                 </button>
                 <button
                   type="submit"
-                  className="pressable min-h-[44px] px-5 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-md shadow-emerald-600/20 cursor-pointer flex items-center gap-1.5 whitespace-nowrap"
+                  className="pressable min-h-[44px] px-5 py-2 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-md shadow-indigo-600/20 cursor-pointer flex items-center gap-1.5 whitespace-nowrap"
                 >
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
                   <span>Confirmar e Lançar</span>
