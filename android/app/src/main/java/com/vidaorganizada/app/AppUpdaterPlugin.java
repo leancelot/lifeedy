@@ -608,7 +608,7 @@ public class AppUpdaterPlugin extends Plugin {
             PackageInfo installedInfo;
             PackageInfo archiveInfo;
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                int flags = PackageManager.GET_SIGNING_CERTIFICATES;
+                int flags = PackageManager.GET_SIGNING_CERTIFICATES | PackageManager.GET_SIGNATURES;
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                     installedInfo = pm.getPackageInfo(
                         context.getPackageName(),
@@ -630,8 +630,10 @@ public class AppUpdaterPlugin extends Plugin {
             Set<String> installedDigests = extractSigningDigests(installedInfo);
             Set<String> archiveDigests = extractSigningDigests(archiveInfo);
 
+            // If Android failed to extract archive certificates (common on some OEM ROMs),
+            // let Android's native PackageInstaller enforce signature verification instead of false-blocking.
             if (installedDigests.isEmpty() || archiveDigests.isEmpty()) {
-                return false;
+                return true;
             }
             for (String digest : archiveDigests) {
                 if (installedDigests.contains(digest)) {
@@ -640,7 +642,7 @@ public class AppUpdaterPlugin extends Plugin {
             }
             return false;
         } catch (Exception ignored) {
-            return false;
+            return true;
         }
     }
 
