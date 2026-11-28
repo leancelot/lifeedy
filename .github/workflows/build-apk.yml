@@ -78,10 +78,20 @@ jobs:
           echo "sdk.dir=${ANDROID_HOME}" > local.properties
 
           HAS_KEYSTORE="false"
+          SIGNING_LABEL=""
+          SIGNING_SHA256=""
           if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
             echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > app/release.keystore
             export ANDROID_KEYSTORE_PATH="$(pwd)/app/release.keystore"
             HAS_KEYSTORE="true"
+            SIGNING_LABEL="Keystore fixa configurada (Secret)"
+            SIGNING_SHA256=$(keytool -list -v -keystore app/release.keystore -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" 2>/dev/null | grep -m1 'SHA256:' | sed 's/.*SHA256:\s*//')
+          elif [ -f "app/debug.keystore" ]; then
+            SIGNING_LABEL="Keystore fixa do repositório (debug.keystore)"
+            SIGNING_SHA256=$(keytool -list -v -keystore app/debug.keystore -storepass android -alias androiddebugkey 2>/dev/null | grep -m1 'SHA256:' | sed 's/.*SHA256:\s*//')
+          else
+            echo "::warning::Nenhuma keystore fixa encontrada; assinatura efêmera impedirá atualização direta."
+            SIGNING_LABEL="Assinatura Debug efêmera (sem debug.keystore)"
           fi
 
           if [ "$HAS_KEYSTORE" = "true" ]; then
@@ -94,7 +104,7 @@ jobs:
 
           {
             echo "### Resumo da Compilação Android (APK Direto)"
-            echo "- **Assinatura:** $([ "$HAS_KEYSTORE" = "true" ] && echo "Keystore fixa configurada" || echo "Assinatura Debug padrão")"
+            echo "- **Assinatura:** ${SIGNING_LABEL}${SIGNING_SHA256:+ (\`SHA-256: ${SIGNING_SHA256}\`)}"
             echo "- **Pacote Android:** \`com.vidaorganizada.app\`"
             echo "- **Armazenamento:** 100% local (Cofre Android Keystore + backup cifrado .lifeedy)"
             echo "- **Servidor opcional (IA na nuvem):** $([ -n "${{ secrets.APP_URL || secrets.VITE_APP_URL }}" ] && echo "Configurado via Secret" || echo "Opcional · OCR local no dispositivo ativo")"

@@ -258,7 +258,7 @@ public class AppUpdaterPlugin extends Plugin {
                 if (!verifyApkSignatureMatchesInstalled(context, apkFile)) {
                     clearUpdatesDirectory(context);
                     throw new IOException(
-                        "Assinatura digital do APK incompatível com a versão instalada. Atualização bloqueada por segurança."
+                        "Assinatura digital do APK incompatível com a versão instalada. Como o Android bloqueia sobrescrever assinaturas diferentes, faça um backup (.lifeedy), baixe o novo APK pelo navegador, desinstale esta versão e instale o novo arquivo."
                     );
                 }
 

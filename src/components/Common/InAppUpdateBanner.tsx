@@ -22,7 +22,11 @@ const formatBytes = (bytes: number): string => {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 };
 
-export const InAppUpdateBanner: React.FC = () => {
+interface InAppUpdateBannerProps {
+  onOpenBackup?: () => void;
+}
+
+export const InAppUpdateBanner: React.FC<InAppUpdateBannerProps> = ({ onOpenBackup }) => {
   const {
     appUpdateResult,
     installedAppVersion,
@@ -54,6 +58,16 @@ export const InAppUpdateBanner: React.FC = () => {
     updateDownloadState.status === 'downloading' ||
     updateDownloadState.status === 'extracting' ||
     updateDownloadState.status === 'verifying';
+
+  const isSignatureMismatch =
+    updateDownloadState.status === 'error' &&
+    Boolean(updateDownloadState.error && /assinatura digital|signature/i.test(updateDownloadState.error));
+
+  const browserApkUrl =
+    appUpdateResult?.apkAsset?.browser_download_url ||
+    appUpdateResult?.latestRelease?.html_url ||
+    appUpdateResult?.releasesUrl ||
+    target?.url;
 
   const latestSummary =
     appUpdateResult?.recentCommits?.[0]?.message ||
@@ -180,14 +194,56 @@ export const InAppUpdateBanner: React.FC = () => {
 
       {/* Error state */}
       {updateDownloadState.status === 'error' && updateDownloadState.error && (
-        <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/60 flex items-start gap-2 text-xs text-rose-700 dark:text-rose-300">
-          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-          <span>{updateDownloadState.error}</span>
-        </div>
+        isSignatureMismatch ? (
+          <div className="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/60 space-y-2.5 text-xs text-amber-900 dark:text-amber-200">
+            <div className="flex items-start gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+              <div className="space-y-1">
+                <p className="font-bold">Troca única de assinatura do APK</p>
+                <p className="text-[11px] leading-relaxed">
+                  A versão instalada usa uma assinatura antiga diferente desta compilação. Para preservar seus dados e passar a receber atualizações diretas:
+                </p>
+                <ol className="text-[11px] list-decimal pl-4 space-y-0.5 leading-relaxed">
+                  <li>Exporte um backup cifrado (.lifeedy) antes de remover o app.</li>
+                  <li>Baixe o novo APK pelo navegador e desinstale esta versão antiga.</li>
+                  <li>Instale o APK baixado e restaure seu arquivo .lifeedy.</li>
+                </ol>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {onOpenBackup && (
+                <button
+                  type="button"
+                  onClick={() => onOpenBackup()}
+                  className="pressable min-h-[36px] px-3 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold cursor-pointer"
+                >
+                  Fazer backup (.lifeedy)
+                </button>
+              )}
+              {browserApkUrl && (
+                <a
+                  href={browserApkUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="pressable min-h-[36px] px-3 rounded-lg border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-100 text-xs font-semibold inline-flex items-center gap-1.5"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Baixar APK no navegador</span>
+                </a>
+              )}
+            </div>
+          </div>
+        ) : (
+          <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/60 flex items-start gap-2 text-xs text-rose-700 dark:text-rose-300">
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+            <span>{updateDownloadState.error}</span>
+          </div>
+        )
       )}
 
       {/* Action Buttons when idle or error */}
       {!isBusy &&
+        !isSignatureMismatch &&
         updateDownloadState.status !== 'permission_required' &&
         updateDownloadState.status !== 'installer_launched' && (
           <div className="flex flex-wrap items-center gap-2">

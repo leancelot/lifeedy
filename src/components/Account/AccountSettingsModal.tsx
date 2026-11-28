@@ -1259,11 +1259,48 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
                           </p>
                         )}
 
-                        {updateDownloadState.status === 'error' && updateDownloadState.error && (
-                          <p className="text-[11px] text-rose-600 dark:text-rose-400">
-                            {updateDownloadState.error}
-                          </p>
-                        )}
+                        {updateDownloadState.status === 'error' &&
+                          updateDownloadState.error &&
+                          (/assinatura digital|signature/i.test(updateDownloadState.error) ? (
+                            <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 space-y-2 text-[11px] text-amber-900 dark:text-amber-200">
+                              <p className="font-bold">Troca única de assinatura do APK</p>
+                              <p className="leading-relaxed">
+                                Esta versão instalada usa uma chave antiga diferente da atualização. Exporte um backup (.lifeedy), baixe o novo APK pelo navegador, desinstale esta versão e instale o novo arquivo (as próximas atualizações voltarão a ser diretas).
+                              </p>
+                              <div className="flex flex-wrap gap-2 pt-0.5">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    hapticSelection();
+                                    setActiveTab('account');
+                                    setIsEncryptedExportOpen(true);
+                                  }}
+                                  className="pressable min-h-[36px] px-3 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold cursor-pointer"
+                                >
+                                  Fazer backup (.lifeedy)
+                                </button>
+                                {(appUpdateResult.apkAsset?.browser_download_url ||
+                                  appUpdateResult.latestRelease?.html_url) && (
+                                  <a
+                                    href={
+                                      appUpdateResult.apkAsset?.browser_download_url ||
+                                      appUpdateResult.latestRelease?.html_url
+                                    }
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="pressable min-h-[36px] px-3 rounded-lg border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-100 text-xs font-semibold inline-flex items-center gap-1.5"
+                                  >
+                                    <Download className="w-3.5 h-3.5" />
+                                    <span>Baixar APK no navegador</span>
+                                  </a>
+                                )}
+                              </div>
+                            </div>
+                          ) : (
+                            <p className="text-[11px] text-rose-600 dark:text-rose-400">
+                              {updateDownloadState.error}
+                            </p>
+                          ))}
 
                         {!isDownloadingNow && updateDownloadState.status !== 'permission_required' && (
                           <div className="flex flex-wrap gap-2">

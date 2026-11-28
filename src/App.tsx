@@ -423,7 +423,12 @@ const MainApp: React.FC = () => {
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 pt-3 sm:pt-6 keyboard-safe-main">
         <NetworkStatusBanner />
-        <InAppUpdateBanner />
+        <InAppUpdateBanner
+          onOpenBackup={() => {
+            setAccountInitialTab('account');
+            setIsAccountModalOpen(true);
+          }}
+        />
         <div key={currentTab} className="animate-tab-enter">
           {currentTab === 'dashboard' && (
             <DashboardView
