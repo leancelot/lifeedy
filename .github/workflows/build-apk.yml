@@ -86,12 +86,61 @@ jobs:
             HAS_KEYSTORE="true"
             SIGNING_LABEL="Keystore fixa configurada (Secret)"
             SIGNING_SHA256=$(keytool -list -v -keystore app/release.keystore -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" 2>/dev/null | grep -m1 'SHA256:' | sed 's/.*SHA256:\s*//')
-          elif [ -f "app/debug.keystore" ]; then
-            SIGNING_LABEL="Keystore fixa do repositório (debug.keystore)"
-            SIGNING_SHA256=$(keytool -list -v -keystore app/debug.keystore -storepass android -alias androiddebugkey 2>/dev/null | grep -m1 'SHA256:' | sed 's/.*SHA256:\s*//')
           else
-            echo "::warning::Nenhuma keystore fixa encontrada; assinatura efêmera impedirá atualização direta."
-            SIGNING_LABEL="Assinatura Debug efêmera (sem debug.keystore)"
+            if [ ! -f "app/debug.keystore" ]; then
+              printf '%s' '
+                MIIKfgIBAzCCCjQGCSqGSIb3DQEHAaCCCiUEggohMIIKHTCCBGIGCSqGSIb3DQEHBqCCBFMwggRP
+                AgEAMIIESAYJKoZIhvcNAQcBMFcGCSqGSIb3DQEFDTBKMCkGCSqGSIb3DQEFDDAcBAg/Op+Qbo//
+                OAICCAAwDAYIKoZIhvcNAgkFADAdBglghkgBZQMEASoEEMuo6+iweu01bFrkFxi8q5uAggPgZiiq
+                6aIjkHf2rHbG5dU9+3OuTzDxJkrU8CyEldP8BkA2oZCGdfsIMhvgoHna91bZnNsxU60KPbFzVgOI
+                vO/PgQxNeIqC4OAM5d65v+sol6Tf5hICTwYOoOp9g1kqQ5XXAmY/3C96mdv+0kHdzemGzBpDlUU
+                Miq/khKCjXZauinXBThIrpCjVW0AdTbW9R6qtFwWaet4pOowllV36zrvsWUxRa881BHumydP8XFO
+                uOf2AtPlVQ78FdU+coG4Iml9CG8GmTAvIbl385TCa8wZ5q8CUFamCnYC4NztXvoGCo7QHe8H60QA
+                h67EOT0LacRZCcaF6Em0Ocml7/SdIB/aJ3xJKLhdHpncc+SNzL7W4A3eM6mPcY/uQEZplYcRmDSZ
+                7pRxHEnScR+NU5feUNRKglhP54qmVi2mmvkkioW86TI7cR0ahTIIhXgY2sw4u2+tQwaMqF+uDUSv
+                sAnpzjTbANlHXI031Q40Ce8OuROFNJmaWZsSuaXyoShHtsz21oRsVGvVZBGSqX0mn6YlQTuQubNs
+                mOhUVttDWL8JXDxiBrUlJnoNYz3HiS/6KvH5H55xk/uNmYIAD+kNihurkn+kdiEIYjpaLOctnZjK2
+                M66kzr3/W4mquLAidtMtoBDfWC3ygy1ZGCgOTvTf+k5iyxfgozqmSvpGq/4qY3YS6Hs737oqgdZHR
+                U/KcXTV/V0h0j0m/GtUH5fosLrcD6vLE5dUV95mC81Y4gYJy2MtFnB2hhC+3LqJ7qxoluUHg9JzY
+                0q1wYQ1POpbsyS+Xc/pXsFO341KpmIRHXZsmRQkmbW3L0gJYDKhVyv3BxNUj/DdGlGpEsigyovgQ
+                ixVGzjA0gkdhku0pHSFzDgDWPVg4H3jACg9gGdXcHzP4vf0hUY3UIpyHE3HKYCQMQAuXPi/GSk3Z
+                X2OxECuLQkFCev7i3eSSUuuHlXOU5s/GuxUj8oKLR+2iXbHsF8d9F+6KjGdynz4iK/30lTcTF3DV
+                HSbD30EhD6hhQR/70HvgZYbP597/XcCer8sxVgdQ5dSP4mqsuL0XxHf4BJbkm5UujyTprayKFYVS
+                /Gry8NTxj/2ns824as1+oF4lpG0i+CRR6mQr87vDhDutdfwyxfpYDE6Tin4yBJaIlBGt92OT0aTa+
+                8SPVw7CIz7BQk8dsudE0WBtoDq5Zein44y5G5WLG5e4SrvRmGF2IWf8M28PORlAAFF45PCN/3OFS
+                SFpyvx3y1yKn464AWpWsHZnVmcLEMsb7kit5e7LkwNMupoxwjks5DXQqfYnNEFIS4tVEOVws3/ws
+                umibwmxEGDU6b3OrzBMi7GhcUwggWzBgkqhkiG9w0BBwGgggWkBIIFoDCCBZwwggWYBgsqhkiG9w0
+                BDAoBAqCCBTEwggUtMFcGCSqGSIb3DQEFDTBKMCkGCSqGSIb3DQEFDDAcBAipP7/CRT+iwwICCAAw
+                DAYIKoZIhvcNAgkFADAdBglghkgBZQMEASoEEKpPabAysjIDkZlvylYlGuMEggTQYLmUPM2LjZmSa
+                LFpESEN3DletU6kbNWL9/MghIuHyB7Qf3kWodWexFm4swS6vLB7Qf3x8FEA8KXSrHPbo7w+ff9W+
+                ZeVtZDvzq0gQrtQna5iwr5qdXsGOM3L7e1NE6jdLjHSCMv2NVRLRh75dBp1pLlaHA8FKtpe/XwT2
+                AuAk7Nyxxf/XtwwpvZOTnfQ58XQ2DcYkrUNR39mruX7HZmeAo4TZLBrLCxOmE0p+b+3hZb9ODZT7
+                pnnDV1KZAuUBqeHzmZXlKInHaze2KyiVD6PA+oGCBjqr6TfqOWtwBxpxAQT8lsqX82r8b3L8ygBXW
+                lI6kEkj7tfOTubw+qgYhboFr0t2DUAVRewpS1ZUlDa+wyN2FRUAaqMS24ny/QNU8NMy+td+IeQnn
+                YX9bh6B8JhQnsHesFYo9fhYslR4/jX4bVrPXm/elUyQYhNJ8NoWiYerjGXpKOcMuIMYGh5wrA3h5N
+                WTnuTZL0YqHn4qrKq2Sk4Z1Xr6FPGPvUWUCHYVGmpUBY1j+Zq4AfxyHXjjfGy/ZqIpk6o9EHxCWqA
+                EmtKG56DN5YzUDHak51CuszDBKZqmt5rOr9udr3JCb625UgEl/biU7sigWnjmyrZxY4o5VvbP7QSY
+                QdNXqmOUr0jcY336bFPcr6Ue2GFkgfbodrVfwV1Qvd4IcZyvzncNjANX4As1Wr/8H+IgrIVSfCxhT
+                UpkJlLk/9/CwcKlMDtY3Jqz+6pYbdrCPbrVeOWThyfhJs1VtBQZsDEM6Tb5G23U3XO7Ke098EB3Qz
+                jyhJ6JNP9ZJNSvmVXq0/gWSXVAvvoRYR4Ezx+gY0E7+Y0kCkjXUSx8vo8zT2gM+e0mkMWERFxuZFV
+                u+6suwMLxQrIEbGuRcCrkbRNp4W0rk5pj9Vc8jmy4+9L/DWwR2Vy4v3CdNiShgCrwNKTwHzA2sCw
+                aj1eXge8A5J2ph1Kwk2v3qbc670YhEDPnppO/5kUHrVyLOCbq3B7ZRO1hDh33gULHaXLsIvBYisr
+                pbFqV2aHlbkkI8TFwZGm+za4PXRZqzT2Ot9f7vInQJ+32IIlhLMqZHoisl77Q8K2J3m3tJ4oJgPJ
+                6xveqqNxWyS2L/evEhDHB2z4NVfTTQ+lbSV5jNv+3jSY5Xel/fXyWgIw5dd0PnHopqExlVJKNENz/
+                SU82hpkup4cObvI7Iri7Ud2B33uF4tCu33OlxXHMIV9uc5JSXVQVA4bSFDluEv+btxFevyJ+5kyCm
+                FJcM6zJUagHL0mbnqOimOw+YpGXxo74t3TGHTDkBptMND0l8fvWzbm1pUOcZYIxY6CdSpcztMxk4J
+                X0zvgJifIsV9R890/Eh1YWQwRCEbhUopekaFVCmOw/y4U8t+gZXvzLWQ76Ts13vaoysVpI9NZg8kU
+                5Y0XyTFpedE46qi0Jrj76KvX8tKwJTG2XxFCGf/Exb1u7TbUwO80cM4llkNfdiI4AHMuBcruDQeVc
+                lp6rZrFLpXoaRiPqKiiyNgKzU6PqlgKBMjeEuF5EQq5qaXxfrZv6yGDjNsyb6y1Y6+HrbWdUcybpJ
+                ZEdGeJj5SeVHpzTGVHHoB86ojixYvB+82o9rEy3/WSXg3OELb8+G+2wB3ogWWgbyOsmNvuUgbu2RW
+                DNZ1ROP4NQ4ZlZj0Naa8xVDAjBgkqhkiG9w0BCRUxFgQU3Zt06N9841D2Av03W2mpMlbZlxQwLQYJ
+                KoZIhvcNAQkUMSAeHgBhAG4AZAByAG8AaQBkAGQAZQBiAHUAZwBrAGUAeTBBMDEwDQYJYIZIAWUDBA
+                IBBQAEIADGTB3HHMOKv/VMSMbLjGNik5zoGG9UJM8NcIJNsHJiBAiRATsv2rjIjAICCAA=
+              ' | tr -d '\n\r ' | base64 -d > app/debug.keystore
+            fi
+            keytool -list -keystore app/debug.keystore -storepass android -alias androiddebugkey >/dev/null
+            SIGNING_LABEL="Keystore fixa do projeto (debug.keystore)"
+            SIGNING_SHA256=$(keytool -list -v -keystore app/debug.keystore -storepass android -alias androiddebugkey 2>/dev/null | grep -m1 'SHA256:' | sed 's/.*SHA256:\s*//')
           fi
 
           if [ "$HAS_KEYSTORE" = "true" ]; then
