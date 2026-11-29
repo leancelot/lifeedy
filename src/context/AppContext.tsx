@@ -73,6 +73,7 @@ import { useConfirmDialog } from './hooks/useConfirmDialog';
 import { useConnectivityStatus } from './hooks/useConnectivityStatus';
 import { useDraftsActions } from './hooks/useDraftsActions';
 import { useFinanceActions } from './hooks/useFinanceActions';
+import { useGoogleDriveBackup } from './hooks/useGoogleDriveBackup';
 import { useLocalCalendarActions } from './hooks/useLocalCalendarActions';
 import { useNotificationsEngine } from './hooks/useNotificationsEngine';
 import { useTasksActions } from './hooks/useTasksActions';
@@ -327,6 +328,21 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     onboardingCompleted,
   });
 
+  const handleDriveBackupSynced = useCallback((syncedIso: string) => {
+    const recordedIso = recordPortableBackupTimestamp(new Date(syncedIso).getTime());
+    setLastPortableBackupAt(recordedIso);
+    setBackupReminderSnoozedUntil(null);
+  }, []);
+
+  const googleDrive = useGoogleDriveBackup({
+    buildCurrentPayload,
+    appVersion: updater.installedAppVersion,
+    contentChecksum,
+    onboardingCompleted,
+    isOnline: connectivity.isOnline,
+    onBackupSynced: handleDriveBackupSynced,
+  });
+
   const setUserName = useCallback((name: string) => {
     setUserNameState(name.trim());
   }, []);
@@ -366,6 +382,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setLastPortableBackupAt(null);
     setBackupReminderSnoozedUntil(null);
     lastAutoSyncedChecksumRef.current = null;
+    googleDrive.resetLocalDriveSyncState();
     void clearNativeVaultBackup();
     void clearNativeAutoBackupFolder(false);
     setAutoBackupStatus((prev) => ({
@@ -378,7 +395,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       lastError: null,
     }));
     hapticWarning();
-  }, [bankQueue, clearAllLocalPersistence, clearUndoToast, notificationsEngine]);
+  }, [bankQueue, clearAllLocalPersistence, clearUndoToast, googleDrive, notificationsEngine]);
 
   const refreshAutoBackupStatus = useCallback(async () => {
     if (!isAndroidNativeHealthSupported()) return;
@@ -782,6 +799,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       refreshAndroidPermissions,
       openAndroidSettings,
       vaultStatus,
+      googleDriveState: googleDrive.googleDriveState,
+      signInWithGoogleAccount: googleDrive.signInWithGoogleAccount,
+      signOutGoogleAccount: googleDrive.signOutGoogleAccount,
+      refreshDriveBackupFile: googleDrive.refreshDriveBackupFile,
+      setDriveSessionPassphrase: googleDrive.setDriveSessionPassphrase,
+      enableDriveAutoSync: googleDrive.enableDriveAutoSync,
+      saveBackupToDriveNow: googleDrive.saveBackupToDriveNow,
+      downloadDriveBackupForRestore: googleDrive.downloadDriveBackupForRestore,
+      deleteDriveBackupNow: googleDrive.deleteDriveBackupNow,
     }),
     [
       androidPermissions,
@@ -799,6 +825,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       dismissBackupReminder,
       exportBackupJson,
       exportEncryptedBackup,
+      googleDrive.deleteDriveBackupNow,
+      googleDrive.downloadDriveBackupForRestore,
+      googleDrive.enableDriveAutoSync,
+      googleDrive.googleDriveState,
+      googleDrive.refreshDriveBackupFile,
+      googleDrive.saveBackupToDriveNow,
+      googleDrive.setDriveSessionPassphrase,
+      googleDrive.signInWithGoogleAccount,
+      googleDrive.signOutGoogleAccount,
       importBackupFromText,
       importBackupJson,
       inspectBackupBeforeImport,

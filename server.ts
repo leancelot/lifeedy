@@ -91,14 +91,14 @@ const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
   "base-uri 'self'",
   "object-src 'none'",
-  "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'",
+  "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://apis.google.com https://accounts.google.com",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' data: https://fonts.gstatic.com",
   "img-src 'self' data: blob: https:",
   "media-src 'self' data: blob:",
   "worker-src 'self' blob:",
-  "connect-src 'self' https://api.github.com https://github.com https://objects.githubusercontent.com https://open.cnpja.com https://publica.cnpj.ws https://brasilapi.com.br https://cdn.jsdelivr.net wss:",
-  "frame-src 'self'",
+  "connect-src 'self' https://api.github.com https://github.com https://objects.githubusercontent.com https://open.cnpja.com https://publica.cnpj.ws https://brasilapi.com.br https://cdn.jsdelivr.net https://www.googleapis.com https://content.googleapis.com https://accounts.google.com https://securetoken.googleapis.com https://identitytoolkit.googleapis.com https://firebaseinstallations.googleapis.com wss:",
+  "frame-src 'self' https://*.firebaseapp.com https://accounts.google.com",
   "frame-ancestors 'self' https://aistudio.google.com https://*.google.com",
 ].join('; ');
 

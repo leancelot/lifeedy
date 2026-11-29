@@ -1,9 +1,31 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
-import { ArrowRight, Check, Moon, ShieldCheck, Sparkles, Sun, Upload, User } from 'lucide-react';
+import {
+  AlertCircle,
+  ArrowRight,
+  Check,
+  Cloud,
+  Download,
+  LogOut,
+  Moon,
+  RefreshCw,
+  ShieldCheck,
+  Sparkles,
+  Sun,
+  Upload,
+  User,
+} from 'lucide-react';
 import { useWorkspace } from '../../context/AppContext';
-import { hapticImpactLight, hapticSelection } from '../../services/hapticsService';
+import { hapticImpactLight, hapticSelection, hapticSuccess } from '../../services/hapticsService';
 import { BackupImportModal } from '../Backup/BackupModals';
+import { GoogleSignInButton } from '../Common/GoogleSignInButton';
+
+function formatBytesLabel(bytes: number): string {
+  if (!bytes || bytes <= 0) return '0 KB';
+  return bytes < 1024 * 1024
+    ? `${(bytes / 1024).toFixed(1)} KB`
+    : `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
 
 export const OnboardingView: React.FC = () => {
   const {
@@ -11,6 +33,10 @@ export const OnboardingView: React.FC = () => {
     setThemeMode,
     userName,
     completeOnboarding,
+    googleDriveState,
+    signInWithGoogleAccount,
+    signOutGoogleAccount,
+    downloadDriveBackupForRestore,
   } = useWorkspace();
 
   const [nameInput, setNameInput] = useState(userName || '');
@@ -19,12 +45,70 @@ export const OnboardingView: React.FC = () => {
     size: number;
     content: string;
   } | null>(null);
+  const [isDownloadingDrive, setIsDownloadingDrive] = useState(false);
+  const [driveActionError, setDriveActionError] = useState<string | null>(null);
+  const [avatarLoadError, setAvatarLoadError] = useState(false);
+  const autoFilledUidRef = useRef<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const {
+    googleUser,
+    hasActiveDriveSession,
+    isAuthBusy,
+    authError,
+    driveBackupFile,
+    isCheckingDrive,
+    driveError,
+  } = googleDriveState;
+
+  useEffect(() => {
+    setAvatarLoadError(false);
+  }, [googleUser?.photoURL]);
+
+  useEffect(() => {
+    if (!googleUser?.uid || !googleUser.displayName) return;
+    if (autoFilledUidRef.current === googleUser.uid) return;
+    autoFilledUidRef.current = googleUser.uid;
+    setNameInput((prev) => (prev.trim() ? prev : googleUser.displayName || ''));
+  }, [googleUser?.uid, googleUser?.displayName]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!nameInput.trim()) return;
     completeOnboarding(nameInput.trim());
+  };
+
+  const handleGoogleSignIn = async () => {
+    hapticImpactLight();
+    setDriveActionError(null);
+    const res = await signInWithGoogleAccount();
+    if (res.ok) {
+      hapticSuccess();
+      if (res.profile?.displayName && !nameInput.trim()) {
+        setNameInput(res.profile.displayName);
+      }
+    }
+  };
+
+  const handleRestoreFromDrive = async () => {
+    if (!driveBackupFile) return;
+    hapticImpactLight();
+    setIsDownloadingDrive(true);
+    setDriveActionError(null);
+    try {
+      const res = await downloadDriveBackupForRestore(driveBackupFile.id);
+      if (res.ok && res.content) {
+        setPendingRestoreFile({
+          name: res.name || driveBackupFile.name,
+          size: res.size || res.content.length,
+          content: res.content,
+        });
+      } else if (res.error) {
+        setDriveActionError(res.error);
+      }
+    } finally {
+      setIsDownloadingDrive(false);
+    }
   };
 
   const handleBackupFileSelected = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -45,9 +129,11 @@ export const OnboardingView: React.FC = () => {
     e.target.value = '';
   };
 
+  const visibleCloudError = driveActionError || authError || driveError;
+
   return (
     <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 flex flex-col overflow-y-auto px-4 pt-[calc(max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px))+2rem)] pb-[calc(max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px))+var(--keyboard-inset,0px)+2rem)] transition-colors">
-      <div className="w-full max-w-lg mx-auto my-auto bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 sm:p-8 shadow-[0_1px_2px_rgba(28,23,21,0.04)] space-y-7">
+      <div className="w-full max-w-lg mx-auto my-auto bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 sm:p-8 shadow-[0_1px_2px_rgba(28,23,21,0.04)] space-y-6">
         {/* Marca & Boas-vindas */}
         <header className="space-y-3">
           <div className="flex items-center gap-2.5">
@@ -63,11 +149,11 @@ export const OnboardingView: React.FC = () => {
             Seu espaço privado e offline
           </h1>
           <p className="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
-            Sem login obrigatório e sem conta na nuvem. Seus dados ficam protegidos no cofre local do aparelho.
+            Funciona offline no cofre do aparelho e permite conectar sua conta Google para restaurar ou guardar backup cifrado (.lifeedy) no Drive.
           </p>
         </header>
 
-        <form onSubmit={handleSubmit} className="space-y-6">
+        <form onSubmit={handleSubmit} className="space-y-5">
           {/* 1. Nome do Usuário */}
           <div className="space-y-2">
             <label
@@ -137,10 +223,139 @@ export const OnboardingView: React.FC = () => {
             </div>
           </div>
 
-          {/* 3. Restaurar Backup Existente (Opcional) */}
+          {/* 3. Conta Google & Backup no Google Drive (Opcional) */}
+          <div className="space-y-2.5">
+            <span className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+              Conta Google e Backup no Drive (Opcional)
+            </span>
+
+            {!googleUser ? (
+              <div className="p-4 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-800/30 space-y-2.5">
+                <p className="text-[11px] text-zinc-500 dark:text-zinc-400 leading-relaxed">
+                  Entre com sua conta Google para preencher seu perfil e restaurar automaticamente seu arquivo cifrado (.lifeedy) do Google Drive.
+                </p>
+                <GoogleSignInButton
+                  onClick={() => void handleGoogleSignIn()}
+                  loading={isAuthBusy}
+                  label="Entrar com o Google"
+                  className="w-full"
+                />
+              </div>
+            ) : (
+              <div className="p-4 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-800/30 space-y-3">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    {googleUser.photoURL && !avatarLoadError ? (
+                      <img
+                        src={googleUser.photoURL}
+                        alt={googleUser.displayName || 'Foto do perfil Google'}
+                        referrerPolicy="no-referrer"
+                        onError={() => setAvatarLoadError(true)}
+                        className="w-10 h-10 rounded-full object-cover border border-zinc-200 dark:border-zinc-700 shrink-0"
+                      />
+                    ) : (
+                      <div className="w-10 h-10 rounded-full bg-indigo-100 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-300 flex items-center justify-center text-sm font-bold shrink-0">
+                        {(googleUser.displayName || googleUser.email || 'G').charAt(0).toUpperCase()}
+                      </div>
+                    )}
+                    <div className="min-w-0">
+                      <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100 block truncate">
+                        {googleUser.displayName || 'Conta Google conectada'}
+                      </span>
+                      {googleUser.email && (
+                        <span className="text-[11px] text-zinc-500 dark:text-zinc-400 block truncate">
+                          {googleUser.email}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    disabled={isAuthBusy}
+                    onClick={() => {
+                      hapticSelection();
+                      void signOutGoogleAccount();
+                    }}
+                    className="pressable min-h-[36px] px-2.5 rounded-xl text-[11px] font-semibold text-zinc-500 hover:text-rose-600 dark:hover:text-rose-400 inline-flex items-center gap-1 cursor-pointer shrink-0"
+                  >
+                    <LogOut className="w-3.5 h-3.5" />
+                    <span>Sair</span>
+                  </button>
+                </div>
+
+                {!hasActiveDriveSession ? (
+                  <div className="pt-2.5 border-t border-zinc-200/70 dark:border-zinc-800 space-y-2">
+                    <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                      Reconecte para verificar se existe um backup salvo no seu Google Drive.
+                    </p>
+                    <GoogleSignInButton
+                      onClick={() => void handleGoogleSignIn()}
+                      loading={isAuthBusy}
+                      label="Reconectar Google Drive"
+                      className="w-full"
+                    />
+                  </div>
+                ) : isCheckingDrive ? (
+                  <div className="pt-2.5 border-t border-zinc-200/70 dark:border-zinc-800 flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
+                    <RefreshCw className="w-3.5 h-3.5 animate-spin text-indigo-600 dark:text-indigo-400 shrink-0" />
+                    <span>Procurando backup .lifeedy no Google Drive...</span>
+                  </div>
+                ) : driveBackupFile ? (
+                  <div className="pt-2.5 border-t border-zinc-200/70 dark:border-zinc-800 space-y-2.5">
+                    <div className="flex items-start gap-2.5">
+                      <Cloud className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5" />
+                      <div className="min-w-0">
+                        <span className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 block">
+                          Backup encontrado no Google Drive
+                        </span>
+                        <span className="text-[11px] font-mono tabular-nums text-zinc-500 dark:text-zinc-400 block truncate">
+                          {driveBackupFile.name} ·{' '}
+                          {new Date(driveBackupFile.modifiedTime).toLocaleDateString('pt-BR')} ·{' '}
+                          {formatBytesLabel(driveBackupFile.size)}
+                        </span>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      disabled={isDownloadingDrive}
+                      onClick={() => void handleRestoreFromDrive()}
+                      className="pressable w-full min-h-[44px] px-4 rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50/70 dark:bg-indigo-950/40 hover:bg-indigo-100/70 dark:hover:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-55"
+                    >
+                      {isDownloadingDrive ? (
+                        <>
+                          <RefreshCw className="w-4 h-4 animate-spin" />
+                          <span>Baixando backup do Drive...</span>
+                        </>
+                      ) : (
+                        <>
+                          <Download className="w-4 h-4" />
+                          <span>Restaurar do Google Drive</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                ) : (
+                  <p className="pt-2.5 border-t border-zinc-200/70 dark:border-zinc-800 text-[11px] text-zinc-500 dark:text-zinc-400">
+                    Nenhum backup .lifeedy encontrado neste Google Drive. Você poderá ativar a sincronização nas configurações depois de iniciar.
+                  </p>
+                )}
+              </div>
+            )}
+
+            {visibleCloudError && (
+              <div className="flex items-start gap-2 text-xs font-medium text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 rounded-xl px-3 py-2">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>{visibleCloudError}</span>
+              </div>
+            )}
+          </div>
+
+          {/* 4. Restaurar Backup do Aparelho (Opcional) */}
           <div className="space-y-2">
             <span className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-              Trocando de celular? (Opcional)
+              Ou restaurar arquivo do aparelho (Opcional)
             </span>
 
             <button
@@ -157,7 +372,7 @@ export const OnboardingView: React.FC = () => {
                 </div>
                 <div className="min-w-0">
                   <span className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 block">
-                    Restaurar backup salvo
+                    Restaurar arquivo salvo
                   </span>
                   <span className="text-[11px] text-zinc-500 dark:text-zinc-400 block truncate">
                     Aceita arquivo cifrado (.lifeedy) ou legado (.json)

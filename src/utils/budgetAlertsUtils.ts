@@ -25,7 +25,7 @@ export function evaluateMonthlyBudgetAlerts(
 
   const spentByCategory = new Map<FinanceCategory, number>();
   for (const tx of transactions) {
-    if (tx.type !== 'despesa' || !tx.date) continue;
+    if (tx.type !== 'despesa' || tx.ignoreInBalance || !tx.date) continue;
     if (!tx.date.startsWith(monthKey)) continue;
     spentByCategory.set(tx.category, (spentByCategory.get(tx.category) || 0) + tx.amount);
   }

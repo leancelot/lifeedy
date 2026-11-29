@@ -164,6 +164,7 @@ function normalizeTransaction(raw: unknown): Transaction | null {
         : undefined,
     notes: typeof r.notes === 'string' ? r.notes : undefined,
     recurring: typeof r.recurring === 'boolean' ? r.recurring : undefined,
+    ignoreInBalance: typeof r.ignoreInBalance === 'boolean' ? r.ignoreInBalance : undefined,
   };
 }
 

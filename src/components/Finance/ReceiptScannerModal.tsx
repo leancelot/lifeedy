@@ -90,6 +90,7 @@ export const ReceiptScannerModal: React.FC<ReceiptScannerModalProps> = ({
   const [category, setCategory] = useState<FinanceCategory>('alimentacao');
   const [paymentMethod, setPaymentMethod] = useState<Transaction['paymentMethod']>('cartao_credito');
   const [notes, setNotes] = useState('');
+  const [ignoreInBalance, setIgnoreInBalance] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
@@ -299,6 +300,7 @@ export const ReceiptScannerModal: React.FC<ReceiptScannerModalProps> = ({
     setSefazMeta(null);
     setIsLogExpanded(false);
     setCopiedLog(false);
+    setIgnoreInBalance(false);
   };
 
   const handleClose = () => {
@@ -331,6 +333,7 @@ export const ReceiptScannerModal: React.FC<ReceiptScannerModalProps> = ({
       paymentMethod,
       notes: notes.trim() || fallbackNote,
       recurring: false,
+      ignoreInBalance: ignoreInBalance || undefined,
     });
 
     triggerConfetti({ particleCount: 35, spread: 60, origin: { y: 0.7 } });
@@ -839,6 +842,24 @@ export const ReceiptScannerModal: React.FC<ReceiptScannerModalProps> = ({
                 placeholder="Itens ou observações do comprovante"
                 className="lifeedy-field min-h-0 py-2 text-xs resize-none"
               />
+            </div>
+
+            <div className="rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-800/40 p-3 flex items-start gap-2.5">
+              <input
+                type="checkbox"
+                id="scannerIgnoreInBalanceCheckbox"
+                checked={ignoreInBalance}
+                onChange={(e) => setIgnoreInBalance(e.target.checked)}
+                className="w-4 h-4 mt-0.5 rounded accent-amber-600 cursor-pointer shrink-0"
+              />
+              <label htmlFor="scannerIgnoreInBalanceCheckbox" className="cursor-pointer space-y-0.5">
+                <span className="block text-xs font-semibold text-zinc-800 dark:text-zinc-200">
+                  Apenas guardar nota (não alterar o saldo do mês)
+                </span>
+                <span className="block text-[11px] text-zinc-500 dark:text-zinc-400 leading-relaxed">
+                  Salva em Lançamentos para histórico e controle, sem descontar do dinheiro atual.
+                </span>
+              </label>
             </div>
 
             <div className="pt-3 border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-between gap-2">

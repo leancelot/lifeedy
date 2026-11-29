@@ -83,4 +83,21 @@ describe('budgetAlertsUtils.evaluateMonthlyBudgetAlerts', () => {
   it('retorna lista vazia quando não há limites positivos configurados', () => {
     expect(evaluateMonthlyBudgetAlerts(transactions, [{ category: 'outros', monthlyLimit: 0 }], refDate)).toEqual([]);
   });
+
+  it('ignora despesas marcadas com ignoreInBalance (apenas registro)', () => {
+    const withRecordOnly: Transaction[] = [
+      ...transactions,
+      {
+        id: '6',
+        type: 'despesa',
+        title: 'Nota antiga só registro',
+        amount: 999,
+        category: 'lazer',
+        date: '2026-11-02',
+        ignoreInBalance: true,
+      },
+    ];
+    const alerts = evaluateMonthlyBudgetAlerts(withRecordOnly, limits, refDate);
+    expect(alerts.find((a) => a.category === 'lazer')).toBeUndefined();
+  });
 });

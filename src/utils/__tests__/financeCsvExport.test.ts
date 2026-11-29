@@ -37,16 +37,27 @@ describe('financeCsvExport', () => {
         paymentMethod: 'transferencia',
         recurring: true,
       },
+      {
+        id: 'tx-3',
+        type: 'despesa',
+        title: 'Nota antiga',
+        amount: 120,
+        category: 'moradia',
+        date: '2026-11-02',
+        paymentMethod: 'pix',
+        ignoreInBalance: true,
+      },
     ];
 
     const csv = buildMonthlyFinanceCsv(transactions);
     expect(csv.startsWith('\uFEFF')).toBe(true);
     const lines = csv.slice(1).split('\r\n');
-    expect(lines).toHaveLength(3);
+    expect(lines).toHaveLength(4);
     expect(lines[0]).toBe(
-      'Data;Tipo;Título;Categoria;Valor (R$);Forma de Pagamento;Recorrente;Observações'
+      'Data;Tipo;Título;Categoria;Valor (R$);Forma de Pagamento;Recorrente;Impacta Saldo;Observações'
     );
-    expect(lines[1]).toContain('"2026-11-15";"Receita";"Salário Novembro";"Salário";5200,00;"transferencia";Sim;""');
-    expect(lines[2]).toContain(`"2026-11-10";"Despesa";"'=MaliciousTitle";"Alimentação";45,90;"cartao credito";Não;"Almoço"`);
+    expect(lines[1]).toContain('"2026-11-15";"Receita";"Salário Novembro";"Salário";5200,00;"transferencia";Sim;Sim;""');
+    expect(lines[2]).toContain(`"2026-11-10";"Despesa";"'=MaliciousTitle";"Alimentação";45,90;"cartao credito";Não;Sim;"Almoço"`);
+    expect(lines[3]).toContain(`"2026-11-02";"Despesa";"Nota antiga";"Moradia & Contas";120,00;"pix";Não;Não (só registro);""`);
   });
 });

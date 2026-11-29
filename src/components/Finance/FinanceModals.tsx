@@ -23,6 +23,8 @@ interface FinanceTransactionModalProps {
   setTxNotes: (notes: string) => void;
   txRecurring: boolean;
   setTxRecurring: (recurring: boolean) => void;
+  txIgnoreInBalance: boolean;
+  setTxIgnoreInBalance: (ignore: boolean) => void;
   onClose: () => void;
   onSubmit: (e: React.FormEvent) => void;
 }
@@ -47,6 +49,8 @@ export const FinanceTransactionModal: React.FC<FinanceTransactionModalProps> = (
   setTxNotes,
   txRecurring,
   setTxRecurring,
+  txIgnoreInBalance,
+  setTxIgnoreInBalance,
   onClose,
   onSubmit,
 }) => {
@@ -210,6 +214,24 @@ export const FinanceTransactionModal: React.FC<FinanceTransactionModalProps> = (
               className="text-xs font-medium text-zinc-700 dark:text-zinc-300 cursor-pointer"
             >
               Lembrar todo mês no Resumo (despesa/entrada fixa)
+            </label>
+          </div>
+
+          <div className="rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-800/40 p-3 flex items-start gap-2.5">
+            <input
+              type="checkbox"
+              id="txIgnoreInBalanceCheckbox"
+              checked={txIgnoreInBalance}
+              onChange={(e) => setTxIgnoreInBalance(e.target.checked)}
+              className="w-4 h-4 mt-0.5 rounded accent-amber-600 cursor-pointer shrink-0"
+            />
+            <label htmlFor="txIgnoreInBalanceCheckbox" className="cursor-pointer space-y-0.5">
+              <span className="block text-xs font-semibold text-zinc-800 dark:text-zinc-200">
+                Apenas guardar nota (não alterar o saldo do mês)
+              </span>
+              <span className="block text-[11px] text-zinc-500 dark:text-zinc-400 leading-relaxed">
+                Salva em Lançamentos para histórico e controle, sem somar nas despesas nem descontar do dinheiro atual.
+              </span>
             </label>
           </div>
 

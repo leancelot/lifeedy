@@ -88,11 +88,13 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
             id: `tx-${tx.id}`,
             group: 'financas',
             title: tx.title,
-            subtitle: `${tx.date} · ${tx.category}`,
+            subtitle: `${tx.date} · ${tx.category}${tx.ignoreInBalance ? ' · Só registro' : ''}`,
             targetTab: 'financas',
             badge: hideValues
               ? 'R$ •••••'
-              : `${tx.type === 'receita' ? '+' : '-'} ${formatMoney(tx.amount)}`,
+              : tx.ignoreInBalance
+                ? formatMoney(tx.amount)
+                : `${tx.type === 'receita' ? '+' : '-'} ${formatMoney(tx.amount)}`,
           });
         }
         if (hits.length >= 24) break;

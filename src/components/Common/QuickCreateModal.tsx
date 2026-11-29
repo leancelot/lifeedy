@@ -83,6 +83,7 @@ export const QuickCreateModal: React.FC<QuickCreateModalProps> = ({
   const [txPaymentMethod, setTxPaymentMethod] = useState<Transaction['paymentMethod']>('pix');
   const [txNotes, setTxNotes] = useState('');
   const [txRecurring, setTxRecurring] = useState(false);
+  const [txIgnoreInBalance, setTxIgnoreInBalance] = useState(false);
 
   // Draft fields
   const [draftMode, setDraftMode] = useState<'text' | 'list'>('text');
@@ -124,6 +125,7 @@ export const QuickCreateModal: React.FC<QuickCreateModalProps> = ({
     setTxPaymentMethod('pix');
     setTxNotes('');
     setTxRecurring(false);
+    setTxIgnoreInBalance(false);
 
     setDraftMode('text');
     setDraftTitle('');
@@ -199,9 +201,14 @@ export const QuickCreateModal: React.FC<QuickCreateModalProps> = ({
       paymentMethod: txPaymentMethod,
       notes: txNotes.trim() || undefined,
       recurring: txRecurring || undefined,
+      ignoreInBalance: txIgnoreInBalance || undefined,
     });
     onCreated?.(
-      txType === 'receita' ? 'Receita registrada em Finanças.' : 'Despesa registrada em Finanças.',
+      txIgnoreInBalance
+        ? 'Nota registrada em Lançamentos (sem alterar o saldo).'
+        : txType === 'receita'
+          ? 'Receita registrada em Finanças.'
+          : 'Despesa registrada em Finanças.',
       'financas'
     );
     onClose();
@@ -686,6 +693,23 @@ export const QuickCreateModal: React.FC<QuickCreateModalProps> = ({
                     className="w-4 h-4 rounded accent-indigo-600 cursor-pointer"
                   />
                   <span>Lembrar todo mês no Resumo</span>
+                </label>
+
+                <label className="rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-800/40 p-3 flex items-start gap-2.5 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={txIgnoreInBalance}
+                    onChange={(e) => setTxIgnoreInBalance(e.target.checked)}
+                    className="w-4 h-4 mt-0.5 rounded accent-amber-600 cursor-pointer shrink-0"
+                  />
+                  <span className="space-y-0.5">
+                    <span className="block text-xs font-semibold text-zinc-800 dark:text-zinc-200">
+                      Apenas guardar nota (não alterar o saldo do mês)
+                    </span>
+                    <span className="block text-[11px] text-zinc-500 dark:text-zinc-400 leading-relaxed">
+                      Salva em Lançamentos para controle, sem descontar do dinheiro atual.
+                    </span>
+                  </span>
                 </label>
 
                 <div className="pt-3 flex flex-wrap items-center justify-between gap-2 border-t border-zinc-100 dark:border-zinc-800">

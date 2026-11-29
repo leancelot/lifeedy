@@ -52,7 +52,14 @@ export function computeMonthlyRecurringSummary(
   // Collect latest template for each recurring expense from months strictly earlier than targetYm
   const recurringTemplates = new Map<string, Transaction>();
   const sortedEarlier = [...transactions]
-    .filter((tx) => tx.type === 'despesa' && tx.recurring && tx.date && tx.date.slice(0, 7) < targetYm)
+    .filter(
+      (tx) =>
+        tx.type === 'despesa' &&
+        !tx.ignoreInBalance &&
+        tx.recurring &&
+        tx.date &&
+        tx.date.slice(0, 7) < targetYm
+    )
     .sort((a, b) => a.date.localeCompare(b.date));
 
   for (const tx of sortedEarlier) {

@@ -7,8 +7,13 @@ import { PortableBackupHealth } from '../services/backupShareAndAudit';
 import { UpdateCheckResult } from '../services/githubUpdateService';
 import { AppDataPayload } from '../types';
 import { BackupCountsSummary } from '../utils/backupSummary';
+import {
+  DriveBackupFileMeta,
+  GoogleAccountProfile,
+} from '../services/googleDriveBackupService';
 import { AppUpdateDownloadState } from './hooks/useAppUpdater';
 import { ConfirmActionInput } from './hooks/useConfirmDialog';
+import { GoogleDriveBackupState } from './hooks/useGoogleDriveBackup';
 import { UndoToastInfo } from './hooks/useUndoToast';
 
 export interface BackupInspectionResult {
@@ -103,6 +108,25 @@ export interface WorkspaceContextType {
     byteSize: number;
     recoveredFromNative: boolean;
   };
+
+  googleDriveState: GoogleDriveBackupState;
+  signInWithGoogleAccount: () => Promise<{
+    ok: boolean;
+    profile?: GoogleAccountProfile;
+    driveFile?: DriveBackupFileMeta | null;
+    error?: string;
+  }>;
+  signOutGoogleAccount: () => Promise<void>;
+  refreshDriveBackupFile: () => Promise<DriveBackupFileMeta | null>;
+  setDriveSessionPassphrase: (passphrase: string) => boolean;
+  enableDriveAutoSync: (enabled: boolean, passphrase?: string) => void;
+  saveBackupToDriveNow: (
+    passphraseOverride?: string
+  ) => Promise<{ ok: boolean; file?: DriveBackupFileMeta; error?: string }>;
+  downloadDriveBackupForRestore: (
+    fileIdOverride?: string
+  ) => Promise<{ ok: boolean; name?: string; size?: number; content?: string; error?: string }>;
+  deleteDriveBackupNow: () => Promise<{ ok: boolean; error?: string }>;
 }
 
 export const WorkspaceContext = createContext<WorkspaceContextType | null>(null);

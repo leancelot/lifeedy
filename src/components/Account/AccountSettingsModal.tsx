@@ -5,10 +5,14 @@ import {
   AlertTriangle,
   ArrowRight,
   CheckCircle2,
+  Cloud,
+  CloudUpload,
   Compass,
   Cpu,
   Download,
   ExternalLink,
+  Eye,
+  EyeOff,
   FileKey2,
   Fingerprint,
   FolderOpen,
@@ -19,6 +23,7 @@ import {
   HardDrive,
   Key,
   Lock,
+  LogOut,
   Moon,
   Package,
   RefreshCw,
@@ -30,6 +35,7 @@ import {
   Smartphone,
   Sparkles,
   Sun,
+  Trash2,
   Unlink,
   Upload,
   User as UserIcon,
@@ -60,6 +66,7 @@ import {
   saveCustomAppServerUrl,
 } from '../../utils/appServerUrl';
 import { BackupImportModal, EncryptedBackupExportModal } from '../Backup/BackupModals';
+import { GoogleSignInButton } from '../Common/GoogleSignInButton';
 import { DiagnosticsAndPermissionsSection } from './DiagnosticsAndPermissionsSection';
 
 export type SettingsCategoryTab = 'general' | 'account' | 'security' | 'system';
@@ -115,6 +122,15 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
     startInAppUpdate,
     openUnknownSourcesAndAwaitReturn,
     retryInstallPendingApk,
+    googleDriveState,
+    signInWithGoogleAccount,
+    signOutGoogleAccount,
+    refreshDriveBackupFile,
+    setDriveSessionPassphrase,
+    enableDriveAutoSync,
+    saveBackupToDriveNow,
+    downloadDriveBackupForRestore,
+    deleteDriveBackupNow,
   } = useWorkspace();
   const {
     transactions,
@@ -135,6 +151,10 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
   const [isEncryptedExportOpen, setIsEncryptedExportOpen] = useState(false);
   const [autoPassDraft, setAutoPassDraft] = useState('');
   const [isSavingAutoPass, setIsSavingAutoPass] = useState(false);
+  const [drivePassDraft, setDrivePassDraft] = useState('');
+  const [showDrivePass, setShowDrivePass] = useState(false);
+  const [isOperatingDrive, setIsOperatingDrive] = useState(false);
+  const [googleAvatarError, setGoogleAvatarError] = useState(false);
   const [pendingImportFile, setPendingImportFile] = useState<{
     name: string;
     size: number;
@@ -176,6 +196,10 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
   }, [userName]);
 
   useEffect(() => {
+    setGoogleAvatarError(false);
+  }, [googleDriveState.googleUser?.photoURL]);
+
+  useEffect(() => {
     if (!isOpen) return;
     setFeedback(null);
     if (initialTab) {
@@ -203,6 +227,162 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
     setTimeout(() => {
       setFeedback((curr) => (curr?.text === text ? null : curr));
     }, 4500);
+  };
+
+  const handleGoogleSignIn = async () => {
+    hapticImpactLight();
+    const res = await signInWithGoogleAccount();
+    if (res.ok) {
+      hapticSuccess();
+      showTempFeedback(
+        'success',
+        res.profile?.email
+          ? `Conta Google conectada: ${res.profile.email}`
+          : 'Conta Google conectada ao Google Drive.'
+      );
+    } else if (res.error) {
+      showTempFeedback('error', res.error);
+    }
+  };
+
+  const handleGoogleSignOut = async () => {
+    hapticSelection();
+    await signOutGoogleAccount();
+    setDrivePassDraft('');
+    showTempFeedback('success', 'Conta Google desconectada deste aparelho.');
+  };
+
+  const handleSaveDriveSessionPassphrase = (e: React.FormEvent) => {
+    e.preventDefault();
+    hapticImpactLight();
+    const ok = setDriveSessionPassphrase(drivePassDraft);
+    if (ok) {
+      setDrivePassDraft('');
+      hapticSuccess();
+      showTempFeedback('success', 'Senha da sessão definida para cifrar backups do Google Drive.');
+    }
+  };
+
+  const handleToggleDriveAutoSync = (nextEnabled: boolean) => {
+    hapticSelection();
+    if (!nextEnabled) {
+      enableDriveAutoSync(false);
+      showTempFeedback('success', 'Sincronização automática no Google Drive desativada.');
+      return;
+    }
+
+    const draftClean = drivePassDraft.trim();
+    if (draftClean.length < 4 && !googleDriveState.hasSessionPassphrase) {
+      showTempFeedback(
+        'error',
+        'Informe uma senha com pelo menos 4 caracteres antes de ativar a sincronização automática.'
+      );
+      return;
+    }
+
+    confirmDestructiveAction({
+      title: 'Ativar sincronização automática no Google Drive?',
+      message:
+        'Sempre que você alterar tarefas, eventos ou finanças, o arquivo Lifeedy_Backup.lifeedy no seu Google Drive será atualizado e sobrescrito automaticamente.',
+      confirmText: 'Ativar sincronização',
+      isDestructive: false,
+      onConfirm: () => {
+        enableDriveAutoSync(true, draftClean.length >= 4 ? draftClean : undefined);
+        if (draftClean.length >= 4) setDrivePassDraft('');
+        hapticSuccess();
+        showTempFeedback('success', 'Sincronização automática no Google Drive ativada.');
+      },
+    });
+  };
+
+  const handleManualSaveToDrive = () => {
+    hapticImpactLight();
+    if (!googleDriveState.hasActiveDriveSession) {
+      showTempFeedback('error', 'Conecte ou reconecte sua conta Google para enviar ao Drive.');
+      return;
+    }
+
+    const draftClean = drivePassDraft.trim();
+    if (draftClean.length < 4 && !googleDriveState.hasSessionPassphrase) {
+      showTempFeedback(
+        'error',
+        'Defina uma senha com pelo menos 4 caracteres para proteger o arquivo .lifeedy no Drive.'
+      );
+      return;
+    }
+
+    const executeUpload = async () => {
+      setIsOperatingDrive(true);
+      try {
+        const res = await saveBackupToDriveNow(draftClean.length >= 4 ? draftClean : undefined);
+        if (res.ok) {
+          if (draftClean.length >= 4) setDrivePassDraft('');
+          hapticSuccess();
+          showTempFeedback('success', 'Backup cifrado (.lifeedy) salvo no Google Drive!');
+        } else if (res.error) {
+          showTempFeedback('error', res.error);
+        }
+      } finally {
+        setIsOperatingDrive(false);
+      }
+    };
+
+    if (googleDriveState.driveBackupFile) {
+      confirmDestructiveAction({
+        title: 'Atualizar backup no Google Drive?',
+        message:
+          'Já existe um arquivo Lifeedy_Backup.lifeedy no seu Google Drive. Deseja substituí-lo pelos dados atuais deste aparelho?',
+        confirmText: 'Substituir no Drive',
+        isDestructive: false,
+        onConfirm: executeUpload,
+      });
+    } else {
+      void executeUpload();
+    }
+  };
+
+  const handleRestoreFromDrive = async () => {
+    hapticImpactLight();
+    setIsOperatingDrive(true);
+    try {
+      const res = await downloadDriveBackupForRestore(googleDriveState.driveBackupFile?.id);
+      if (res.ok && res.content) {
+        setPendingImportFile({
+          name: res.name || 'Lifeedy_Backup.lifeedy',
+          size: res.size || res.content.length,
+          content: res.content,
+        });
+      } else if (res.error) {
+        showTempFeedback('error', res.error);
+      }
+    } finally {
+      setIsOperatingDrive(false);
+    }
+  };
+
+  const handleDeleteFromDrive = () => {
+    hapticSelection();
+    confirmDestructiveAction({
+      title: 'Remover backup do Google Drive?',
+      message:
+        'O arquivo Lifeedy_Backup.lifeedy será excluído do seu Google Drive. Seus dados offline neste aparelho não serão apagados.',
+      confirmText: 'Remover do Drive',
+      isDestructive: true,
+      onConfirm: async () => {
+        setIsOperatingDrive(true);
+        try {
+          const res = await deleteDriveBackupNow();
+          if (res.ok) {
+            hapticSuccess();
+            showTempFeedback('success', 'Backup removido do Google Drive.');
+          } else if (res.error) {
+            showTempFeedback('error', res.error);
+          }
+        } finally {
+          setIsOperatingDrive(false);
+        }
+      },
+    });
   };
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -503,6 +683,122 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
 
               <section className="space-y-2.5">
                 <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 block">
+                  Conta Google conectada
+                </span>
+
+                {!googleDriveState.googleUser ? (
+                  <div className="p-3.5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 space-y-2.5">
+                    <p className="text-[11px] text-zinc-500 dark:text-zinc-400 leading-relaxed">
+                      Conecte sua conta Google para vincular seu perfil e habilitar o backup cifrado (.lifeedy) no Google Drive.
+                    </p>
+                    <GoogleSignInButton
+                      onClick={() => void handleGoogleSignIn()}
+                      loading={googleDriveState.isAuthBusy}
+                      label="Entrar com o Google"
+                      className="w-full sm:w-auto"
+                    />
+                    {googleDriveState.authError && (
+                      <p className="text-[11px] font-medium text-rose-600 dark:text-rose-400">
+                        {googleDriveState.authError}
+                      </p>
+                    )}
+                  </div>
+                ) : (
+                  <div className="p-3.5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 space-y-3">
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        {googleDriveState.googleUser.photoURL && !googleAvatarError ? (
+                          <img
+                            src={googleDriveState.googleUser.photoURL}
+                            alt={googleDriveState.googleUser.displayName || 'Foto da conta Google'}
+                            referrerPolicy="no-referrer"
+                            onError={() => setGoogleAvatarError(true)}
+                            className="w-10 h-10 rounded-full object-cover border border-zinc-200 dark:border-zinc-700 shrink-0"
+                          />
+                        ) : (
+                          <div className="w-10 h-10 rounded-full bg-indigo-100 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-300 flex items-center justify-center text-sm font-bold shrink-0">
+                            {(
+                              googleDriveState.googleUser.displayName ||
+                              googleDriveState.googleUser.email ||
+                              'G'
+                            )
+                              .charAt(0)
+                              .toUpperCase()}
+                          </div>
+                        )}
+                        <div className="min-w-0">
+                          <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100 block truncate">
+                            {googleDriveState.googleUser.displayName || 'Conta Google conectada'}
+                          </span>
+                          {googleDriveState.googleUser.email && (
+                            <span className="text-[11px] text-zinc-500 dark:text-zinc-400 block truncate">
+                              {googleDriveState.googleUser.email}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        disabled={googleDriveState.isAuthBusy}
+                        onClick={() => void handleGoogleSignOut()}
+                        className="pressable min-h-[38px] px-2.5 rounded-xl text-[11px] font-semibold text-zinc-500 hover:text-rose-600 dark:hover:text-rose-400 inline-flex items-center gap-1 cursor-pointer shrink-0"
+                      >
+                        <LogOut className="w-3.5 h-3.5" />
+                        <span>Desconectar</span>
+                      </button>
+                    </div>
+
+                    <div className="pt-2.5 border-t border-zinc-100 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2">
+                      {googleDriveState.googleUser.displayName &&
+                      googleDriveState.googleUser.displayName.trim() !== userName.trim() ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const nextName = googleDriveState.googleUser?.displayName?.trim() || '';
+                            if (!nextName) return;
+                            setUserName(nextName);
+                            setNameDraft(nextName);
+                            hapticSuccess();
+                            showTempFeedback('success', 'Nome do perfil atualizado com sua conta Google.');
+                          }}
+                          className="pressable min-h-[36px] px-3 rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-[11px] font-semibold text-zinc-700 dark:text-zinc-200 cursor-pointer"
+                        >
+                          Usar nome do Google
+                        </button>
+                      ) : (
+                        <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                          {googleDriveState.hasActiveDriveSession
+                            ? 'Google Drive autorizado nesta sessão'
+                            : 'Sessão de Drive precisa ser reconectada'}
+                        </span>
+                      )}
+
+                      {!googleDriveState.hasActiveDriveSession ? (
+                        <GoogleSignInButton
+                          onClick={() => void handleGoogleSignIn()}
+                          loading={googleDriveState.isAuthBusy}
+                          label="Reconectar Drive"
+                        />
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            hapticSelection();
+                            setActiveTab('account');
+                          }}
+                          className="pressable min-h-[36px] px-3 rounded-xl text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+                        >
+                          Gerenciar backup no Drive
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </section>
+
+              <section className="space-y-2.5">
+                <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 block">
                   Aparência do aplicativo
                 </span>
                 <div className="p-3.5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 flex items-center justify-between gap-3">
@@ -627,13 +923,257 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
             </div>
           )}
 
-          {/* TAB 2: BACKUP & COFRE LOCAL (Arquivo cifrado .lifeedy, Pasta Automática & Cofre) */}
+          {/* TAB 2: BACKUP & COFRE LOCAL (Google Drive .lifeedy, Arquivo cifrado, Pasta Automática & Cofre) */}
           {activeTab === 'account' && (
             <div role="tabpanel" className="space-y-5">
+              {/* Backup na Nuvem (Google Drive · .lifeedy) */}
+              <section className="space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">
+                    Backup na nuvem (Google Drive · .lifeedy)
+                  </span>
+                  {googleDriveState.googleUser && googleDriveState.hasActiveDriveSession && (
+                    <button
+                      type="button"
+                      disabled={googleDriveState.isCheckingDrive || googleDriveState.isSyncingDrive}
+                      onClick={() => {
+                        hapticSelection();
+                        void refreshDriveBackupFile();
+                      }}
+                      className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                    >
+                      <RefreshCw
+                        className={`w-3 h-3 ${googleDriveState.isCheckingDrive ? 'animate-spin' : ''}`}
+                      />
+                      <span>Atualizar status</span>
+                    </button>
+                  )}
+                </div>
+
+                <div className="p-4 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 space-y-3 bg-zinc-50/60 dark:bg-zinc-800/30">
+                  {!googleDriveState.googleUser ? (
+                    <div className="space-y-3">
+                      <div className="flex items-start gap-2.5">
+                        <div className="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                          <Cloud className="w-4 h-4" />
+                        </div>
+                        <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
+                          Conecte sua conta Google para manter um backup cifrado por senha (.lifeedy) no seu Google Drive, mantendo disponibilidade completa offline no aparelho.
+                        </p>
+                      </div>
+                      <GoogleSignInButton
+                        onClick={() => void handleGoogleSignIn()}
+                        loading={googleDriveState.isAuthBusy}
+                        label="Entrar com o Google"
+                        className="w-full sm:w-auto"
+                      />
+                    </div>
+                  ) : !googleDriveState.hasActiveDriveSession ? (
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between gap-2 pb-2 border-b border-zinc-200/70 dark:border-zinc-800">
+                        <div className="min-w-0">
+                          <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100 block truncate">
+                            {googleDriveState.googleUser.displayName || 'Conta Google'}
+                          </span>
+                          {googleDriveState.googleUser.email && (
+                            <span className="text-[11px] text-zinc-500 dark:text-zinc-400 block truncate">
+                              {googleDriveState.googleUser.email}
+                            </span>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => void handleGoogleSignOut()}
+                          className="text-[11px] font-semibold text-zinc-500 hover:text-rose-600 dark:hover:text-rose-400 cursor-pointer shrink-0"
+                        >
+                          Sair
+                        </button>
+                      </div>
+                      <p className="text-[11px] text-zinc-500 dark:text-zinc-400 leading-relaxed">
+                        Por segurança, a permissão do Google Drive e a senha de cifragem não ficam gravadas entre sessões. Reconecte para enviar, atualizar ou restaurar do Drive.
+                      </p>
+                      <GoogleSignInButton
+                        onClick={() => void handleGoogleSignIn()}
+                        loading={googleDriveState.isAuthBusy}
+                        label="Reconectar Google Drive"
+                        className="w-full sm:w-auto"
+                      />
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
+                      {/* Conta & arquivo no Drive */}
+                      <div className="flex items-start justify-between gap-3 pb-2.5 border-b border-zinc-200/70 dark:border-zinc-800">
+                        <div className="flex items-start gap-2.5 min-w-0">
+                          <div className="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                            <Cloud className="w-4 h-4" />
+                          </div>
+                          <div className="min-w-0">
+                            <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100 block truncate">
+                              {googleDriveState.googleUser.email ||
+                                googleDriveState.googleUser.displayName ||
+                                'Google Drive conectado'}
+                            </span>
+                            <span className="text-[11px] font-mono tabular-nums text-zinc-500 dark:text-zinc-400 block truncate">
+                              {googleDriveState.isCheckingDrive
+                                ? 'Consultando Google Drive...'
+                                : googleDriveState.driveBackupFile
+                                ? `${googleDriveState.driveBackupFile.name} · ${new Date(
+                                    googleDriveState.driveBackupFile.modifiedTime
+                                  ).toLocaleString('pt-BR')} · ${formatFileSize(
+                                    googleDriveState.driveBackupFile.size
+                                  )}`
+                                : 'Nenhum arquivo salvo no Drive ainda'}
+                            </span>
+                          </div>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => void handleGoogleSignOut()}
+                          className="min-h-[34px] px-2 rounded-lg text-[11px] font-semibold text-zinc-500 hover:text-rose-600 dark:hover:text-rose-400 inline-flex items-center gap-1 cursor-pointer shrink-0"
+                        >
+                          <LogOut className="w-3.5 h-3.5" />
+                          <span>Sair</span>
+                        </button>
+                      </div>
+
+                      {googleDriveState.lastSyncedAt && (
+                        <p className="text-[11px] text-emerald-700 dark:text-emerald-400 font-medium tabular-nums">
+                          Último envio nesta conta: {new Date(googleDriveState.lastSyncedAt).toLocaleString('pt-BR')}
+                        </p>
+                      )}
+
+                      {googleDriveState.pendingCloudSync && (
+                        <p className="text-[11px] text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50 rounded-xl px-3 py-2">
+                          Alterações pendentes na fila — serão enviadas ao Drive assim que houver internet e senha ativa nesta sessão.
+                        </p>
+                      )}
+
+                      {/* Senha da sessão para cifragem .lifeedy */}
+                      <form onSubmit={handleSaveDriveSessionPassphrase} className="space-y-1.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[11px] font-semibold text-zinc-700 dark:text-zinc-300 flex items-center gap-1">
+                            <Lock className="w-3 h-3 text-indigo-500" />
+                            <span>
+                              {googleDriveState.hasSessionPassphrase
+                                ? 'Senha da sessão (.lifeedy) · Ativa'
+                                : 'Senha para cifrar no Drive (.lifeedy) *'}
+                            </span>
+                          </span>
+                        </div>
+                        <div className="flex gap-2">
+                          <div className="relative flex-1">
+                            <input
+                              type={showDrivePass ? 'text' : 'password'}
+                              minLength={4}
+                              value={drivePassDraft}
+                              onChange={(e) => setDrivePassDraft(e.target.value)}
+                              placeholder={
+                                googleDriveState.hasSessionPassphrase
+                                  ? 'Nova senha (para alterar na sessão)'
+                                  : 'Mínimo 4 caracteres'
+                              }
+                              className="lifeedy-field w-full min-h-0 h-10 pr-10 text-xs"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => setShowDrivePass((p) => !p)}
+                              aria-label={showDrivePass ? 'Ocultar senha' : 'Mostrar senha'}
+                              className="pressable absolute right-1 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg flex items-center justify-center text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-pointer"
+                            >
+                              {showDrivePass ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                            </button>
+                          </div>
+                          <button
+                            type="submit"
+                            disabled={drivePassDraft.trim().length < 4}
+                            className="pressable h-10 px-3.5 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 disabled:opacity-40 text-zinc-800 dark:text-zinc-200 text-xs font-semibold cursor-pointer shrink-0 whitespace-nowrap"
+                          >
+                            {googleDriveState.hasSessionPassphrase ? 'Atualizar' : 'Definir'}
+                          </button>
+                        </div>
+                        <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                          A senha fica apenas na memória durante esta sessão e cifra seus dados antes de sair do aparelho.
+                        </p>
+                      </form>
+
+                      {/* Sincronização automática */}
+                      <label className="flex items-center justify-between gap-2 text-xs text-zinc-700 dark:text-zinc-300 cursor-pointer pt-1">
+                        <span>Sincronizar automaticamente após cada alteração</span>
+                        <input
+                          type="checkbox"
+                          checked={googleDriveState.autoSyncEnabled}
+                          onChange={(e) => handleToggleDriveAutoSync(e.target.checked)}
+                          className="w-4 h-4 rounded accent-indigo-600 shrink-0"
+                        />
+                      </label>
+
+                      {/* Ações manuais no Google Drive */}
+                      <div className="flex flex-wrap gap-2 pt-1">
+                        <button
+                          type="button"
+                          disabled={
+                            googleDriveState.isSyncingDrive ||
+                            isOperatingDrive ||
+                            (!googleDriveState.hasSessionPassphrase && drivePassDraft.trim().length < 4)
+                          }
+                          onClick={handleManualSaveToDrive}
+                          className="pressable flex-1 min-w-[170px] min-h-[44px] px-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-45 text-white font-semibold text-xs inline-flex items-center justify-center gap-2 cursor-pointer"
+                        >
+                          {googleDriveState.isSyncingDrive ? (
+                            <>
+                              <RefreshCw className="w-4 h-4 animate-spin shrink-0" />
+                              <span>Enviando...</span>
+                            </>
+                          ) : (
+                            <>
+                              <CloudUpload className="w-4 h-4 shrink-0" />
+                              <span>Salvar agora no Drive</span>
+                            </>
+                          )}
+                        </button>
+
+                        {googleDriveState.driveBackupFile && (
+                          <>
+                            <button
+                              type="button"
+                              disabled={googleDriveState.isCheckingDrive || isOperatingDrive}
+                              onClick={() => void handleRestoreFromDrive()}
+                              className="pressable min-h-[44px] px-3.5 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 disabled:opacity-45 text-zinc-800 dark:text-zinc-200 font-semibold text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                            >
+                              <Download className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
+                              <span>Restaurar do Drive</span>
+                            </button>
+
+                            <button
+                              type="button"
+                              disabled={googleDriveState.isSyncingDrive || isOperatingDrive}
+                              onClick={handleDeleteFromDrive}
+                              aria-label="Remover backup do Google Drive"
+                              title="Remover backup do Google Drive"
+                              className="pressable min-h-[44px] px-3 rounded-xl border border-rose-200 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 disabled:opacity-45 text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                            >
+                              <Trash2 className="w-4 h-4 shrink-0" />
+                              <span>Remover</span>
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {(googleDriveState.authError || googleDriveState.driveError) && (
+                    <p className="text-[11px] font-medium text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 rounded-xl px-3 py-2">
+                      {googleDriveState.authError || googleDriveState.driveError}
+                    </p>
+                  )}
+                </div>
+              </section>
+
               <section className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">
-                    Backup portátil cifrado (.lifeedy)
+                    Backup portátil cifrado (.lifeedy · offline)
                   </span>
                   <span className="text-[11px] font-mono tabular-nums text-zinc-500 dark:text-zinc-400">
                     {tasks.length} tar. · {localEvents.length} ev. · {transactions.length} lanç. ·{' '}

@@ -36,6 +36,7 @@ export interface Transaction {
   paymentMethod?: 'pix' | 'cartao_credito' | 'cartao_debito' | 'dinheiro' | 'transferencia';
   notes?: string;
   recurring?: boolean;
+  ignoreInBalance?: boolean;
 }
 
 export interface FinancialGoal {

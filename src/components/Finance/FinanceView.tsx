@@ -25,6 +25,7 @@ import {
   PiggyBank,
   Plus,
   QrCode,
+  ReceiptText,
   Repeat,
   Search,
   Settings2,
@@ -159,7 +160,7 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
 
   const [activeSubTab, setActiveSubTab] = useState<FinanceSubTab>('resumo');
   const [currentDate, setCurrentDate] = useState(new Date());
-  const [filterType, setFilterType] = useState<'all' | 'receita' | 'despesa'>('all');
+  const [filterType, setFilterType] = useState<'all' | 'receita' | 'despesa' | 'registro'>('all');
   const [categoryFilter, setCategoryFilter] = useState<FinanceCategory | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -192,6 +193,7 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
   const [txPaymentMethod, setTxPaymentMethod] = useState<Transaction['paymentMethod']>('pix');
   const [txNotes, setTxNotes] = useState('');
   const [txRecurring, setTxRecurring] = useState(false);
+  const [txIgnoreInBalance, setTxIgnoreInBalance] = useState(false);
 
   // New / Edit Goal form
   const [goalTitle, setGoalTitle] = useState('');
@@ -283,6 +285,7 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
       setTxPaymentMethod('pix');
       setTxNotes('');
       setTxRecurring(false);
+      setTxIgnoreInBalance(false);
       setIsAddModalOpen(true);
     } else if (quickOpenAction === 'scan-receipt') {
       setScannerInitialMode('upload');
@@ -336,11 +339,21 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
     [transactions, currentMonthIndex, currentYear]
   );
 
-  const totalIncome = monthlyTransactions
+  const effectiveMonthlyTransactions = useMemo(
+    () => monthlyTransactions.filter((tx) => !tx.ignoreInBalance),
+    [monthlyTransactions]
+  );
+
+  const recordOnlyCount = useMemo(
+    () => monthlyTransactions.filter((tx) => Boolean(tx.ignoreInBalance)).length,
+    [monthlyTransactions]
+  );
+
+  const totalIncome = effectiveMonthlyTransactions
     .filter((tx) => tx.type === 'receita')
     .reduce((sum, tx) => sum + tx.amount, 0);
 
-  const totalExpense = monthlyTransactions
+  const totalExpense = effectiveMonthlyTransactions
     .filter((tx) => tx.type === 'despesa')
     .reduce((sum, tx) => sum + tx.amount, 0);
 
@@ -350,7 +363,7 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
       ? Math.max(0, Math.round(((totalIncome - totalExpense) / totalIncome) * 100))
       : 0;
 
-  const fixedExpenses = monthlyTransactions
+  const fixedExpenses = effectiveMonthlyTransactions
     .filter((tx) => tx.type === 'despesa' && tx.recurring)
     .reduce((s, tx) => s + tx.amount, 0);
   const variableExpenses = totalExpense - fixedExpenses;
@@ -421,7 +434,11 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
   const visibleTransactions = useMemo(
     () =>
       monthlyTransactions.filter((tx) => {
-        if (filterType !== 'all' && tx.type !== filterType) return false;
+        if (filterType === 'registro') {
+          if (!tx.ignoreInBalance) return false;
+        } else if (filterType !== 'all' && tx.type !== filterType) {
+          return false;
+        }
         if (categoryFilter && tx.category !== categoryFilter) return false;
         if (searchQuery.trim()) {
           const q = searchQuery.toLowerCase();
@@ -436,7 +453,7 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
   );
 
   const categoryExpenses: Record<string, number> = {};
-  monthlyTransactions
+  effectiveMonthlyTransactions
     .filter((tx) => tx.type === 'despesa')
     .forEach((tx) => {
       categoryExpenses[tx.category] = (categoryExpenses[tx.category] || 0) + tx.amount;
@@ -496,6 +513,7 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
     setTxPaymentMethod('pix');
     setTxNotes('');
     setTxRecurring(false);
+    setTxIgnoreInBalance(false);
   };
 
   const openNewTransactionModal = (presetType: TransactionType = 'despesa') => {
@@ -519,6 +537,7 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
     setTxPaymentMethod(tx.paymentMethod || 'pix');
     setTxNotes(tx.notes || '');
     setTxRecurring(Boolean(tx.recurring));
+    setTxIgnoreInBalance(Boolean(tx.ignoreInBalance));
     setIsAddModalOpen(true);
   };
 
@@ -533,6 +552,7 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
       paymentMethod: tx.paymentMethod,
       notes: tx.notes,
       recurring: tx.recurring,
+      ignoreInBalance: tx.ignoreInBalance,
     });
   };
 
@@ -547,6 +567,7 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
     setTxPaymentMethod(item.paymentMethod || 'pix');
     setTxNotes(`Origem: ${item.bankName}`);
     setTxRecurring(false);
+    setTxIgnoreInBalance(false);
     setIsAddModalOpen(true);
   };
 
@@ -564,6 +585,7 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
       paymentMethod: txPaymentMethod,
       notes: txNotes.trim() || undefined,
       recurring: txRecurring,
+      ignoreInBalance: txIgnoreInBalance || undefined,
     };
 
     if (editingPendingBankId) {
@@ -609,6 +631,7 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
     setTxPaymentMethod(livePastePreview.paymentMethod || 'pix');
     setTxNotes(`Origem: ${livePastePreview.bankName}`);
     setTxRecurring(false);
+    setTxIgnoreInBalance(false);
 
     setPasteBankText('');
     setPasteBankName('');
@@ -1086,7 +1109,7 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
                 {formatMoney(totalIncome)}
               </div>
               <div className="flex items-center justify-between text-[11px] text-zinc-500 dark:text-zinc-400 font-mono tabular-nums">
-                <span>{monthlyTransactions.filter((t) => t.type === 'receita').length} entrada(s)</span>
+                <span>{effectiveMonthlyTransactions.filter((t) => t.type === 'receita').length} entrada(s)</span>
                 <ArrowUpRight className="w-3.5 h-3.5 text-emerald-500" />
               </div>
             </div>
@@ -1296,7 +1319,7 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
                   </h3>
                 </div>
                 <span className="text-[11px] text-zinc-400 font-mono tabular-nums">
-                  {monthlyTransactions.filter((t) => t.type === 'despesa').length} saídas
+                  {effectiveMonthlyTransactions.filter((t) => t.type === 'despesa').length} saídas
                 </span>
               </div>
 
@@ -1727,7 +1750,7 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
           {/* Transactions List */}
           <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-5 sm:p-6 shadow-xs space-y-4">
             <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
-              <div className="flex items-center gap-1 bg-zinc-100 dark:bg-zinc-800 p-1 rounded-xl">
+              <div className="flex items-center gap-1 bg-zinc-100 dark:bg-zinc-800 p-1 rounded-xl flex-wrap">
                 <button
                   onClick={() => setFilterType('all')}
                   className={`flex-1 sm:flex-initial px-3 py-1.5 min-h-[36px] rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
@@ -1758,6 +1781,18 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
                 >
                   Despesas
                 </button>
+                {(recordOnlyCount > 0 || filterType === 'registro') && (
+                  <button
+                    onClick={() => setFilterType('registro')}
+                    className={`flex-1 sm:flex-initial px-3 py-1.5 min-h-[36px] rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                      filterType === 'registro'
+                        ? 'bg-white dark:bg-zinc-700 text-amber-700 dark:text-amber-300 font-semibold shadow-xs'
+                        : 'text-zinc-600 dark:text-zinc-400'
+                    }`}
+                  >
+                    Só registro ({recordOnlyCount})
+                  </button>
+                )}
               </div>
 
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
@@ -1862,6 +1897,7 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
               <div className="space-y-2.5">
                 {visibleTransactions.map((tx) => {
                   const isIncome = tx.type === 'receita';
+                  const isRecordOnly = Boolean(tx.ignoreInBalance);
                   const formattedDate = new Intl.DateTimeFormat('pt-BR', {
                     day: 'numeric',
                     month: 'short',
@@ -1885,12 +1921,16 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
                         <div className="flex items-start gap-3 min-w-0 flex-1">
                           <div
                             className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 mt-0.5 ${
-                              isIncome
+                              isRecordOnly
+                                ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300'
+                                : isIncome
                                 ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600'
                                 : 'bg-rose-50 dark:bg-rose-950/40 text-rose-600'
                             }`}
                           >
-                            {isIncome ? (
+                            {isRecordOnly ? (
+                              <ReceiptText className="w-4 h-4" />
+                            ) : isIncome ? (
                               <ArrowUpRight className="w-4 h-4" />
                             ) : (
                               <ArrowDownRight className="w-4 h-4" />
@@ -1902,7 +1942,7 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
                               {tx.title}
                             </p>
 
-                            <div className="flex items-center gap-x-1.5 gap-y-0.5 text-xs text-zinc-500 dark:text-zinc-400 flex-wrap">
+                            <div className="flex items-center gap-x-1.5 gap-y-1 text-xs text-zinc-500 dark:text-zinc-400 flex-wrap">
                               <span>{getCategoryLabel(tx.category)}</span>
                               <span aria-hidden="true">·</span>
                               <span className="font-mono tabular-nums">{formattedDate}</span>
@@ -1923,6 +1963,11 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
                                   </span>
                                 </>
                               )}
+                              {isRecordOnly && (
+                                <span className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-amber-100/80 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 text-[10px] font-semibold">
+                                  Não altera saldo
+                                </span>
+                              )}
                             </div>
 
                             {tx.notes && (
@@ -1933,15 +1978,26 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
                           </div>
                         </div>
 
-                        <span
-                          className={`text-sm sm:text-base font-bold whitespace-nowrap font-mono tabular-nums shrink-0 pt-0.5 ${
-                            isIncome
-                              ? 'text-emerald-600 dark:text-emerald-400'
-                              : 'text-zinc-900 dark:text-zinc-100'
-                          }`}
-                        >
-                          {isIncome ? '+' : '-'} {formatMoney(tx.amount)}
-                        </span>
+                        <div className="shrink-0 pt-0.5 text-right">
+                          <span
+                            className={`block text-sm sm:text-base font-bold whitespace-nowrap font-mono tabular-nums ${
+                              isRecordOnly
+                                ? 'text-zinc-500 dark:text-zinc-400'
+                                : isIncome
+                                ? 'text-emerald-600 dark:text-emerald-400'
+                                : 'text-zinc-900 dark:text-zinc-100'
+                            }`}
+                          >
+                            {isRecordOnly
+                              ? formatMoney(tx.amount)
+                              : `${isIncome ? '+' : '-'} ${formatMoney(tx.amount)}`}
+                          </span>
+                          {isRecordOnly && (
+                            <span className="block text-[10px] font-medium text-amber-700 dark:text-amber-300 whitespace-nowrap">
+                              só registro
+                            </span>
+                          )}
+                        </div>
                       </div>
 
                       <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-zinc-200/70 dark:border-zinc-800/80 flex-wrap">
@@ -2381,6 +2437,8 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
         setTxNotes={setTxNotes}
         txRecurring={txRecurring}
         setTxRecurring={setTxRecurring}
+        txIgnoreInBalance={txIgnoreInBalance}
+        setTxIgnoreInBalance={setTxIgnoreInBalance}
         onClose={() => {
           resetTransactionModal();
           setIsAddModalOpen(false);

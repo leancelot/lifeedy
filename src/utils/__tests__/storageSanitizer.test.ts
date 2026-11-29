@@ -41,6 +41,15 @@ describe('sanitizeLegacyPayload', () => {
           date: '2026-11-15',
           recurring: false,
         },
+        {
+          id: 'tx-record-only',
+          type: 'despesa',
+          title: 'Conta paga inicio do mes',
+          amount: 210,
+          category: 'moradia',
+          date: '2026-11-02',
+          ignoreInBalance: true,
+        },
       ],
       financialGoals: [],
       budgetLimits: [],
@@ -53,7 +62,8 @@ describe('sanitizeLegacyPayload', () => {
     expect(sanitized.userName).toBe('Leandro');
     expect(sanitized.onboardingCompleted).toBe(true);
     expect(sanitized.tasks).toHaveLength(1);
-    expect(sanitized.transactions).toHaveLength(1);
+    expect(sanitized.transactions).toHaveLength(2);
+    expect(sanitized.transactions?.[1].ignoreInBalance).toBe(true);
     expect((sanitized as Record<string, unknown>).dashboardWidgets).toBeUndefined();
   });
 

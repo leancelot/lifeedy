@@ -31,6 +31,7 @@ export function buildMonthlyFinanceCsv(transactions: Transaction[]): string {
     'Valor (R$)',
     'Forma de Pagamento',
     'Recorrente',
+    'Impacta Saldo',
     'Observações',
   ];
 
@@ -43,6 +44,7 @@ export function buildMonthlyFinanceCsv(transactions: Transaction[]): string {
     tx.amount.toFixed(2).replace('.', ','),
     sanitizeCsvCell(tx.paymentMethod ? tx.paymentMethod.replace(/_/g, ' ') : ''),
     tx.recurring ? 'Sim' : 'Não',
+    tx.ignoreInBalance ? 'Não (só registro)' : 'Sim',
     sanitizeCsvCell(tx.notes || ''),
   ]);
 

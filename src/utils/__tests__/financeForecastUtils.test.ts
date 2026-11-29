@@ -72,4 +72,41 @@ describe('financeForecastUtils', () => {
       projectedBalance: 2680.1,
     });
   });
+
+  it('does not generate recurring reminders from ignoreInBalance transactions, but marks target month fulfilled', () => {
+    const withRecordOnly: Transaction[] = [
+      {
+        id: 'tx-rec-only',
+        type: 'despesa',
+        title: 'Seguro Antigo',
+        amount: 300,
+        category: 'outros',
+        date: '2026-01-10',
+        recurring: true,
+        ignoreInBalance: true,
+      },
+      {
+        id: 'tx-fibra-jan',
+        type: 'despesa',
+        title: 'Internet Fibra',
+        amount: 119.9,
+        category: 'moradia',
+        date: '2026-01-31',
+        recurring: true,
+      },
+      {
+        id: 'tx-fibra-feb-record-only',
+        type: 'despesa',
+        title: 'Internet Fibra',
+        amount: 119.9,
+        category: 'moradia',
+        date: '2026-02-03',
+        ignoreInBalance: true,
+      },
+    ];
+
+    const summary = computeMonthlyRecurringSummary(withRecordOnly, 2026, 1); // Feb 2026
+    expect(summary.pendingRecurring).toHaveLength(0);
+    expect(summary.pendingTotal).toBe(0);
+  });
 });
