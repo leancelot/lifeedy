@@ -78,6 +78,10 @@ const MobileGoogleAuthBridge = lazyWithRetry(
   () => import('./components/Auth/MobileGoogleAuthBridge').then((m) => ({ default: m.MobileGoogleAuthBridge })),
   'mobile-google-auth-bridge'
 );
+const AIAssistantModal = lazyWithRetry(
+  () => import('./components/AIAssistant/AIAssistantModal').then((m) => ({ default: m.AIAssistantModal })),
+  'ai-assistant-modal'
+);
 
 const TabLoadingFallback: React.FC = () => (
   <div className="max-w-6xl mx-auto space-y-5 pb-16 animate-pulse" aria-busy="true">
@@ -115,6 +119,7 @@ const MainApp: React.FC = () => {
   const [accountInitialTab, setAccountInitialTab] = useState<SettingsCategoryTab>('general');
   const [isNotificationCenterOpen, setIsNotificationCenterOpen] = useState(false);
   const [isGlobalSearchOpen, setIsGlobalSearchOpen] = useState(false);
+  const [isAssistantModalOpen, setIsAssistantModalOpen] = useState(false);
   const [sharedReceiptFile, setSharedReceiptFile] = useState<File | null>(null);
   const [isQuickCreateOpen, setIsQuickCreateOpen] = useState(false);
   const [quickCreateInitialTab, setQuickCreateInitialTab] = useState<QuickCreateTab>('task');
@@ -440,6 +445,7 @@ const MainApp: React.FC = () => {
         }}
         openNotificationCenter={() => setIsNotificationCenterOpen(true)}
         openGlobalSearch={() => setIsGlobalSearchOpen(true)}
+        openAssistantModal={() => setIsAssistantModalOpen(true)}
       />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 pt-3 sm:pt-6 keyboard-safe-main">
@@ -652,6 +658,15 @@ const MainApp: React.FC = () => {
             onClose={() => setIsGlobalSearchOpen(false)}
             onNavigateTab={(tab) => setCurrentTab(tab)}
             isFinanceLocked={isFinanceLocked}
+          />
+        </Suspense>
+      )}
+
+      {isAssistantModalOpen && (
+        <Suspense fallback={null}>
+          <AIAssistantModal
+            isOpen={isAssistantModalOpen}
+            onClose={() => setIsAssistantModalOpen(false)}
           />
         </Suspense>
       )}

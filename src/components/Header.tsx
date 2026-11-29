@@ -10,6 +10,7 @@ interface HeaderProps {
   openAccountModal: () => void;
   openNotificationCenter: () => void;
   openGlobalSearch: () => void;
+  openAssistantModal?: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -18,6 +19,7 @@ export const Header: React.FC<HeaderProps> = ({
   openAccountModal,
   openNotificationCenter,
   openGlobalSearch,
+  openAssistantModal,
 }) => {
   const {
     userName,
@@ -89,6 +91,19 @@ export const Header: React.FC<HeaderProps> = ({
 
           {/* Zone 3: Minimal Right Controls (3 buttons, clean 40px touch targets) */}
           <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                hapticSelection();
+                openAssistantModal?.();
+              }}
+              title="Assistente IA (Lifeedy Copilot)"
+              aria-label="Assistente IA"
+              className="pressable w-10 h-10 flex items-center justify-center rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 border border-indigo-200/80 dark:border-indigo-800/80 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 cursor-pointer shrink-0 shadow-2xs"
+            >
+              <Sparkles className="w-4 h-4" />
+            </button>
+
             <button
               type="button"
               onClick={() => {
