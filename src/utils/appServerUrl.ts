@@ -90,3 +90,69 @@ export function clearCustomAppServerUrl(): void {
     // ignore
   }
 }
+
+export interface AppServerProbeResult {
+  ok: boolean;
+  mode: 'full' | 'web_only' | 'not_found' | 'http_error' | 'unreachable';
+  status?: number;
+  message: string;
+}
+
+export async function probeAppServerUrl(
+  baseUrl: string,
+  fetchFn: typeof fetch = fetch
+): Promise<AppServerProbeResult> {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 5000);
+  try {
+    const healthRes = await fetchFn(`${baseUrl}/api/health`, { signal: controller.signal });
+    const healthType = (healthRes.headers.get('content-type') || '').toLowerCase();
+    if (healthRes.ok && (!healthType || healthType.includes('application/json'))) {
+      return {
+        ok: true,
+        mode: 'full',
+        status: healthRes.status,
+        message: 'Servidor conectado e ativo! Login Google e leitura de cupons por IA prontos.',
+      };
+    }
+
+    if (healthRes.status === 404 || healthRes.ok) {
+      const rootRes = await fetchFn(`${baseUrl}/`, { signal: controller.signal });
+      if (rootRes.ok) {
+        return {
+          ok: true,
+          mode: 'web_only',
+          status: rootRes.status,
+          message:
+            'Site Web ativo! Login Google via Chrome pronto (leitura de cupons segue offline).',
+        };
+      }
+      if (rootRes.status === 404 || healthRes.status === 404) {
+        return {
+          ok: false,
+          mode: 'not_found',
+          status: 404,
+          message:
+            'URL salva, mas respondeu HTTP 404 (página não publicada). Implante o app Web primeiro e cole a URL pública gerada.',
+        };
+      }
+    }
+
+    return {
+      ok: false,
+      mode: 'http_error',
+      status: healthRes.status,
+      message: `URL salva, mas o servidor respondeu HTTP ${healthRes.status}. Verifique se o app Web está acessível.`,
+    };
+  } catch {
+    return {
+      ok: false,
+      mode: 'unreachable',
+      message:
+        'URL salva! Não foi possível validar em segundo plano por restrição de CORS, mas você já pode testar o login Google pelo Chrome.',
+    };
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
+

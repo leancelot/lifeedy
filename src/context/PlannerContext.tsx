@@ -47,7 +47,11 @@ export interface PlannerContextType {
   triggerTestNotification: () => void;
   dismissNotification: (id: string) => void;
   clearAllNotifications: () => void;
-  pendingNotificationTarget: { target: NotificationNavigationTarget; itemId?: string } | null;
+  pendingNotificationTarget: {
+    target: NotificationNavigationTarget;
+    itemId?: string;
+    pendingBankId?: string;
+  } | null;
   consumeNotificationTarget: () => void;
 }
 

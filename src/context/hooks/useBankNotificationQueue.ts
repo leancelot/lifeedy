@@ -1,15 +1,23 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { App as CapApp } from '@capacitor/app';
 import {
+  acknowledgeNativeBankDecisions,
   acknowledgeNativeBankNotifications,
+  cancelNativeBankNotification,
   checkBankNotificationPermission,
+  consumePendingBankReview,
   fetchInstalledAndroidApps,
+  fetchNativePendingBankDecisions,
   fetchNativePendingBankNotifications,
   InstalledAppInfo,
   isAndroidNotificationCaptureSupported,
+  NativeBankDecision,
   NativePendingBankEvent,
   openBankNotificationSettings,
+  showNativeInteractiveBankNotification,
+  subscribeNativeBankDecisions,
   subscribeNativeBankNotifications,
+  subscribeNativeBankReviewRequests,
   syncNativeBankCaptureConfig,
 } from '../../services/bankNotificationBridge';
 import { parseBankNotificationText } from '../../services/bankNotificationParser';
@@ -32,13 +40,42 @@ import {
   normalizeBankCaptureSettings,
   normalizeScheduledValueMessages,
 } from '../../utils/storageSanitizer';
-import { partitionImmediateBankNotifications } from '../../utils/bankQueueUtils';
+import {
+  partitionImmediateBankNotifications,
+  resolveNativeBankDecisionsBatch,
+} from '../../utils/bankQueueUtils';
 
 const STORAGE_KEY_PENDING_BANK = 'vidaorganizada_pending_bank_v1';
 const STORAGE_KEY_BANK_SIGS = 'vidaorganizada_ingested_bank_sigs_v1';
+const STORAGE_KEY_APPLIED_DECISIONS = 'vidaorganizada_applied_bank_decisions_v1';
 const STORAGE_KEY_CAPTURE_SETTINGS = 'vidaorganizada_bank_capture_settings_v1';
 const STORAGE_KEY_SCHEDULED_VALUE_MSGS = 'vidaorganizada_scheduled_value_msgs_v1';
 const BANK_DEDUPE_WINDOW_MS = 10 * 60 * 1000;
+const MAX_APPLIED_DECISION_IDS = 200;
+
+function loadAppliedDecisionIds(): Set<string> {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_APPLIED_DECISIONS);
+    if (!raw) return new Set();
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed)
+      ? new Set(parsed.filter((item): item is string => typeof item === 'string'))
+      : new Set();
+  } catch {
+    return new Set();
+  }
+}
+
+function saveAppliedDecisionIds(ids: Set<string>): void {
+  try {
+    localStorage.setItem(
+      STORAGE_KEY_APPLIED_DECISIONS,
+      JSON.stringify([...ids].slice(-MAX_APPLIED_DECISION_IDS))
+    );
+  } catch {
+    // ignore storage errors
+  }
+}
 
 interface UseBankNotificationQueueOptions {
   initialItems?: PendingBankNotification[];
@@ -60,6 +97,7 @@ export function useBankNotificationQueue({
   const bankListenerSupported = isAndroidNotificationCaptureSupported();
   const [bankListenerPermission, setBankListenerPermission] = useState<boolean>(false);
   const [installedAndroidApps, setInstalledAndroidApps] = useState<InstalledAppInfo[]>([]);
+  const [reviewPendingBankId, setReviewPendingBankId] = useState<string | null>(null);
 
   const [pendingBankNotifications, setPendingBankNotifications] = useState<PendingBankNotification[]>(
     () => {
@@ -102,11 +140,16 @@ export function useBankNotificationQueue({
     return normalizeScheduledValueMessages(initialScheduledMessages || []);
   });
 
+  const pendingNotificationsRef = useRef(pendingBankNotifications);
+  pendingNotificationsRef.current = pendingBankNotifications;
+
   const captureSettingsRef = useRef(bankCaptureSettings);
   captureSettingsRef.current = bankCaptureSettings;
 
   const scheduledMessagesRef = useRef(scheduledValueMessages);
   scheduledMessagesRef.current = scheduledValueMessages;
+
+  const appliedDecisionIdsRef = useRef<Set<string>>(loadAppliedDecisionIds());
 
   useEffect(() => {
     try {
@@ -137,6 +180,55 @@ export function useBankNotificationQueue({
       // ignora erro de gravação
     }
   }, [scheduledValueMessages]);
+
+  const requestReviewPendingBank = useCallback((id: string) => {
+    if (id) setReviewPendingBankId(id);
+  }, []);
+
+  const consumeReviewPendingBankId = useCallback(() => {
+    setReviewPendingBankId(null);
+  }, []);
+
+  const notifyInteractiveMovement = useCallback(
+    (item: PendingBankNotification) => {
+      const isCashback = /cashback|volta\s*pra\s*voc[eê]|retorno/i.test(
+        `${item.title} ${item.rawText}`
+      );
+
+      if (bankListenerSupported) {
+        void showNativeInteractiveBankNotification({
+          id: item.id,
+          bankName: item.bankName,
+          summaryTitle: item.title,
+          rawText: item.rawText,
+          type: item.type,
+          amount: item.amount,
+          isCashback,
+          sourceKind: item.sourceKind,
+        });
+        return;
+      }
+
+      const formatted = new Intl.NumberFormat('pt-BR', {
+        style: 'currency',
+        currency: 'BRL',
+      }).format(item.amount);
+      const prefix = item.type === 'receita' ? '+' : '-';
+      const notifTitle = isCashback
+        ? `${item.bankName} • Cashback ${prefix} ${formatted}`
+        : `${item.bankName} • ${item.type === 'receita' ? 'Receita' : 'Despesa'} ${prefix} ${formatted}`;
+
+      void sendWebNotification(notifTitle, {
+        body: `${item.title} — toque para revisar em Finanças.`,
+        tag: `bank-pending-${item.id}`,
+        channelId: NOTIFICATION_CHANNELS.FINANCE,
+        targetTab: 'financas',
+        extra: { pendingBankId: item.id, itemId: item.id },
+        onClick: () => setReviewPendingBankId(item.id),
+      });
+    },
+    [bankListenerSupported]
+  );
 
   const setBankCaptureSettings = useCallback(
     (
@@ -196,6 +288,7 @@ export function useBankNotificationQueue({
       const newItems: PendingBankNotification[] = [];
 
       events.forEach((evt) => {
+        if (evt.id && appliedDecisionIdsRef.current.has(evt.id)) return;
         const isManualOrSms = evt.sourceKind === 'manual_app' || evt.sourceKind === 'sms';
         const parsed = parseBankNotificationText({
           rawText: evt.text || '',
@@ -221,13 +314,48 @@ export function useBankNotificationQueue({
           const existingIds = new Set(prev.map((item) => item.id));
           const existingSigs = new Set(prev.map((item) => item.signature));
           const uniqueIncoming = newItems.filter(
-            (item) => !existingIds.has(item.id) && !existingSigs.has(item.signature)
+            (item) =>
+              !existingIds.has(item.id) &&
+              !existingSigs.has(item.signature) &&
+              !appliedDecisionIdsRef.current.has(item.id)
           );
           return uniqueIncoming.length > 0 ? [...uniqueIncoming, ...prev] : prev;
         });
       }
     },
     [recordAndCheckSignatureDuplicate]
+  );
+
+  const applyNativeDecisions = useCallback(
+    (decisions: NativeBankDecision[]) => {
+      if (!decisions.length) return;
+
+      const result = resolveNativeBankDecisionsBatch({
+        decisions,
+        pendingItems: pendingNotificationsRef.current,
+        processedDecisionIds: appliedDecisionIdsRef.current,
+        includeScheduledMessages: captureSettingsRef.current.captureScheduledMessagesEnabled,
+      });
+
+      appliedDecisionIdsRef.current = result.updatedProcessedIds;
+      saveAppliedDecisionIds(result.updatedProcessedIds);
+
+      if (result.approvedTransactions.length > 0) {
+        hapticSuccess();
+        onApproveTransactions(result.approvedTransactions);
+      }
+
+      if (result.removedPendingIds.size > 0) {
+        setPendingBankNotifications((prev) =>
+          prev.filter((item) => !result.removedPendingIds.has(item.id))
+        );
+      }
+
+      if (result.acknowledgedDecisionIds.length > 0) {
+        void acknowledgeNativeBankDecisions(result.acknowledgedDecisionIds);
+      }
+    },
+    [onApproveTransactions]
   );
 
   const checkDueScheduledMessages = useCallback(() => {
@@ -242,25 +370,18 @@ export function useBankNotificationQueue({
       buildPendingNotificationFromScheduledRule(m.rule, m.occurrenceDate, now.getTime())
     );
 
-    setPendingBankNotifications((prev) => {
-      const existingSigs = new Set(prev.map((item) => item.signature));
-      const unique = items.filter((item) => !existingSigs.has(item.signature));
-      return unique.length > 0 ? [...unique, ...prev] : prev;
-    });
+    const existingSigs = new Set(pendingNotificationsRef.current.map((item) => item.signature));
+    const uniqueItems = items.filter((item) => !existingSigs.has(item.signature));
 
-    dueMatches.forEach((m) => {
-      const formatted = new Intl.NumberFormat('pt-BR', {
-        style: 'currency',
-        currency: 'BRL',
-      }).format(m.rule.amount);
-      void sendWebNotification(`Valor programado: ${m.rule.title}`, {
-        body: `${formatted} adicionado à fila de revisão financeira.`,
-        tag: `sched-msg-${m.rule.id}-${m.triggerKey}`,
-        channelId: NOTIFICATION_CHANNELS.FINANCE,
-        targetTab: 'financas',
+    if (uniqueItems.length > 0) {
+      setPendingBankNotifications((prev) => {
+        const sigs = new Set(prev.map((item) => item.signature));
+        const filtered = uniqueItems.filter((item) => !sigs.has(item.signature));
+        return filtered.length > 0 ? [...filtered, ...prev] : prev;
       });
-    });
-  }, []);
+      uniqueItems.forEach((item) => notifyInteractiveMovement(item));
+    }
+  }, [notifyInteractiveMovement]);
 
   useEffect(() => {
     checkDueScheduledMessages();
@@ -291,19 +412,35 @@ export function useBankNotificationQueue({
 
   const syncNativeBankNotifications = useCallback(async () => {
     if (!bankListenerSupported) return;
-    const pending = await fetchNativePendingBankNotifications();
-    if (pending.length === 0) return;
 
-    ingestNativeEvents(pending);
-    const ids = pending.map((p) => p.id).filter(Boolean);
-    await acknowledgeNativeBankNotifications(ids);
-  }, [bankListenerSupported, ingestNativeEvents]);
+    const pending = await fetchNativePendingBankNotifications();
+    if (pending.length > 0) {
+      ingestNativeEvents(pending);
+      const ids = pending.map((p) => p.id).filter(Boolean);
+      await acknowledgeNativeBankNotifications(ids);
+    }
+
+    const decisions = await fetchNativePendingBankDecisions();
+    if (decisions.length > 0) {
+      applyNativeDecisions(decisions);
+    }
+
+    const reviewReq = await consumePendingBankReview();
+    if (reviewReq?.pendingId) {
+      if (reviewReq.event) {
+        ingestNativeEvents([reviewReq.event]);
+      }
+      setReviewPendingBankId(reviewReq.pendingId);
+    }
+  }, [applyNativeDecisions, bankListenerSupported, ingestNativeEvents]);
 
   useEffect(() => {
     if (!bankListenerSupported) return;
 
     let active = true;
     let removeNativeListener: (() => void) | null = null;
+    let removeDecisionListener: (() => void) | null = null;
+    let removeReviewListener: (() => void) | null = null;
     let appStateHandle: { remove: () => Promise<void> } | null = null;
 
     void refreshBankListenerPermission();
@@ -324,6 +461,33 @@ export function useBankNotificationQueue({
       }
     });
 
+    subscribeNativeBankDecisions((decision) => {
+      if (!active) return;
+      applyNativeDecisions([decision]);
+    }).then((unsub) => {
+      if (active) {
+        removeDecisionListener = unsub;
+      } else if (unsub) {
+        unsub();
+      }
+    });
+
+    subscribeNativeBankReviewRequests((request) => {
+      if (!active) return;
+      if (request.event) {
+        ingestNativeEvents([request.event]);
+      }
+      if (request.pendingId) {
+        setReviewPendingBankId(request.pendingId);
+      }
+    }).then((unsub) => {
+      if (active) {
+        removeReviewListener = unsub;
+      } else if (unsub) {
+        unsub();
+      }
+    });
+
     CapApp.addListener('appStateChange', ({ isActive }) => {
       if (isActive && active) {
         void refreshBankListenerPermission();
@@ -337,9 +501,12 @@ export function useBankNotificationQueue({
     return () => {
       active = false;
       if (removeNativeListener) removeNativeListener();
+      if (removeDecisionListener) removeDecisionListener();
+      if (removeReviewListener) removeReviewListener();
       if (appStateHandle) appStateHandle.remove().catch(() => {});
     };
   }, [
+    applyNativeDecisions,
     bankListenerSupported,
     checkDueScheduledMessages,
     ingestNativeEvents,
@@ -373,9 +540,10 @@ export function useBankNotificationQueue({
       };
       hapticImpactLight();
       setPendingBankNotifications((prev) => [item, ...prev]);
+      notifyInteractiveMovement(item);
       return item;
     },
-    []
+    [notifyInteractiveMovement]
   );
 
   const updateBankCaptureSettings = useCallback(
@@ -487,14 +655,15 @@ export function useBankNotificationQueue({
       );
       hapticImpactLight();
       setPendingBankNotifications((prev) => [pendingItem, ...prev]);
+      notifyInteractiveMovement(pendingItem);
       return pendingItem;
     },
-    []
+    [notifyInteractiveMovement]
   );
 
   const approvePendingBankNotification = useCallback(
     (id: string, overrides?: Partial<Omit<Transaction, 'id'>>) => {
-      const target = pendingBankNotifications.find((item) => item.id === id);
+      const target = pendingNotificationsRef.current.find((item) => item.id === id);
       if (!target) return;
 
       const newTx: Transaction = {
@@ -509,33 +678,63 @@ export function useBankNotificationQueue({
         recurring: overrides?.recurring ?? false,
       };
 
+      appliedDecisionIdsRef.current.add(id);
+      saveAppliedDecisionIds(appliedDecisionIdsRef.current);
+
       hapticSuccess();
       onApproveTransactions([newTx]);
       setPendingBankNotifications((prev) => prev.filter((item) => item.id !== id));
+      if (bankListenerSupported) {
+        void cancelNativeBankNotification(id);
+      }
     },
-    [onApproveTransactions, pendingBankNotifications]
+    [bankListenerSupported, onApproveTransactions]
   );
 
   const approveAllPendingBankNotifications = useCallback(() => {
-    const { transactions, remainingItems } = partitionImmediateBankNotifications(
-      pendingBankNotifications
+    const { immediateItems, remainingItems, transactions } = partitionImmediateBankNotifications(
+      pendingNotificationsRef.current
     );
     if (transactions.length === 0) return;
+
+    immediateItems.forEach((item) => {
+      appliedDecisionIdsRef.current.add(item.id);
+      if (bankListenerSupported) {
+        void cancelNativeBankNotification(item.id);
+      }
+    });
+    saveAppliedDecisionIds(appliedDecisionIdsRef.current);
 
     hapticSuccess();
     onApproveTransactions(transactions);
     setPendingBankNotifications(remainingItems);
-  }, [onApproveTransactions, pendingBankNotifications]);
+  }, [bankListenerSupported, onApproveTransactions]);
 
-  const dismissPendingBankNotification = useCallback((id: string) => {
-    hapticImpactLight();
-    setPendingBankNotifications((prev) => prev.filter((item) => item.id !== id));
-  }, []);
+  const dismissPendingBankNotification = useCallback(
+    (id: string) => {
+      appliedDecisionIdsRef.current.add(id);
+      saveAppliedDecisionIds(appliedDecisionIdsRef.current);
+      hapticImpactLight();
+      setPendingBankNotifications((prev) => prev.filter((item) => item.id !== id));
+      if (bankListenerSupported) {
+        void cancelNativeBankNotification(id);
+      }
+    },
+    [bankListenerSupported]
+  );
 
   const clearPendingBankNotifications = useCallback(() => {
+    const current = pendingNotificationsRef.current;
+    current.forEach((item) => {
+      appliedDecisionIdsRef.current.add(item.id);
+      if (bankListenerSupported) {
+        void cancelNativeBankNotification(item.id);
+      }
+    });
+    saveAppliedDecisionIds(appliedDecisionIdsRef.current);
     hapticWarning();
     setPendingBankNotifications([]);
-  }, []);
+  }, [bankListenerSupported]);
 
   return {
     pendingBankNotifications,
@@ -563,5 +762,8 @@ export function useBankNotificationQueue({
     toggleScheduledValueMessage,
     deleteScheduledValueMessage,
     triggerScheduledValueMessageNow,
+    reviewPendingBankId,
+    requestReviewPendingBank,
+    consumeReviewPendingBankId,
   };
 }

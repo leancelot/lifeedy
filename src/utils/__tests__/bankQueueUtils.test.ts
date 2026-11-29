@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { PendingBankNotification } from '../../types';
-import { partitionImmediateBankNotifications } from '../bankQueueUtils';
+import {
+  partitionImmediateBankNotifications,
+  resolveNativeBankDecisionsBatch,
+} from '../bankQueueUtils';
 
 const makeItem = (overrides: Partial<PendingBankNotification>): PendingBankNotification => ({
   id: 'bn-1',
@@ -64,5 +67,93 @@ describe('partitionImmediateBankNotifications', () => {
     expect(result.immediateItems).toEqual([]);
     expect(result.remainingItems).toHaveLength(1);
     expect(result.remainingItems[0].id).toBe('bn-only-sched');
+  });
+});
+
+describe('resolveNativeBankDecisionsBatch', () => {
+  it('processa decisões em segundo plano: confirma cashback InfinitePay como receita e descarta excluídos sem duplicar', () => {
+    const existingPending = makeItem({
+      id: 'bn-existing',
+      bankName: 'Itaú',
+      title: 'Padaria',
+      amount: 22.5,
+      type: 'despesa',
+      category: 'alimentacao',
+    });
+    const existingDismissed = makeItem({
+      id: 'bn-dismiss',
+      title: 'Uber',
+      amount: 18,
+      type: 'despesa',
+      category: 'transporte',
+    });
+
+    const result = resolveNativeBankDecisionsBatch({
+      pendingItems: [existingPending, existingDismissed],
+      processedDecisionIds: new Set(['bn-already-applied']),
+      includeScheduledMessages: true,
+      nowBase: 1700000000000,
+      decisions: [
+        {
+          id: 'bn-cashback-closed-app',
+          action: 'approve',
+          resolvedAt: 1700000001000,
+          event: {
+            id: 'bn-cashback-closed-app',
+            packageName: 'io.cloudwalk.infinitepaydash',
+            bankName: 'InfinitePay',
+            sourceKind: 'bank',
+            title: 'Cashback recebido',
+            text: 'Você ganhou R$ 1,50 de cashback pela sua compra de R$ 100,00',
+            timestamp: new Date('2026-11-28T14:00:00Z').getTime(),
+          },
+        },
+        {
+          id: 'bn-existing',
+          action: 'approve',
+          resolvedAt: 1700000002000,
+        },
+        {
+          id: 'bn-dismiss',
+          action: 'dismiss',
+          resolvedAt: 1700000003000,
+        },
+        {
+          id: 'bn-already-applied',
+          action: 'approve',
+          resolvedAt: 1700000004000,
+          event: {
+            id: 'bn-already-applied',
+            packageName: 'com.nu.production',
+            bankName: 'Nubank',
+            title: 'Compra',
+            text: 'Compra aprovada de R$ 50,00 em Loja',
+            timestamp: 1700000004000,
+          },
+        },
+      ],
+    });
+
+    expect(result.approvedTransactions).toHaveLength(2);
+    expect(result.approvedTransactions[0]).toMatchObject({
+      type: 'receita',
+      amount: 1.5,
+      notes: 'Origem: InfinitePay',
+    });
+    expect(result.approvedTransactions[1]).toMatchObject({
+      type: 'despesa',
+      title: 'Padaria',
+      amount: 22.5,
+      notes: 'Origem: Itaú',
+    });
+    expect(Array.from(result.removedPendingIds)).toEqual([
+      'bn-cashback-closed-app',
+      'bn-existing',
+      'bn-dismiss',
+      'bn-already-applied',
+    ]);
+    expect(result.acknowledgedDecisionIds).toHaveLength(4);
+    expect(result.updatedProcessedIds.has('bn-cashback-closed-app')).toBe(true);
+    expect(result.updatedProcessedIds.has('bn-dismiss')).toBe(true);
   });
 });

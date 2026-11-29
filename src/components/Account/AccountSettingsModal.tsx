@@ -63,6 +63,7 @@ import {
   getBuiltInAppServerUrl,
   getConfiguredAppServerUrl,
   getCustomAppServerUrl,
+  probeAppServerUrl,
   saveCustomAppServerUrl,
 } from '../../utils/appServerUrl';
 import { BackupImportModal, EncryptedBackupExportModal } from '../Backup/BackupModals';
@@ -490,31 +491,13 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
     setHasCustomServerUrl(true);
 
     setIsTestingServerUrl(true);
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 5000);
     try {
-      const probe = await fetch(`${res.url}/api/health`, { signal: controller.signal });
+      const probe = await probeAppServerUrl(res.url);
       if (probe.ok) {
         hapticSuccess();
-        showTempFeedback('success', 'Servidor conectado e ativo! Leitura de cupons por IA na nuvem pronta.');
-      } else if (probe.status === 404) {
-        showTempFeedback(
-          'error',
-          'URL salva, mas respondeu HTTP 404 (página não publicada). Implante o app Web primeiro e cole a URL pública gerada.'
-        );
-      } else {
-        showTempFeedback(
-          'error',
-          `URL salva, mas o servidor respondeu HTTP ${probe.status}. Verifique se o app Web está acessível.`
-        );
       }
-    } catch {
-      showTempFeedback(
-        'error',
-        'URL salva, mas não foi possível testar agora. Confirme se esse endereço abre no navegador do celular.'
-      );
+      showTempFeedback(probe.ok ? 'success' : 'error', probe.message);
     } finally {
-      clearTimeout(timeoutId);
       setIsTestingServerUrl(false);
     }
   };
@@ -701,6 +684,19 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
                       <p className="text-[11px] font-medium text-rose-600 dark:text-rose-400">
                         {googleDriveState.authError}
                       </p>
+                    )}
+                    {isNativeApk && (!getConfiguredAppServerUrl() || Boolean(googleDriveState.authError)) && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          hapticSelection();
+                          setActiveTab('system');
+                        }}
+                        className="pressable text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <Globe className="w-3.5 h-3.5" />
+                        <span>Configurar / alterar URL Web em Sistema</span>
+                      </button>
                     )}
                   </div>
                 ) : (
@@ -1166,6 +1162,19 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
                     <p className="text-[11px] font-medium text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 rounded-xl px-3 py-2">
                       {googleDriveState.authError || googleDriveState.driveError}
                     </p>
+                  )}
+                  {isNativeApk && (!getConfiguredAppServerUrl() || Boolean(googleDriveState.authError)) && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        hapticSelection();
+                        setActiveTab('system');
+                      }}
+                      className="pressable text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      <Globe className="w-3.5 h-3.5" />
+                      <span>Configurar / alterar URL Web em Sistema</span>
+                    </button>
                   )}
                 </div>
               </section>
@@ -1960,7 +1969,7 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-1.5">
                         <Globe className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
-                        <span>Servidor opcional de IA para cupons (APK)</span>
+                        <span>URL Web do Lifeedy (Login Google &amp; IA)</span>
                       </span>
                       {hasCustomServerUrl && (
                         <button
@@ -1973,7 +1982,7 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
                       )}
                     </div>
                     <p className="text-[11px] text-zinc-500 dark:text-zinc-400 leading-relaxed">
-                      Opcional. O leitor de cupons offline já funciona direto neste APK sem servidor.
+                      Necessária no APK para autenticar o Google Drive com segurança via Chrome. O leitor de cupons offline segue funcionando sem servidor.
                     </p>
                     <div className="flex gap-2">
                       <input

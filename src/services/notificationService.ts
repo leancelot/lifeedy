@@ -418,7 +418,11 @@ export async function syncScheduledNativeNotifications(params: {
 }
 
 export async function registerNotificationActionListener(
-  onNavigate: (target: NotificationNavigationTarget, itemId?: string) => void
+  onNavigate: (
+    target: NotificationNavigationTarget,
+    itemId?: string,
+    meta?: { actionId?: string; pendingBankId?: string }
+  ) => void
 ): Promise<(() => void) | null> {
   if (!Capacitor.isNativePlatform()) return null;
 
@@ -429,8 +433,13 @@ export async function registerNotificationActionListener(
         const extra = (action?.notification?.extra || {}) as Record<string, unknown>;
         const target = extra.targetTab;
         const itemId = typeof extra.itemId === 'string' ? extra.itemId : undefined;
+        const pendingBankId =
+          typeof extra.pendingBankId === 'string' ? extra.pendingBankId : undefined;
         if (target === 'agenda' || target === 'financas' || target === 'updates') {
-          onNavigate(target, itemId);
+          onNavigate(target, itemId, {
+            actionId: action?.actionId,
+            pendingBankId,
+          });
         }
       }
     );
@@ -452,6 +461,7 @@ export async function sendWebNotification(
     tag?: string;
     channelId?: string;
     targetTab?: NotificationNavigationTarget;
+    extra?: Record<string, unknown>;
     onClick?: () => void;
   }
 ): Promise<boolean> {
@@ -481,6 +491,7 @@ export async function sendWebNotification(
             extra: {
               tag: options?.tag,
               targetTab: options?.targetTab || 'agenda',
+              ...(options?.extra || {}),
             },
           },
         ],

@@ -61,6 +61,9 @@ export interface FinanceContextType {
   toggleScheduledValueMessage: (id: string) => void;
   deleteScheduledValueMessage: (id: string) => void;
   triggerScheduledValueMessageNow: (id: string) => PendingBankNotification | null;
+  reviewPendingBankId: string | null;
+  requestReviewPendingBank: (id: string) => void;
+  consumeReviewPendingBankId: () => void;
 }
 
 export const FinanceContext = createContext<FinanceContextType | null>(null);

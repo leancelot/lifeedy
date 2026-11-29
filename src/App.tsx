@@ -74,6 +74,10 @@ const QuickCreateModal = lazyWithRetry(
   () => import('./components/Common/QuickCreateModal').then((m) => ({ default: m.QuickCreateModal })),
   'quick-create-modal'
 );
+const MobileGoogleAuthBridge = lazyWithRetry(
+  () => import('./components/Auth/MobileGoogleAuthBridge').then((m) => ({ default: m.MobileGoogleAuthBridge })),
+  'mobile-google-auth-bridge'
+);
 
 const TabLoadingFallback: React.FC = () => (
   <div className="max-w-6xl mx-auto space-y-5 pb-16 animate-pulse" aria-busy="true">
@@ -93,7 +97,12 @@ const TabLoadingFallback: React.FC = () => (
 
 const MainApp: React.FC = () => {
   const { onboardingCompleted, theme } = useWorkspace();
-  const { financeLockEnabled } = useFinance();
+  const {
+    financeLockEnabled,
+    reviewPendingBankId,
+    requestReviewPendingBank,
+    consumeReviewPendingBankId,
+  } = useFinance();
   const { pendingNotificationTarget, consumeNotificationTarget } = usePlanner();
   const backNavigation = useBackNavigation();
   const [currentTab, setCurrentTab] = useState<string>('dashboard');
@@ -387,13 +396,25 @@ const MainApp: React.FC = () => {
     } else if (pendingNotificationTarget.target === 'financas') {
       setIsAccountModalOpen(false);
       setCurrentTab('financas');
+      if (pendingNotificationTarget.pendingBankId) {
+        requestReviewPendingBank(pendingNotificationTarget.pendingBankId);
+      }
     } else if (pendingNotificationTarget.target === 'updates') {
       setAccountInitialTab('system');
       setIsAccountModalOpen(true);
     }
 
     consumeNotificationTarget();
-  }, [pendingNotificationTarget, consumeNotificationTarget]);
+  }, [pendingNotificationTarget, consumeNotificationTarget, requestReviewPendingBank]);
+
+  // Open Finance tab automatically when user taps "Revisar" on a bank movement notification
+  useEffect(() => {
+    if (!reviewPendingBankId) return;
+    setIsQuickCreateOpen(false);
+    setIsNotificationCenterOpen(false);
+    setIsAccountModalOpen(false);
+    setCurrentTab('financas');
+  }, [reviewPendingBankId]);
 
   if (!onboardingCompleted) {
     return (
@@ -506,6 +527,8 @@ const MainApp: React.FC = () => {
                   onConsumeQuickOpen={() => setFinanceQuickOpen(null)}
                   initialReceiptFile={sharedReceiptFile}
                   onConsumeInitialReceiptFile={() => setSharedReceiptFile(null)}
+                  reviewPendingBankId={reviewPendingBankId}
+                  onConsumeReviewPendingBankId={consumeReviewPendingBankId}
                   onRelockFinance={() => {
                     autoPromptedTabRef.current = false;
                     setIsFinanceUnlocked(false);
@@ -714,9 +737,22 @@ const NativeIncomingFileGate: React.FC<{
 };
 
 export default function App() {
+  const isMobileGoogleAuthBridge =
+    typeof window !== 'undefined' &&
+    !Capacitor.isNativePlatform() &&
+    new URLSearchParams(window.location.search).get('mobileGoogleAuth') === '1';
+
   useEffect(() => {
     return initKeyboardViewportAdapter();
   }, []);
+
+  if (isMobileGoogleAuthBridge) {
+    return (
+      <Suspense fallback={null}>
+        <MobileGoogleAuthBridge />
+      </Suspense>
+    );
+  }
 
   return (
     <BackNavigationProvider>

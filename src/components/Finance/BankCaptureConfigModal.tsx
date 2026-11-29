@@ -360,7 +360,7 @@ export const BankCaptureConfigModal: React.FC<BankCaptureConfigModalProps> = ({
                 <ToggleRow
                   icon={<Landmark className="w-4 h-4 text-indigo-600" />}
                   title="Bancos e Fintechs (Push)"
-                  description="Nubank, Itaú, Bradesco, Santander, BB, Caixa, Inter, C6, Mercado Pago, PicPay, BTG, PagBank, iti, Banrisul, Pan e mais."
+                  description="Nubank, InfinitePay, Itaú, Bradesco, Santander, BB, Caixa, Inter, C6, Mercado Pago, PicPay, BTG, PagBank, iti, Banrisul e mais."
                   checked={bankCaptureSettings.captureBanksEnabled}
                   onToggle={() =>
                     updateBankCaptureSettings({

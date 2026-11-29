@@ -1,6 +1,10 @@
+import { App as CapApp } from '@capacitor/app';
+import { Browser } from '@capacitor/browser';
+import { Capacitor, PluginListenerHandle } from '@capacitor/core';
 import { FirebaseApp, getApp, getApps, initializeApp } from 'firebase/app';
 import {
   Auth,
+  browserPopupRedirectResolver,
   getAuth,
   GoogleAuthProvider,
   onAuthStateChanged,
@@ -9,11 +13,13 @@ import {
   User,
 } from 'firebase/auth';
 import firebaseConfig from '../../firebase-applet-config.json';
+import { getConfiguredAppServerUrl } from '../utils/appServerUrl';
 
 export const GOOGLE_DRIVE_SCOPES = ['https://www.googleapis.com/auth/drive.file'] as const;
 export const DRIVE_BACKUP_FILE_NAME = 'Lifeedy_Backup.lifeedy';
 export const DRIVE_BACKUP_APP_TAG = 'lifeedy';
 export const DRIVE_BACKUP_FORMAT_TAG = 'lifeedy-encrypted-backup';
+export const MOBILE_GOOGLE_AUTH_DEEP_LINK_PREFIX = 'com.vidaorganizada.app://google-auth';
 
 export interface GoogleAccountProfile {
   uid: string;
@@ -39,16 +45,17 @@ export class DriveAuthExpiredError extends Error {
 let cachedFirebaseApp: FirebaseApp | null = null;
 let cachedAuth: Auth | null = null;
 let cachedAccessToken: string | null = null;
+let nativeBridgeProfile: GoogleAccountProfile | null = null;
 let isSigningIn = false;
 
-function getFirebaseAuthInstance(): Auth {
+export function getFirebaseAuthInstance(): Auth {
   if (cachedAuth) return cachedAuth;
   cachedFirebaseApp = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
   cachedAuth = getAuth(cachedFirebaseApp);
   return cachedAuth;
 }
 
-function createGoogleProvider(): GoogleAuthProvider {
+export function createGoogleDriveAuthProvider(): GoogleAuthProvider {
   const provider = new GoogleAuthProvider();
   for (const scope of GOOGLE_DRIVE_SCOPES) {
     provider.addScope(scope);
@@ -68,9 +75,86 @@ export function toGoogleAccountProfile(user: User): GoogleAccountProfile {
   };
 }
 
+function generateRandomNonce(): string {
+  const bytes = new Uint8Array(16);
+  if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+    crypto.getRandomValues(bytes);
+  } else {
+    for (let i = 0; i < bytes.length; i += 1) {
+      bytes[i] = Math.floor(Math.random() * 256);
+    }
+  }
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+export function parseMobileGoogleAuthCallbackUrl(
+  rawUrl: string,
+  expectedNonce: string
+): {
+  ok: boolean;
+  profile?: GoogleAccountProfile;
+  accessToken?: string;
+  error?: string;
+} | null {
+  if (!rawUrl || !rawUrl.startsWith(MOBILE_GOOGLE_AUTH_DEEP_LINK_PREFIX)) {
+    return null;
+  }
+
+  const hashIdx = rawUrl.indexOf('#');
+  const queryIdx = rawUrl.indexOf('?');
+  const paramString =
+    hashIdx >= 0
+      ? rawUrl.slice(hashIdx + 1)
+      : queryIdx >= 0
+      ? rawUrl.slice(queryIdx + 1)
+      : '';
+
+  const params = new URLSearchParams(paramString);
+  const returnedNonce = params.get('nonce') || '';
+  if (!expectedNonce || returnedNonce !== expectedNonce) {
+    return {
+      ok: false,
+      error: 'Retorno de autenticação Google inválido ou expirado. Tente novamente.',
+    };
+  }
+
+  const returnedError = params.get('error');
+  if (returnedError) {
+    return {
+      ok: false,
+      error: returnedError,
+    };
+  }
+
+  const accessToken = (params.get('access_token') || '').trim();
+  const uid = (params.get('uid') || '').trim();
+  if (!accessToken || !uid) {
+    return {
+      ok: false,
+      error: 'O Google não retornou a autorização de acesso ao Google Drive.',
+    };
+  }
+
+  return {
+    ok: true,
+    accessToken,
+    profile: {
+      uid,
+      displayName: params.get('name') || null,
+      email: params.get('email') || null,
+      photoURL: params.get('photo') || null,
+    },
+  };
+}
+
 export function mapGoogleAuthError(err: unknown): string {
-  const code = typeof err === 'object' && err !== null && 'code' in err ? String((err as { code?: unknown }).code || '') : '';
+  const code =
+    typeof err === 'object' && err !== null && 'code' in err
+      ? String((err as { code?: unknown }).code || '')
+      : '';
   const msg = err instanceof Error ? err.message : '';
+  const currentHost =
+    typeof window !== 'undefined' && window.location?.hostname ? window.location.hostname : '';
 
   if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
     return 'Login cancelado antes de concluir a autenticação com o Google.';
@@ -81,8 +165,13 @@ export function mapGoogleAuthError(err: unknown): string {
   if (code === 'auth/network-request-failed') {
     return 'Sem conexão com a internet para autenticar com o Google.';
   }
-  if (code === 'auth/unauthorized-domain') {
-    return 'Este domínio ainda não está autorizado para login Google nas configurações do projeto.';
+  if (
+    code === 'auth/unauthorized-domain' ||
+    code === 'auth/bad-request' ||
+    /requested action is invalid|unauthorized-domain/i.test(msg)
+  ) {
+    const hostInfo = currentHost ? ` (${currentHost})` : '';
+    return `O domínio atual${hostInfo} não está autorizado no Firebase Authentication. Abra pela URL oficial publicada ou adicione "${currentHost || 'localhost'}" em Authentication > Settings > Authorized domains no Firebase Console.`;
   }
   if (code === 'auth/operation-not-allowed') {
     return 'O provedor de login Google precisa estar ativo no Firebase Authentication.';
@@ -94,6 +183,15 @@ export function initGoogleAuthListener(
   onAuthenticated: (profile: GoogleAccountProfile, accessToken: string | null) => void,
   onSignedOut: () => void
 ): () => void {
+  if (Capacitor.isNativePlatform()) {
+    if (nativeBridgeProfile) {
+      onAuthenticated(nativeBridgeProfile, cachedAccessToken);
+    } else {
+      onSignedOut();
+    }
+    return () => {};
+  }
+
   const auth = getFirebaseAuthInstance();
   return onAuthStateChanged(auth, (user) => {
     if (user) {
@@ -109,15 +207,115 @@ export function initGoogleAuthListener(
   });
 }
 
+async function signInViaAndroidChromeCustomTab(): Promise<{
+  profile: GoogleAccountProfile;
+  accessToken: string;
+}> {
+  const serverUrl = getConfiguredAppServerUrl();
+  if (!serverUrl) {
+    throw new Error(
+      'No aplicativo Android, configure primeiro a URL Web publicada do Lifeedy (em Configurações > Sistema > Servidor, ou logo abaixo) para abrir o login Google seguro pelo Chrome.'
+    );
+  }
+
+  const nonce = generateRandomNonce();
+  const bridgeUrl = `${serverUrl}/?mobileGoogleAuth=1&nonce=${encodeURIComponent(nonce)}`;
+
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    let urlHandle: PluginListenerHandle | null = null;
+    let browserHandle: PluginListenerHandle | null = null;
+    let cancelGraceTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const cleanup = () => {
+      if (cancelGraceTimer) {
+        clearTimeout(cancelGraceTimer);
+        cancelGraceTimer = null;
+      }
+      clearTimeout(timeoutId);
+      if (urlHandle) void urlHandle.remove();
+      if (browserHandle) void browserHandle.remove();
+    };
+
+    const finishReject = (message: string) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      reject(new Error(message));
+    };
+
+    const finishResolve = (profile: GoogleAccountProfile, accessToken: string) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      nativeBridgeProfile = profile;
+      cachedAccessToken = accessToken;
+      void Browser.close().catch(() => {});
+      resolve({ profile, accessToken });
+    };
+
+    const timeoutId = setTimeout(() => {
+      finishReject('Tempo esgotado aguardando o retorno do login com o Google.');
+    }, 180_000);
+
+    void Promise.all([
+      CapApp.addListener('appUrlOpen', ({ url }) => {
+        const parsed = parseMobileGoogleAuthCallbackUrl(url, nonce);
+        if (!parsed) return;
+        if (parsed.ok && parsed.profile && parsed.accessToken) {
+          finishResolve(parsed.profile, parsed.accessToken);
+        } else {
+          finishReject(parsed.error || 'Falha ao concluir o login com o Google.');
+        }
+      }),
+      Browser.addListener('browserFinished', () => {
+        if (settled) return;
+        cancelGraceTimer = setTimeout(() => {
+          finishReject('Login cancelado antes de concluir a autenticação com o Google.');
+        }, 700);
+      }),
+    ])
+      .then(([appListener, browserListener]) => {
+        urlHandle = appListener;
+        browserHandle = browserListener;
+        if (settled) {
+          cleanup();
+          return;
+        }
+        return Browser.open({
+          url: bridgeUrl,
+          toolbarColor: '#1C1715',
+          presentationStyle: 'popover',
+        });
+      })
+      .catch((err) => {
+        finishReject(
+          err instanceof Error
+            ? err.message
+            : 'Não foi possível abrir o navegador para autenticar com o Google.'
+        );
+      });
+  });
+}
+
 export async function signInWithGoogleForDrive(): Promise<{
   profile: GoogleAccountProfile;
   accessToken: string;
 }> {
+  if (Capacitor.isNativePlatform()) {
+    try {
+      isSigningIn = true;
+      return await signInViaAndroidChromeCustomTab();
+    } finally {
+      isSigningIn = false;
+    }
+  }
+
   const auth = getFirebaseAuthInstance();
-  const provider = createGoogleProvider();
+  const provider = createGoogleDriveAuthProvider();
   try {
     isSigningIn = true;
-    const result = await signInWithPopup(auth, provider);
+    const result = await signInWithPopup(auth, provider, browserPopupRedirectResolver);
     const credential = GoogleAuthProvider.credentialFromResult(result);
     if (!credential?.accessToken) {
       throw new Error(
@@ -138,6 +336,10 @@ export async function signInWithGoogleForDrive(): Promise<{
 
 export async function signOutFromGoogle(): Promise<void> {
   cachedAccessToken = null;
+  nativeBridgeProfile = null;
+  if (Capacitor.isNativePlatform()) {
+    return;
+  }
   const auth = getFirebaseAuthInstance();
   await signOut(auth);
 }

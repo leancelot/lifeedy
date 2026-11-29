@@ -166,4 +166,42 @@ describe('bankNotificationParser', () => {
     expect(executedScheduled?.isScheduled).toBeUndefined();
     expect(executedScheduled?.amount).toBe(310);
   });
+
+  it('reconhece InfinitePay e classifica cashback (1,5%) como receita priorizando o valor do retorno', () => {
+    expect(detectBankNameFromText('InfinitePay: Retorno na conta')).toBe('InfinitePay');
+    expect(detectBankNameFromText('CloudWalk InfinitePay')).toBe('InfinitePay');
+
+    const cashbackWithPurchase = parseBankNotificationText({
+      title: 'Cashback recebido',
+      rawText: 'InfinitePay: Você ganhou R$ 1,50 de cashback pela sua compra de R$ 100,00 em Farmácia Central.',
+      bankName: 'InfinitePay',
+    });
+
+    expect(cashbackWithPurchase).not.toBeNull();
+    expect(cashbackWithPurchase?.bankName).toBe('InfinitePay');
+    expect(cashbackWithPurchase?.type).toBe('receita');
+    expect(cashbackWithPurchase?.amount).toBe(1.5);
+    expect(cashbackWithPurchase?.title).toContain('Cashback');
+
+    const cashbackRateMsg = parseBankNotificationText({
+      rawText: 'InfinitePay • Cashback de 1,5% creditado: R$ 3,75',
+    });
+    expect(cashbackRateMsg).not.toBeNull();
+    expect(cashbackRateMsg?.bankName).toBe('InfinitePay');
+    expect(cashbackRateMsg?.type).toBe('receita');
+    expect(cashbackRateMsg?.amount).toBe(3.75);
+
+    const purchaseMentioningRate = parseBankNotificationText({
+      rawText: 'InfinitePay: Compra aprovada de R$ 100,00 em Padaria (1,5% de cashback)',
+      bankName: 'InfinitePay',
+    });
+    expect(purchaseMentioningRate).not.toBeNull();
+    expect(purchaseMentioningRate?.type).toBe('despesa');
+    expect(purchaseMentioningRate?.amount).toBe(100);
+
+    const promoCashback = parseBankNotificationText({
+      rawText: 'InfinitePay: Ganhe até 5% de cashback (R$ 50,00) indicando amigos! Aproveite já',
+    });
+    expect(promoCashback).toBeNull();
+  });
 });

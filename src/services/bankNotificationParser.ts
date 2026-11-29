@@ -51,6 +51,7 @@ const KNOWN_BANKS: Array<{ patterns: RegExp[]; label: string }> = [
   { patterns: [/\bbrb\b/i], label: 'BRB' },
   { patterns: [/\brecargapay\b/i], label: 'RecargaPay' },
   { patterns: [/\b99pay\b/i], label: '99Pay' },
+  { patterns: [/\binfinite\s*pay\b/i, /\bcloudwalk\b/i], label: 'InfinitePay' },
 ];
 
 const ALWAYS_BLACKLIST = [
@@ -62,6 +63,9 @@ const ALWAYS_BLACKLIST = [
   /aprova[cç][aã]o\s*em\s*2\s*etapas/i,
   /autorize\s*o\s*(?:login|acesso|dispositivo)/i,
   /clique\s*aqui\s*para\s*aproveitar/i,
+  /\bganhe\s+at[eé](?![A-Za-zÀ-ÿ0-9_])/i,
+  /\bindique\s+e\s+ganhe(?![A-Za-zÀ-ÿ0-9_])/i,
+  /\baproveite\s+(?:j[aá]|agora|esta\s+oferta)(?![A-Za-zÀ-ÿ0-9_])/i,
   /(?:compra|transa[cç][aã]o|pagamento)\s*(?:negad[ao]|recusad[ao]|cancelad[ao]|estornad[ao]\s*por\s*falha)/i,
   /\bsaldo\s*(?:atual|dispon[ií]vel|em\s*conta)\b/i,
 ];
@@ -101,6 +105,26 @@ const STRONG_TRANSACTION_VERBS = [
   /saque\s*(?:realizado|efetuado)/i,
   /estorno\s*(?:aprovado|realizado|creditado)/i,
   /reembolso\s*(?:recebido|creditado)/i,
+  /(?:cashback|b[oô]nus|recompensa)\s*(?:recebid[oa]|creditad[oa]|dispon[ií]vel|em\s*conta)/i,
+  /voc[eê]\s*(?:ganhou|recebeu)\s*[\s\S]{0,30}?(?:cashback|b[oô]nus|recompensa)/i,
+];
+
+const CASHBACK_PATTERNS = [
+  /\bcashback\b/i,
+  /\bvolta\s*pra\s*voc[eê](?![A-Za-zÀ-ÿ0-9_])/i,
+  /\b(?:retorno|volta)\s*(?:de\s*)?(?:\d+(?:[.,]\d+)?%|\bcashback\b)/i,
+  /\bb[oô]nus\s*(?:de\s*compra|recebido|creditado)\b/i,
+  /\brecompensa\b/i,
+];
+
+const CASHBACK_EARNED_PATTERNS = [
+  /\b(?:ganhou|recebeu|recebid[oa]|creditad[oa]|gerou|voltou|retornou|devolv(?:eu|ido)|volta\s*pra\s*voc[eê](?![A-Za-zÀ-ÿ0-9_]))/i,
+];
+
+const PURCHASE_DOMINANT_PATTERNS = [
+  /compra\s*(?:a\s*vista\s*|no\s*(?:cr[eé]dito|d[eé]bito)\s*)?(?:aprovada|realizada|efetuada)/i,
+  /transa[cç][aã]o\s*(?:no\s*(?:cr[eé]dito|d[eé]bito)\s*)?aprovada/i,
+  /pagamento\s*(?:aprovado|realizado|efetuado)/i,
 ];
 
 const INCOME_KEYWORDS = [
@@ -193,6 +217,40 @@ export function extractBRLAmount(rawText: string): number | null {
   const decimalDotMatch = sanitized.match(/\b(\d+\.\d{2})\b/);
   if (decimalDotMatch?.[1]) {
     const num = parseBrazilianNumber(decimalDotMatch[1]);
+    if (num !== null && num > 0) return num;
+  }
+
+  return null;
+}
+
+export function extractCashbackBRLAmount(rawText: string): number | null {
+  const sanitized = stripNoiseBeforeParsing(rawText);
+
+  // 1. "<valor> de cashback / retorno / bônus" (e.g. "ganhou R$ 1,50 de cashback pela sua compra de R$ 100,00")
+  const suffixMatch = sanitized.match(
+    /(?:R\$|RS|BRL)\s*(\d{1,3}(?:\.\d{3})+,\d{2}|\d+(?:,\d{1,2})?|\d+(?:\.\d{2}))\s*(?:de\s+|em\s+|como\s+)?(?:cashback|retorno|b[oô]nus|recompensa|volta)/i
+  );
+  if (suffixMatch?.[1]) {
+    const num = parseBrazilianNumber(suffixMatch[1]);
+    if (num !== null && num > 0) return num;
+  }
+
+  // 2. "cashback / retorno / ganhou / creditado / gerou ... R$ <valor>" (without crossing "compra" or "pagamento")
+  const prefixRegex =
+    /\b(?:cashback|retorno|b[oô]nus|recompensa|volta|ganhou|recebeu|creditad[oa]|gerou|retornou|devolv(?:eu|ido))\b(?:(?!\bcompra\b|\bpagamento\b|\bgasto\b)[^.\n]){0,32}?(?:R\$|RS|BRL)\s*(\d{1,3}(?:\.\d{3})+,\d{2}|\d+(?:,\d{1,2})?|\d+(?:\.\d{2}))/gi;
+  for (const match of sanitized.matchAll(prefixRegex)) {
+    if (match[1]) {
+      const num = parseBrazilianNumber(match[1]);
+      if (num !== null && num > 0) return num;
+    }
+  }
+
+  // 3. "cashback ... valor de <valor>" without currency symbol
+  const valorCashbackMatch = sanitized.match(
+    /\b(?:cashback|retorno|b[oô]nus)\b(?:(?!\bcompra\b|\bpagamento\b)[^.\n]){0,24}?\bvalor\s*(?:de|:)?\s*(\d{1,3}(?:\.\d{3})+,\d{2}|\d+,\d{1,2}|\d+\.\d{2})\b/i
+  );
+  if (valorCashbackMatch?.[1]) {
+    const num = parseBrazilianNumber(valorCashbackMatch[1]);
     if (num !== null && num > 0) return num;
   }
 
@@ -325,8 +383,25 @@ function extractTitle(
   bankName: string,
   type: TransactionType,
   paymentMethod: Transaction['paymentMethod'],
-  sourceKind?: BankCaptureSourceKind
+  sourceKind?: BankCaptureSourceKind,
+  isCashbackIncome?: boolean
 ): string {
+  if (isCashbackIncome) {
+    const emCashbackMatch = combined.match(
+      /\bem\s+(?!conta\b)(?!cashback\b)(?!sua\s+conta\b)(?!\d+[xX]\b)(?!\d{2}\/\d{2})([A-Za-zÀ-ÿ0-9*&'._/\- ]{2,45})/i
+    );
+    if (emCashbackMatch?.[1]) {
+      const cleaned = cleanMerchantSegment(emCashbackMatch[1]);
+      if (
+        cleaned.length >= 2 &&
+        !/^(?:cart[aã]o|cr[eé]dito|d[eé]bito|cashback|conta|sua\s+conta)$/i.test(cleaned)
+      ) {
+        return `Cashback • ${cleaned}`;
+      }
+    }
+    return `Cashback • ${bankName}`;
+  }
+
   // Wallet notifications typically use the notification title as the merchant name (e.g. "Padaria Central" + "R$ 24,50 com Visa •••• 1234")
   if (sourceKind === 'wallet' && titleHint) {
     const trimmedHint = cleanMerchantSegment(titleHint);
@@ -525,7 +600,17 @@ export function parseBankNotificationText(
     return null;
   }
 
-  const amount = extractBRLAmount(combined);
+  const hasCashbackMention = CASHBACK_PATTERNS.some((p) => p.test(combined));
+  const explicitCashbackAmount = hasCashbackMention ? extractCashbackBRLAmount(combined) : null;
+  const isCashbackIncome =
+    hasCashbackMention &&
+    (explicitCashbackAmount !== null ||
+      CASHBACK_EARNED_PATTERNS.some((p) => p.test(combined)) ||
+      !PURCHASE_DOMINANT_PATTERNS.some((p) => p.test(combined)));
+
+  const amount = isCashbackIncome
+    ? explicitCashbackAmount ?? extractBRLAmount(combined)
+    : extractBRLAmount(combined);
   if (amount === null || amount <= 0) {
     return null;
   }
@@ -534,7 +619,7 @@ export function parseBankNotificationText(
     params.sourceKind === 'wallet' ||
     WALLET_OR_CARD_TAP_PATTERNS.some((p) => p.test(combined));
 
-  const isIncome = INCOME_KEYWORDS.some((p) => p.test(combined));
+  const isIncome = isCashbackIncome || INCOME_KEYWORDS.some((p) => p.test(combined));
   const isExpense =
     EXPENSE_KEYWORDS.some((p) => p.test(combined)) || isWalletSignal || isScheduledCandidate;
 
@@ -545,7 +630,7 @@ export function parseBankNotificationText(
   const resolvedSourceKind: BankCaptureSourceKind | undefined =
     params.sourceKind || (isWalletSignal ? 'wallet' : undefined);
 
-  // Prioritize income when explicitly stated (e.g., "compra estornada" -> receita)
+  // Prioritize income when explicitly stated (e.g., "compra estornada", "cashback" -> receita)
   const type: TransactionType = isIncome ? 'receita' : 'despesa';
 
   const detectedFromText = detectBankNameFromText(combined);
@@ -569,7 +654,8 @@ export function parseBankNotificationText(
     bankName,
     type,
     paymentMethod,
-    resolvedSourceKind
+    resolvedSourceKind,
+    isCashbackIncome
   );
   const { date, scheduledLabel } = extractDate(combined, params.timestamp, isScheduledCandidate);
   const receivedAt = new Date(params.timestamp || Date.now()).toISOString();

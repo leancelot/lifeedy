@@ -17,6 +17,11 @@ import {
 } from 'lucide-react';
 import { useWorkspace } from '../../context/AppContext';
 import { hapticImpactLight, hapticSelection, hapticSuccess } from '../../services/hapticsService';
+import {
+  getConfiguredAppServerUrl,
+  probeAppServerUrl,
+  saveCustomAppServerUrl,
+} from '../../utils/appServerUrl';
 import { BackupImportModal } from '../Backup/BackupModals';
 import { GoogleSignInButton } from '../Common/GoogleSignInButton';
 
@@ -48,8 +53,12 @@ export const OnboardingView: React.FC = () => {
   const [isDownloadingDrive, setIsDownloadingDrive] = useState(false);
   const [driveActionError, setDriveActionError] = useState<string | null>(null);
   const [avatarLoadError, setAvatarLoadError] = useState(false);
+  const [hasServerUrl, setHasServerUrl] = useState<boolean>(() => Boolean(getConfiguredAppServerUrl()));
+  const [serverUrlDraft, setServerUrlDraft] = useState<string>(() => getConfiguredAppServerUrl());
+  const [isTestingServerUrl, setIsTestingServerUrl] = useState(false);
   const autoFilledUidRef = useRef<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const isNativeApk = Capacitor.isNativePlatform();
 
   const {
     googleUser,
@@ -234,12 +243,76 @@ export const OnboardingView: React.FC = () => {
                 <p className="text-[11px] text-zinc-500 dark:text-zinc-400 leading-relaxed">
                   Entre com sua conta Google para preencher seu perfil e restaurar automaticamente seu arquivo cifrado (.lifeedy) do Google Drive.
                 </p>
-                <GoogleSignInButton
-                  onClick={() => void handleGoogleSignIn()}
-                  loading={isAuthBusy}
-                  label="Entrar com o Google"
-                  className="w-full"
-                />
+                {isNativeApk && !hasServerUrl ? (
+                  <div className="space-y-2 pt-1">
+                    <p className="text-[11px] text-amber-700 dark:text-amber-300 leading-relaxed">
+                      No APK Android, informe a URL Web pública onde o Lifeedy foi publicado para abrir o login Google seguro pelo Chrome.
+                    </p>
+                    <div className="flex gap-2">
+                      <input
+                        type="url"
+                        value={serverUrlDraft}
+                        onChange={(e) => setServerUrlDraft(e.target.value)}
+                        placeholder="https://seu-app.run.app"
+                        className="lifeedy-field flex-1 min-h-0 h-10 px-3 text-xs font-mono"
+                      />
+                      <button
+                        type="button"
+                        disabled={!serverUrlDraft.trim() || isTestingServerUrl}
+                        onClick={() => {
+                          void (async () => {
+                            const saved = saveCustomAppServerUrl(serverUrlDraft);
+                            if (!saved.ok || !saved.url) {
+                              setDriveActionError(saved.error || 'URL inválida.');
+                              return;
+                            }
+                            setServerUrlDraft(saved.url);
+                            setIsTestingServerUrl(true);
+                            try {
+                              const probe = await probeAppServerUrl(saved.url);
+                              if (probe.mode === 'not_found' || probe.mode === 'http_error') {
+                                setDriveActionError(probe.message);
+                                return;
+                              }
+                              setDriveActionError(probe.ok ? null : probe.message);
+                              setHasServerUrl(true);
+                              if (probe.ok) {
+                                hapticSuccess();
+                              }
+                            } finally {
+                              setIsTestingServerUrl(false);
+                            }
+                          })();
+                        }}
+                        className="pressable h-10 px-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white text-xs font-semibold cursor-pointer shrink-0 whitespace-nowrap"
+                      >
+                        {isTestingServerUrl ? 'Testando...' : 'Salvar URL'}
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    <GoogleSignInButton
+                      onClick={() => void handleGoogleSignIn()}
+                      loading={isAuthBusy}
+                      label="Entrar com o Google"
+                      className="w-full"
+                    />
+                    {isNativeApk && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          hapticSelection();
+                          setDriveActionError(null);
+                          setHasServerUrl(false);
+                        }}
+                        className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+                      >
+                        Alterar URL Web configurada
+                      </button>
+                    )}
+                  </div>
+                )}
               </div>
             ) : (
               <div className="p-4 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-800/30 space-y-3">

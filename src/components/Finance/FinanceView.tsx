@@ -119,6 +119,8 @@ interface FinanceViewProps {
   onConsumeQuickOpen?: () => void;
   initialReceiptFile?: File | null;
   onConsumeInitialReceiptFile?: () => void;
+  reviewPendingBankId?: string | null;
+  onConsumeReviewPendingBankId?: () => void;
   onRelockFinance?: () => void;
 }
 
@@ -127,6 +129,8 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
   onConsumeQuickOpen,
   initialReceiptFile,
   onConsumeInitialReceiptFile,
+  reviewPendingBankId,
+  onConsumeReviewPendingBankId,
   onRelockFinance,
 }) => {
   const {
@@ -307,6 +311,34 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
       setIsScannerOpen(true);
     }
   }, [initialReceiptFile]);
+
+  useEffect(() => {
+    if (!reviewPendingBankId) return;
+    const target = pendingBankNotifications.find((item) => item.id === reviewPendingBankId);
+    if (target) {
+      setActiveSubTab('lancamentos');
+      setEditingPendingBankId(target.id);
+      setEditingTransactionId(null);
+      setTxType(target.type);
+      setTxTitle(target.title);
+      setTxAmount(target.amount.toFixed(2));
+      setTxCategory(target.category);
+      setTxDate(target.date);
+      setTxPaymentMethod(target.paymentMethod || 'pix');
+      setTxNotes(`Origem: ${target.bankName}`);
+      setTxRecurring(false);
+      setTxIgnoreInBalance(false);
+      setIsAddModalOpen(true);
+      onConsumeReviewPendingBankId?.();
+      return;
+    }
+
+    const fallbackTimer = window.setTimeout(() => {
+      setActiveSubTab('lancamentos');
+      onConsumeReviewPendingBankId?.();
+    }, 1200);
+    return () => window.clearTimeout(fallbackTimer);
+  }, [reviewPendingBankId, pendingBankNotifications, onConsumeReviewPendingBankId]);
 
   const prevMonth = () => {
     hapticSelection();

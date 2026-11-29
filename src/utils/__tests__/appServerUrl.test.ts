@@ -6,6 +6,7 @@ import {
   getCustomAppServerUrl,
   saveCustomAppServerUrl,
   validateAppServerUrl,
+  probeAppServerUrl,
 } from '../appServerUrl';
 
 function createMemoryStorage(): Storage {
@@ -76,4 +77,40 @@ describe('appServerUrl', () => {
     clearCustomAppServerUrl();
     expect(getCustomAppServerUrl()).toBe('');
   });
+
+  it('detects full server, static web host, 404, and unreachable endpoints in probeAppServerUrl', async () => {
+    const fullFetch = vi.fn(
+      async () =>
+        new Response('{"ok":true}', {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        })
+    ) as unknown as typeof fetch;
+    const full = await probeAppServerUrl('https://meu-app.run.app', fullFetch);
+    expect(full.ok).toBe(true);
+    expect(full.mode).toBe('full');
+
+    const staticFetch = vi.fn(async (input: RequestInfo | URL) => {
+      if (String(input).endsWith('/api/health')) {
+        return new Response('Not Found', { status: 404 });
+      }
+      return new Response('<html></html>', { status: 200 });
+    }) as unknown as typeof fetch;
+    const webOnly = await probeAppServerUrl('https://meu-site.web.app', staticFetch);
+    expect(webOnly.ok).toBe(true);
+    expect(webOnly.mode).toBe('web_only');
+
+    const notFoundFetch = vi.fn(async () => new Response('Not Found', { status: 404 })) as unknown as typeof fetch;
+    const notFound = await probeAppServerUrl('https://nao-publicado.run.app', notFoundFetch);
+    expect(notFound.ok).toBe(false);
+    expect(notFound.mode).toBe('not_found');
+
+    const errFetch = vi.fn(async () => {
+      throw new Error('Network error');
+    }) as unknown as typeof fetch;
+    const unreachable = await probeAppServerUrl('https://offline.run.app', errFetch);
+    expect(unreachable.ok).toBe(false);
+    expect(unreachable.mode).toBe('unreachable');
+  });
 });
+

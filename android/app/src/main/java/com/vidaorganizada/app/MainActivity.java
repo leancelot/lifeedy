@@ -91,6 +91,7 @@ public class MainActivity extends BridgeActivity {
 
         if (savedInstanceState == null) {
             AppHealthPlugin.handleIncomingIntent(this, getIntent());
+            BankNotificationPlugin.handleReviewIntent(this, getIntent());
         }
 
         WebView mainWebView = null;
@@ -131,6 +132,7 @@ public class MainActivity extends BridgeActivity {
         super.onNewIntent(intent);
         setIntent(intent);
         AppHealthPlugin.handleIncomingIntent(this, intent);
+        BankNotificationPlugin.handleReviewIntent(this, intent);
     }
 
     @Override

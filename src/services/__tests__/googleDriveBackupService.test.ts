@@ -7,6 +7,8 @@ import {
   DriveAuthExpiredError,
   findLifeedyDriveBackup,
   mapGoogleAuthError,
+  MOBILE_GOOGLE_AUTH_DEEP_LINK_PREFIX,
+  parseMobileGoogleAuthCallbackUrl,
   uploadEncryptedBackupToDrive,
 } from '../googleDriveBackupService';
 
@@ -16,7 +18,71 @@ describe('googleDriveBackupService', () => {
     expect(mapGoogleAuthError({ code: 'auth/popup-blocked' })).toContain('pop-ups');
     expect(mapGoogleAuthError({ code: 'auth/network-request-failed' })).toContain('internet');
     expect(mapGoogleAuthError({ code: 'auth/unauthorized-domain' })).toContain('domínio');
+    expect(mapGoogleAuthError({ code: 'auth/bad-request' })).toContain('Authorized domains');
+    expect(mapGoogleAuthError(new Error('The requested action is invalid.'))).toContain(
+      'não está autorizado'
+    );
+    expect(mapGoogleAuthError({ code: 'auth/operation-not-allowed' })).toContain('Firebase Authentication');
     expect(mapGoogleAuthError(new Error('Falha personalizada'))).toBe('Falha personalizada');
+  });
+
+  it('valida e extrai perfil e access_token do deep link de retorno OAuth no Android', () => {
+    const validHash = new URLSearchParams({
+      nonce: 'abc123def456',
+      access_token: 'ya29.token-teste',
+      uid: 'google-uid-1',
+      name: 'Maria Silva',
+      email: 'maria@example.com',
+      photo: 'https://example.com/avatar.png',
+    }).toString();
+
+    expect(
+      parseMobileGoogleAuthCallbackUrl(
+        `${MOBILE_GOOGLE_AUTH_DEEP_LINK_PREFIX}#${validHash}`,
+        'abc123def456'
+      )
+    ).toEqual({
+      ok: true,
+      accessToken: 'ya29.token-teste',
+      profile: {
+        uid: 'google-uid-1',
+        displayName: 'Maria Silva',
+        email: 'maria@example.com',
+        photoURL: 'https://example.com/avatar.png',
+      },
+    });
+
+    expect(
+      parseMobileGoogleAuthCallbackUrl(
+        `${MOBILE_GOOGLE_AUTH_DEEP_LINK_PREFIX}#${validHash}`,
+        'nonce-diferente'
+      )
+    ).toEqual({
+      ok: false,
+      error: 'Retorno de autenticação Google inválido ou expirado. Tente novamente.',
+    });
+
+    expect(
+      parseMobileGoogleAuthCallbackUrl(
+        `${MOBILE_GOOGLE_AUTH_DEEP_LINK_PREFIX}#nonce=abc123def456&error=Acesso+negado`,
+        'abc123def456'
+      )
+    ).toEqual({
+      ok: false,
+      error: 'Acesso negado',
+    });
+
+    expect(
+      parseMobileGoogleAuthCallbackUrl(
+        `${MOBILE_GOOGLE_AUTH_DEEP_LINK_PREFIX}#nonce=abc123def456&uid=u1`,
+        'abc123def456'
+      )
+    ).toEqual({
+      ok: false,
+      error: 'O Google não retornou a autorização de acesso ao Google Drive.',
+    });
+
+    expect(parseMobileGoogleAuthCallbackUrl('https://outro-app.com/callback', 'abc123def456')).toBeNull();
   });
 
   it('consulta e encontra o arquivo Lifeedy_Backup.lifeedy no Google Drive', async () => {

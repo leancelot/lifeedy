@@ -92,6 +92,7 @@ export function useNotificationsEngine({
   const [pendingNotificationTarget, setPendingNotificationTarget] = useState<{
     target: NotificationNavigationTarget;
     itemId?: string;
+    pendingBankId?: string;
   } | null>(null);
 
   const notifiedKeysRef = useRef<Set<string>>(new Set());
@@ -138,8 +139,12 @@ export function useNotificationsEngine({
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return;
     let cleanup: (() => void) | null = null;
-    registerNotificationActionListener((target, itemId) => {
-      setPendingNotificationTarget({ target, itemId });
+    registerNotificationActionListener((target, itemId, meta) => {
+      setPendingNotificationTarget({
+        target,
+        itemId,
+        pendingBankId: meta?.pendingBankId,
+      });
     }).then((unsub) => {
       cleanup = unsub;
     });
