@@ -2,6 +2,7 @@ import React from 'react';
 import { AlertTriangle, Trash2, X } from 'lucide-react';
 import { hapticSelection } from '../../services/hapticsService';
 import { useBackHandler } from '../../context/BackNavigationContext';
+import { ModalPortal } from './ModalPortal';
 
 interface ConfirmModalProps {
   isOpen: boolean;
@@ -37,15 +38,16 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div
-      onClick={(e) => {
-        if (e.target === e.currentTarget && !isProcessing) {
-          hapticSelection();
-          onCancel();
-        }
-      }}
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-xs animate-backdrop-in keyboard-modal-backdrop"
-    >
+    <ModalPortal>
+      <div
+        onClick={(e) => {
+          if (e.target === e.currentTarget && !isProcessing) {
+            hapticSelection();
+            onCancel();
+          }
+        }}
+        className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-xs animate-backdrop-in keyboard-modal-backdrop"
+      >
       <div
         className="w-full sm:max-w-md bg-white dark:bg-zinc-900 border-t sm:border border-zinc-200 dark:border-zinc-800 rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 sm:p-6 pb-[max(1.25rem,env(safe-area-inset-bottom,0px))] sm:pb-6 keyboard-modal-sheet overflow-y-auto relative animate-bottom-sheet"
         role="dialog"
@@ -130,7 +132,8 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
             )}
           </button>
         </div>
+        </div>
       </div>
-    </div>
+    </ModalPortal>
   );
 };

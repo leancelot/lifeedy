@@ -21,6 +21,7 @@ import { extractBRLAmount } from '../../services/bankNotificationParser';
 import { hapticImpactLight, hapticSelection, hapticSuccess } from '../../services/hapticsService';
 import { FinanceCategory, Transaction, TransactionType } from '../../types';
 import { formatLocalDateIso } from '../../utils/dateUtils';
+import { ModalPortal } from '../Common/ModalPortal';
 
 type ConfigTab = 'sources' | 'manual_apps' | 'scheduled';
 
@@ -215,10 +216,11 @@ export const BankCaptureConfigModal: React.FC<BankCaptureConfigModalProps> = ({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 animate-backdrop-in keyboard-modal-backdrop"
-      onClick={onClose}
-    >
+    <ModalPortal>
+      <div
+        className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 animate-backdrop-in keyboard-modal-backdrop"
+        onClick={onClose}
+      >
       <div
         role="dialog"
         aria-modal="true"
@@ -895,8 +897,9 @@ export const BankCaptureConfigModal: React.FC<BankCaptureConfigModalProps> = ({
             </div>
           )}
         </div>
+        </div>
       </div>
-    </div>
+    </ModalPortal>
   );
 };
 

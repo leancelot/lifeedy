@@ -63,6 +63,7 @@ import {
 } from './FinanceModals';
 
 import { lazyWithRetry } from '../../utils/lazyWithRetry';
+import { ModalPortal } from '../Common/ModalPortal';
 
 const ReceiptScannerModal = lazyWithRetry(
   () => import('./ReceiptScannerModal').then((m) => ({ default: m.ReceiptScannerModal })),
@@ -2119,16 +2120,21 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
 
       {/* Paste Bank Alert / SMS Modal */}
       {isPasteBankModalOpen && (
-        <div
-          onClick={(e) => {
-            if (e.target === e.currentTarget) {
-              hapticSelection();
-              setIsPasteBankModalOpen(false);
-            }
-          }}
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-xs animate-backdrop-in keyboard-modal-backdrop"
-        >
-          <div className="w-full sm:max-w-lg bg-white dark:bg-zinc-900 border-t sm:border border-zinc-200 dark:border-zinc-800 rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 sm:p-8 pb-[max(1.25rem,env(safe-area-inset-bottom,0px))] sm:pb-8 keyboard-modal-sheet overflow-y-auto animate-bottom-sheet">
+        <ModalPortal>
+          <div
+            onClick={(e) => {
+              if (e.target === e.currentTarget) {
+                hapticSelection();
+                setIsPasteBankModalOpen(false);
+              }
+            }}
+            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-xs animate-backdrop-in keyboard-modal-backdrop"
+          >
+            <div
+              role="dialog"
+              aria-modal="true"
+              className="w-full sm:max-w-lg bg-white dark:bg-zinc-900 border-t sm:border border-zinc-200 dark:border-zinc-800 rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 sm:p-8 pb-[max(1.25rem,env(safe-area-inset-bottom,0px))] sm:pb-8 keyboard-modal-sheet overflow-y-auto overscroll-contain animate-bottom-sheet"
+            >
             <div className="sm:hidden w-10 h-1 rounded-full bg-zinc-300 dark:bg-zinc-700 mx-auto mb-3 shrink-0" />
             <div className="flex items-center justify-between pb-4 border-b border-zinc-100 dark:border-zinc-800">
               <div className="flex items-center gap-2">
@@ -2311,8 +2317,9 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
                 </button>
               </div>
             </form>
+            </div>
           </div>
-        </div>
+        </ModalPortal>
       )}
 
       <FinanceTransactionModal

@@ -1,5 +1,6 @@
 import React from 'react';
 import { hapticSelection } from '../../services/hapticsService';
+import { ModalPortal } from './ModalPortal';
 
 export interface ConfirmDialogConfig {
   isOpen: boolean;
@@ -25,15 +26,16 @@ export const GlobalConfirmModal: React.FC<GlobalConfirmModalProps> = ({ config, 
   if (!config.isOpen) return null;
 
   return (
-    <div
-      onClick={(e) => {
-        if (e.target === e.currentTarget && !config.isProcessing) {
-          hapticSelection();
-          onClose();
-        }
-      }}
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-xs animate-backdrop-in keyboard-modal-backdrop"
-    >
+    <ModalPortal>
+      <div
+        onClick={(e) => {
+          if (e.target === e.currentTarget && !config.isProcessing) {
+            hapticSelection();
+            onClose();
+          }
+        }}
+        className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-xs animate-backdrop-in keyboard-modal-backdrop"
+      >
       <div className="w-full sm:max-w-md bg-white dark:bg-zinc-900 border-t sm:border border-zinc-200 dark:border-zinc-800 rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 sm:p-6 pb-[max(1.25rem,env(safe-area-inset-bottom,0px))] sm:pb-6 keyboard-modal-sheet overflow-y-auto relative animate-bottom-sheet">
         <div className="sm:hidden w-10 h-1 rounded-full bg-zinc-300 dark:bg-zinc-700 mx-auto mb-3 shrink-0" />
         <h3 className="text-lg font-bold text-balance text-zinc-900 dark:text-zinc-100">
@@ -74,7 +76,8 @@ export const GlobalConfirmModal: React.FC<GlobalConfirmModalProps> = ({ config, 
             {config.isProcessing ? 'Processando...' : config.confirmText || 'Confirmar'}
           </button>
         </div>
+        </div>
       </div>
-    </div>
+    </ModalPortal>
   );
 };

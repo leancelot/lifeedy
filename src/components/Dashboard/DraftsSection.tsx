@@ -44,6 +44,7 @@ import {
 import { formatLocalDateIso } from '../../utils/dateUtils';
 import { lazyWithRetry } from '../../utils/lazyWithRetry';
 import { DraftAudioPlayer } from './DraftAudioPlayer';
+import { ModalPortal } from '../Common/ModalPortal';
 
 const RichDraftModal = lazyWithRetry(
   () => import('./RichDraftModal').then((m) => ({ default: m.RichDraftModal })),
@@ -1124,40 +1125,47 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({ quickFocusToken = 
 
       {/* Lightbox de Imagem */}
       {previewImage && (
-        <div
-          onClick={() => setPreviewImage(null)}
-          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-xs flex flex-col items-center justify-center p-4 animate-backdrop-in"
-        >
-          <div className="w-full max-w-2xl flex items-center justify-between text-white pb-3">
-            <span className="text-sm font-semibold truncate">{previewImage.title}</span>
-            <button
-              type="button"
-              onClick={() => setPreviewImage(null)}
-              aria-label="Fechar visualização"
-              className="w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center cursor-pointer"
-            >
-              <X className="w-5 h-5" />
-            </button>
+        <ModalPortal>
+          <div
+            onClick={() => setPreviewImage(null)}
+            className="fixed inset-0 z-50 bg-black/85 backdrop-blur-xs flex flex-col items-center justify-center p-4 animate-backdrop-in"
+          >
+            <div className="w-full max-w-2xl flex items-center justify-between text-white pb-3">
+              <span className="text-sm font-semibold truncate">{previewImage.title}</span>
+              <button
+                type="button"
+                onClick={() => setPreviewImage(null)}
+                aria-label="Fechar visualização"
+                className="w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <img
+              src={previewImage.dataUrl}
+              alt={previewImage.title}
+              referrerPolicy="no-referrer"
+              onClick={(e) => e.stopPropagation()}
+              className="max-h-[80dvh] max-w-full rounded-2xl object-contain shadow-2xl"
+            />
           </div>
-          <img
-            src={previewImage.dataUrl}
-            alt={previewImage.title}
-            referrerPolicy="no-referrer"
-            onClick={(e) => e.stopPropagation()}
-            className="max-h-[80dvh] max-w-full rounded-2xl object-contain shadow-2xl"
-          />
-        </div>
+        </ModalPortal>
       )}
 
       {/* Modal: Converter Rascunho em Lançamento Financeiro */}
       {financeConvertDraft && (
-        <div
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setFinanceConvertDraft(null);
-          }}
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-xs animate-backdrop-in keyboard-modal-backdrop"
-        >
-          <div className="w-full sm:max-w-md bg-white dark:bg-zinc-900 border-t sm:border border-zinc-200 dark:border-zinc-800 rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 sm:p-6 pb-[max(1.25rem,env(safe-area-inset-bottom,0px))] sm:pb-6 keyboard-modal-sheet animate-bottom-sheet">
+        <ModalPortal>
+          <div
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setFinanceConvertDraft(null);
+            }}
+            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-xs animate-backdrop-in keyboard-modal-backdrop"
+          >
+            <div
+              role="dialog"
+              aria-modal="true"
+              className="w-full sm:max-w-md bg-white dark:bg-zinc-900 border-t sm:border border-zinc-200 dark:border-zinc-800 rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 sm:p-6 pb-[max(1.25rem,env(safe-area-inset-bottom,0px))] sm:pb-6 keyboard-modal-sheet overflow-y-auto overscroll-contain animate-bottom-sheet"
+            >
             <div className="sm:hidden w-10 h-1 rounded-full bg-zinc-300 dark:bg-zinc-700 mx-auto mb-3" />
             <div className="flex items-center justify-between pb-3 border-b border-zinc-100 dark:border-zinc-800">
               <h3 className="text-base font-bold text-zinc-900 dark:text-zinc-100">
@@ -1281,19 +1289,25 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({ quickFocusToken = 
                 </button>
               </div>
             </form>
+            </div>
           </div>
-        </div>
+        </ModalPortal>
       )}
 
       {/* Modal: Converter Rascunho em Evento da Agenda */}
       {eventConvertDraft && (
-        <div
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setEventConvertDraft(null);
-          }}
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-xs animate-backdrop-in keyboard-modal-backdrop"
-        >
-          <div className="w-full sm:max-w-md bg-white dark:bg-zinc-900 border-t sm:border border-zinc-200 dark:border-zinc-800 rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 sm:p-6 pb-[max(1.25rem,env(safe-area-inset-bottom,0px))] sm:pb-6 keyboard-modal-sheet animate-bottom-sheet">
+        <ModalPortal>
+          <div
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setEventConvertDraft(null);
+            }}
+            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-xs animate-backdrop-in keyboard-modal-backdrop"
+          >
+            <div
+              role="dialog"
+              aria-modal="true"
+              className="w-full sm:max-w-md bg-white dark:bg-zinc-900 border-t sm:border border-zinc-200 dark:border-zinc-800 rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 sm:p-6 pb-[max(1.25rem,env(safe-area-inset-bottom,0px))] sm:pb-6 keyboard-modal-sheet overflow-y-auto overscroll-contain animate-bottom-sheet"
+            >
             <div className="sm:hidden w-10 h-1 rounded-full bg-zinc-300 dark:bg-zinc-700 mx-auto mb-3" />
             <div className="flex items-center justify-between pb-3 border-b border-zinc-100 dark:border-zinc-800">
               <h3 className="text-base font-bold text-zinc-900 dark:text-zinc-100">
@@ -1390,8 +1404,9 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({ quickFocusToken = 
                 </button>
               </div>
             </form>
+            </div>
           </div>
-        </div>
+        </ModalPortal>
       )}
     </section>
   );
