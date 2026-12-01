@@ -2539,6 +2539,7 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
           />
         </Suspense>
       )}
+
     </div>
   );
 };

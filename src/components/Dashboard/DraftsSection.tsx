@@ -70,6 +70,7 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({ quickFocusToken = 
 
   const [filterMode, setFilterMode] = useState<'all' | 'pinned' | 'lists' | 'media'>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [expandedDrafts, setExpandedDrafts] = useState<Record<string, boolean>>({});
   const [conversionFeedback, setConversionFeedback] = useState<string | null>(null);
 
   // Convert to Finance modal state
@@ -854,7 +855,12 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({ quickFocusToken = 
             return (
               <article
                 key={draft.id}
-                className={`p-3.5 rounded-2xl border shadow-[0_1px_2px_rgba(28,23,21,0.04)] space-y-2.5 transition-colors ${
+                onClick={() => {
+                  setExpandedDrafts((prev) => ({ ...prev, [draft.id]: !prev[draft.id] }));
+                }}
+                className={`p-3.5 rounded-2xl border shadow-[0_1px_2px_rgba(28,23,21,0.04)] space-y-2.5 transition-colors cursor-pointer ${
+                  expandedDrafts[draft.id] ? 'ring-1 ring-indigo-500/40 bg-indigo-50/10 dark:bg-indigo-950/20' : ''
+                } ${
                   draft.isPinned
                     ? 'bg-amber-50/45 dark:bg-amber-950/20 border-amber-200/80 dark:border-amber-800/50'
                     : 'bg-white dark:bg-zinc-900 border-zinc-200/80 dark:border-zinc-800'
@@ -926,14 +932,16 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({ quickFocusToken = 
 
                 {/* Texto */}
                 {draft.content && draft.content !== draft.title && (
-                  <p className="text-xs text-zinc-700 dark:text-zinc-300 whitespace-pre-wrap leading-relaxed">
+                  <p className={`text-xs text-zinc-700 dark:text-zinc-300 whitespace-pre-wrap leading-relaxed ${
+                    !expandedDrafts[draft.id] ? 'line-clamp-2' : ''
+                  }`}>
                     {draft.content}
                   </p>
                 )}
 
                 {/* Checklist Interativo */}
-                {items.length > 0 && (
-                  <div className="space-y-0.5">
+                {items.length > 0 && expandedDrafts[draft.id] && (
+                  <div className="space-y-0.5 pt-1">
                     {items.map((item) => (
                       <button
                         key={item.id}

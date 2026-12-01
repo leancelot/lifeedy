@@ -3,6 +3,8 @@ import {
   ArrowRight,
   Cake,
   Calendar,
+  ChevronDown,
+  ChevronUp,
   Compass,
   Lock,
   Plus,
@@ -47,6 +49,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const [isDepositingGoal, setIsDepositingGoal] = useState(false);
   const [goalDepositAmount, setGoalDepositAmount] = useState('');
   const [goalDepositRecordTx, setGoalDepositRecordTx] = useState(true);
+
+  const [isAgendaMinimized, setIsAgendaMinimized] = useState(false);
+  const [isGoalsMinimized, setIsGoalsMinimized] = useState(false);
 
   const now = new Date();
   const todayStr = formatLocalDateIso(now);
@@ -224,11 +229,23 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             {/* Parte 1: Agenda */}
             <div className="p-4 sm:p-5 space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-baseline gap-2 min-w-0">
+                <div className="flex items-center gap-2 min-w-0">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      hapticSelection();
+                      setIsAgendaMinimized((prev) => !prev);
+                    }}
+                    title={isAgendaMinimized ? 'Expandir Agenda' : 'Minimizar Agenda'}
+                    aria-label={isAgendaMinimized ? 'Expandir Agenda' : 'Minimizar Agenda'}
+                    className="pressable w-6 h-6 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-500 flex items-center justify-center cursor-pointer shrink-0"
+                  >
+                    {isAgendaMinimized ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
+                  </button>
                   <h2 className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
                     Agenda
                   </h2>
-                  {todayAgendaCount > 0 && (
+                  {todayAgendaCount > 0 && !isAgendaMinimized && (
                     <span className="text-[11px] text-zinc-500 dark:text-zinc-400 font-mono tabular-nums">
                       · {todayAgendaCount} hoje
                     </span>
@@ -247,76 +264,90 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 </button>
               </div>
 
-              {upcomingAgendaItems.length > 0 ? (
-                <div className="space-y-1">
-                  {upcomingAgendaItems.map(({ ev, dateKey }) => (
-                    <button
-                      key={ev.id}
-                      type="button"
-                      onClick={() => {
-                        hapticSelection();
-                        setCurrentTab('agenda');
-                      }}
-                      className="pressable w-full min-h-[44px] px-2.5 py-2 -mx-2.5 rounded-xl hover:bg-zinc-50 dark:hover:bg-zinc-800/50 flex items-center gap-3 text-left transition-colors cursor-pointer"
-                    >
-                      <div className="w-8 h-8 rounded-xl bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center shrink-0">
-                        {renderEventIcon(ev.eventCategory)}
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <p className="text-xs sm:text-sm font-semibold text-zinc-900 dark:text-zinc-100 truncate">
-                          {ev.summary || 'Compromisso'}
-                        </p>
-                        <p className="text-[11px] font-mono tabular-nums text-zinc-500 dark:text-zinc-400 truncate">
-                          {dateKey === todayStr
-                            ? 'Hoje'
-                            : new Date(`${dateKey}T12:00:00`).toLocaleDateString('pt-BR', {
-                                day: '2-digit',
-                                month: 'short',
-                              })}{' '}
-                          ·{' '}
-                          {ev.start?.dateTime
-                            ? new Date(ev.start.dateTime).toLocaleTimeString('pt-BR', {
-                                hour: '2-digit',
-                                minute: '2-digit',
-                              })
-                            : 'Dia todo'}
-                        </p>
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => {
-                    hapticSelection();
-                    setCurrentTab('agenda');
-                  }}
-                  className="pressable w-full min-h-[48px] px-2.5 py-2 -mx-2.5 rounded-xl hover:bg-zinc-50 dark:hover:bg-zinc-800/50 flex items-center gap-3 text-left cursor-pointer"
-                >
-                  <div className="w-8 h-8 rounded-xl bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center shrink-0">
-                    <Calendar className="w-4 h-4 text-zinc-400" />
+              {!isAgendaMinimized && (
+                upcomingAgendaItems.length > 0 ? (
+                  <div className="space-y-1">
+                    {upcomingAgendaItems.map(({ ev, dateKey }) => (
+                      <button
+                        key={ev.id}
+                        type="button"
+                        onClick={() => {
+                          hapticSelection();
+                          setCurrentTab('agenda');
+                        }}
+                        className="pressable w-full min-h-[44px] px-2.5 py-2 -mx-2.5 rounded-xl hover:bg-zinc-50 dark:hover:bg-zinc-800/50 flex items-center gap-3 text-left transition-colors cursor-pointer"
+                      >
+                        <div className="w-8 h-8 rounded-xl bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center shrink-0">
+                          {renderEventIcon(ev.eventCategory)}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-xs sm:text-sm font-semibold text-zinc-900 dark:text-zinc-100 truncate">
+                            {ev.summary || 'Compromisso'}
+                          </p>
+                          <p className="text-[11px] font-mono tabular-nums text-zinc-500 dark:text-zinc-400 truncate">
+                            {dateKey === todayStr
+                              ? 'Hoje'
+                              : new Date(`${dateKey}T12:00:00`).toLocaleDateString('pt-BR', {
+                                  day: '2-digit',
+                                  month: 'short',
+                               })}{' '}
+                            ·{' '}
+                            {ev.start?.dateTime
+                              ? new Date(ev.start.dateTime).toLocaleTimeString('pt-BR', {
+                                  hour: '2-digit',
+                                  minute: '2-digit',
+                                })
+                              : 'Dia todo'}
+                          </p>
+                        </div>
+                      </button>
+                    ))}
                   </div>
-                  <div className="min-w-0">
-                    <p className="text-xs font-semibold text-zinc-700 dark:text-zinc-200">
-                      Nenhum compromisso próximo
-                    </p>
-                    <p className="text-[11px] text-zinc-400">
-                      Toque para ver seus eventos e tarefas
-                    </p>
-                  </div>
-                </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      hapticSelection();
+                      setCurrentTab('agenda');
+                    }}
+                    className="pressable w-full min-h-[48px] px-2.5 py-2 -mx-2.5 rounded-xl hover:bg-zinc-50 dark:hover:bg-zinc-800/50 flex items-center gap-3 text-left cursor-pointer"
+                  >
+                    <div className="w-8 h-8 rounded-xl bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center shrink-0">
+                      <Calendar className="w-4 h-4 text-zinc-400" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold text-zinc-700 dark:text-zinc-200">
+                        Nenhum compromisso próximo
+                      </p>
+                      <p className="text-[11px] text-zinc-400">
+                        Toque para ver seus eventos e tarefas
+                      </p>
+                    </div>
+                  </button>
+                )
               )}
             </div>
 
             {/* Parte 2: Metas Financeiras */}
             <div className="p-4 sm:p-5 space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-baseline gap-2 min-w-0">
+                <div className="flex items-center gap-2 min-w-0">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      hapticSelection();
+                      setIsGoalsMinimized((prev) => !prev);
+                    }}
+                    title={isGoalsMinimized ? 'Expandir Metas' : 'Minimizar Metas'}
+                    aria-label={isGoalsMinimized ? 'Expandir Metas' : 'Minimizar Metas'}
+                    className="pressable w-6 h-6 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-500 flex items-center justify-center cursor-pointer shrink-0"
+                  >
+                    {isGoalsMinimized ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
+                  </button>
                   <h2 className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
                     Metas
                   </h2>
-                  {!isFinanceLocked && financialGoals.length > 0 && (
+                  {!isFinanceLocked && financialGoals.length > 0 && !isGoalsMinimized && (
                     <span className="text-[11px] text-zinc-500 dark:text-zinc-400 font-mono tabular-nums">
                       · {financialGoals.length} {financialGoals.length === 1 ? 'meta' : 'metas'}
                     </span>
@@ -324,7 +355,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 </div>
 
                 <div className="flex items-center gap-1.5 shrink-0">
-                  {!isFinanceLocked && focusGoal && goalStats && goalStats.remaining > 0 && (
+                  {!isFinanceLocked && focusGoal && goalStats && goalStats.remaining > 0 && !isGoalsMinimized && (
                     <button
                       type="button"
                       onClick={() => {
@@ -352,139 +383,143 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 </div>
               </div>
 
-              {isFinanceLocked ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    hapticSelection();
-                    setCurrentTab('financas');
-                  }}
-                  className="pressable w-full min-h-[48px] px-2.5 py-2 -mx-2.5 rounded-xl hover:bg-zinc-50 dark:hover:bg-zinc-800/50 flex items-center gap-3 text-left cursor-pointer"
-                >
-                  <div className="w-8 h-8 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
-                    <Lock className="w-4 h-4" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-xs font-semibold text-zinc-700 dark:text-zinc-200">
-                      Metas protegidas por biometria
-                    </p>
-                    <p className="text-[11px] text-zinc-400">
-                      Toque para desbloquear em Finanças
-                    </p>
-                  </div>
-                </button>
-              ) : focusGoal && goalStats ? (
-                <div className="space-y-3">
-                  <div className="space-y-2">
-                    <div className="flex items-baseline justify-between gap-2">
-                      <p className="text-xs sm:text-sm font-bold text-zinc-900 dark:text-zinc-100 truncate">
-                        {focusGoal.title}
-                      </p>
-                      <span className="text-xs font-mono tabular-nums font-bold text-emerald-600 dark:text-emerald-400 shrink-0">
-                        {hideValues ? '••%' : `${goalStats.pct}%`}
-                      </span>
-                    </div>
-
-                    <div className="w-full h-2 rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
-                      <div
-                        className="h-full rounded-full bg-emerald-500 transition-all duration-300"
-                        style={{ width: hideValues ? '0%' : `${goalStats.pct}%` }}
-                      />
-                    </div>
-
-                    {isDepositingGoal ? (
-                      <form onSubmit={handleQuickGoalDeposit} className="space-y-2 pt-1">
-                        <div className="flex items-center gap-1.5">
-                          <input
-                            type="number"
-                            step="0.01"
-                            min="0.01"
-                            required
-                            autoFocus
-                            value={goalDepositAmount}
-                            onChange={(e) => setGoalDepositAmount(e.target.value)}
-                            placeholder="Valor R$"
-                            className="lifeedy-field flex-1 min-h-0 h-10 px-3 text-xs font-mono tabular-nums"
-                          />
-                          <button
-                            type="submit"
-                            className="pressable h-10 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer shrink-0"
-                          >
-                            Salvar
-                          </button>
-                        </div>
-                        <label className="flex items-center gap-1.5 text-[11px] text-zinc-500 dark:text-zinc-400 cursor-pointer">
-                          <input
-                            type="checkbox"
-                            checked={goalDepositRecordTx}
-                            onChange={(e) => setGoalDepositRecordTx(e.target.checked)}
-                            className="w-3.5 h-3.5 rounded accent-emerald-600 shrink-0"
-                          />
-                          <span>Registrar também em Finanças</span>
-                        </label>
-                      </form>
-                    ) : (
-                      <div className="flex items-center justify-between gap-2 text-[11px] text-zinc-500 dark:text-zinc-400 font-mono tabular-nums">
-                        <span>
-                          {goalStats.remaining === 0
-                            ? 'Meta batida!'
-                            : `Falta ${formatMoney(goalStats.remaining)}`}
-                        </span>
-                        <span>
-                          {formatMoney(focusGoal.currentAmount)} / {formatMoney(focusGoal.targetAmount)}
-                        </span>
+              {!isGoalsMinimized && (
+                <div className="space-y-3 pt-1">
+                  {isFinanceLocked ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        hapticSelection();
+                        setCurrentTab('financas');
+                      }}
+                      className="pressable w-full min-h-[48px] px-2.5 py-2 -mx-2.5 rounded-xl hover:bg-zinc-50 dark:hover:bg-zinc-800/50 flex items-center gap-3 text-left cursor-pointer"
+                    >
+                      <div className="w-8 h-8 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                        <Lock className="w-4 h-4" />
                       </div>
-                    )}
-                  </div>
+                      <div className="min-w-0">
+                        <p className="text-xs font-semibold text-zinc-700 dark:text-zinc-200">
+                          Metas protegidas por biometria
+                        </p>
+                        <p className="text-[11px] text-zinc-400">
+                          Toque para desbloquear em Finanças
+                        </p>
+                      </div>
+                    </button>
+                  ) : focusGoal && goalStats ? (
+                    <div className="space-y-3">
+                      <div className="space-y-2">
+                        <div className="flex items-baseline justify-between gap-2">
+                          <p className="text-xs sm:text-sm font-bold text-zinc-900 dark:text-zinc-100 truncate">
+                            {focusGoal.title}
+                          </p>
+                          <span className="text-xs font-mono tabular-nums font-bold text-emerald-600 dark:text-emerald-400 shrink-0">
+                            {hideValues ? '••%' : `${goalStats.pct}%`}
+                          </span>
+                        </div>
 
-                  {secondaryGoals.length > 0 && (
-                    <div className="pt-2.5 border-t border-zinc-100 dark:border-zinc-800/80 space-y-2">
-                      {secondaryGoals.map((goal) => {
-                        const pct =
-                          goal.targetAmount > 0
-                            ? Math.min(100, Math.round((goal.currentAmount / goal.targetAmount) * 100))
-                            : 0;
-                        return (
-                          <div key={goal.id} className="space-y-1">
-                            <div className="flex items-center justify-between gap-2 text-xs">
-                              <span className="font-medium text-zinc-700 dark:text-zinc-300 truncate">
-                                {goal.title}
-                              </span>
-                              <span className="font-mono tabular-nums text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 shrink-0">
-                                {hideValues ? '••%' : `${pct}%`}
-                              </span>
-                            </div>
-                            <div className="w-full h-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
-                              <div
-                                className="h-full rounded-full bg-emerald-500/80 transition-all duration-300"
-                                style={{ width: hideValues ? '0%' : `${pct}%` }}
+                        <div className="w-full h-2 rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
+                          <div
+                            className="h-full rounded-full bg-emerald-500 transition-all duration-300"
+                            style={{ width: hideValues ? '0%' : `${goalStats.pct}%` }}
+                          />
+                        </div>
+
+                        {isDepositingGoal ? (
+                          <form onSubmit={handleQuickGoalDeposit} className="space-y-2 pt-1">
+                            <div className="flex items-center gap-1.5">
+                              <input
+                                type="number"
+                                step="0.01"
+                                min="0.01"
+                                required
+                                autoFocus
+                                value={goalDepositAmount}
+                                onChange={(e) => setGoalDepositAmount(e.target.value)}
+                                placeholder="Valor R$"
+                                className="lifeedy-field flex-1 min-h-0 h-10 px-3 text-xs font-mono tabular-nums"
                               />
+                              <button
+                                type="submit"
+                                className="pressable h-10 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer shrink-0"
+                              >
+                                Salvar
+                              </button>
                             </div>
+                            <label className="flex items-center gap-1.5 text-[11px] text-zinc-500 dark:text-zinc-400 cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={goalDepositRecordTx}
+                                onChange={(e) => setGoalDepositRecordTx(e.target.checked)}
+                                className="w-3.5 h-3.5 rounded accent-emerald-600 shrink-0"
+                              />
+                              <span>Registrar também em Finanças</span>
+                            </label>
+                          </form>
+                        ) : (
+                          <div className="flex items-center justify-between gap-2 text-[11px] text-zinc-500 dark:text-zinc-400 font-mono tabular-nums">
+                            <span>
+                              {goalStats.remaining === 0
+                                ? 'Meta batida!'
+                                : `Falta ${formatMoney(goalStats.remaining)}`}
+                            </span>
+                            <span>
+                              {formatMoney(focusGoal.currentAmount)} / {formatMoney(focusGoal.targetAmount)}
+                            </span>
                           </div>
-                        );
-                      })}
+                        )}
+                      </div>
+
+                      {secondaryGoals.length > 0 && (
+                        <div className="pt-2.5 border-t border-zinc-100 dark:border-zinc-800/80 space-y-2">
+                          {secondaryGoals.map((goal) => {
+                            const pct =
+                              goal.targetAmount > 0
+                                ? Math.min(100, Math.round((goal.currentAmount / goal.targetAmount) * 100))
+                                : 0;
+                            return (
+                              <div key={goal.id} className="space-y-1">
+                                <div className="flex items-center justify-between gap-2 text-xs">
+                                  <span className="font-medium text-zinc-700 dark:text-zinc-300 truncate">
+                                    {goal.title}
+                                  </span>
+                                  <span className="font-mono tabular-nums text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 shrink-0">
+                                    {hideValues ? '••%' : `${pct}%`}
+                                  </span>
+                                </div>
+                                <div className="w-full h-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
+                                  <div
+                                    className="h-full rounded-full bg-emerald-500/80 transition-all duration-300"
+                                    style={{ width: hideValues ? '0%' : `${pct}%` }}
+                                  />
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
                     </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        hapticSelection();
+                        setCurrentTab('financas');
+                      }}
+                      className="pressable w-full min-h-[48px] px-2.5 py-2 -mx-2.5 rounded-xl hover:bg-zinc-50 dark:hover:bg-zinc-800/50 flex items-center gap-3 text-left cursor-pointer"
+                    >
+                      <div className="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                        <Target className="w-4 h-4" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-xs font-semibold text-zinc-700 dark:text-zinc-200">
+                          Sem meta cadastrada
+                        </p>
+                        <p className="text-[11px] text-zinc-400">Criar primeira meta em Finanças</p>
+                      </div>
+                    </button>
                   )}
                 </div>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => {
-                    hapticSelection();
-                    setCurrentTab('financas');
-                  }}
-                  className="pressable w-full min-h-[48px] px-2.5 py-2 -mx-2.5 rounded-xl hover:bg-zinc-50 dark:hover:bg-zinc-800/50 flex items-center gap-3 text-left cursor-pointer"
-                >
-                  <div className="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                    <Target className="w-4 h-4" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-xs font-semibold text-zinc-700 dark:text-zinc-200">
-                      Sem meta cadastrada
-                    </p>
-                    <p className="text-[11px] text-zinc-400">Criar primeira meta em Finanças</p>
-                  </div>
-                </button>
               )}
             </div>
           </section>
