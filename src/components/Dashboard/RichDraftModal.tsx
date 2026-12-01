@@ -457,7 +457,7 @@ export const RichDraftModal: React.FC<RichDraftModalProps> = ({
                           )
                         )
                       }
-                      className={`flex-1 bg-transparent text-xs sm:text-sm focus:outline-none ${
+                      className={`flex-1 min-w-0 bg-transparent text-xs sm:text-sm focus:outline-none ${
                         item.completed
                           ? 'line-through text-zinc-400 dark:text-zinc-500'
                           : 'text-zinc-800 dark:text-zinc-100'

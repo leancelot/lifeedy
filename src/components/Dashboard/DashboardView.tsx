@@ -6,6 +6,8 @@ import {
   ChevronDown,
   ChevronUp,
   Compass,
+  Eye,
+  EyeOff,
   Lock,
   Plus,
   Sparkles,
@@ -44,7 +46,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 }) => {
   const { userName } = useWorkspace();
   const { calendarEvents } = usePlanner();
-  const { financialGoals, updateGoal, addTransaction, formatMoney, hideValues } = useFinance();
+  const {
+    transactions,
+    financialGoals,
+    updateGoal,
+    addTransaction,
+    formatMoney,
+    hideValues,
+    toggleHideValues,
+  } = useFinance();
 
   const [isDepositingGoal, setIsDepositingGoal] = useState(false);
   const [goalDepositAmount, setGoalDepositAmount] = useState('');
@@ -55,22 +65,38 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
   const now = new Date();
   const todayStr = formatLocalDateIso(now);
+  const currentMonth = now.getMonth();
+  const currentYear = now.getFullYear();
+  const currentHour = now.getHours();
+
+  const monthlyBalance = useMemo(() => {
+    let income = 0;
+    let expense = 0;
+    for (const tx of transactions) {
+      if (tx.ignoreInBalance) continue;
+      const d = new Date(`${tx.date}T00:00:00`);
+      if (d.getMonth() === currentMonth && d.getFullYear() === currentYear) {
+        if (tx.type === 'receita') income += tx.amount;
+        else if (tx.type === 'despesa') expense += tx.amount;
+      }
+    }
+    return income - expense;
+  }, [transactions, currentMonth, currentYear]);
 
   const greetingText = useMemo(() => {
-    const hour = now.getHours();
-    const base = hour < 12 ? 'Bom dia' : hour < 18 ? 'Boa tarde' : 'Boa noite';
+    const base = currentHour < 12 ? 'Bom dia' : currentHour < 18 ? 'Boa tarde' : 'Boa noite';
     const firstName = userName?.trim().split(/\s+/)[0];
     return firstName ? `${base}, ${firstName}` : base;
-  }, [now, userName]);
+  }, [currentHour, userName]);
 
   const formattedTodayLabel = useMemo(() => {
-    const raw = now.toLocaleDateString('pt-BR', {
+    const raw = new Date(`${todayStr}T12:00:00`).toLocaleDateString('pt-BR', {
       weekday: 'long',
       day: 'numeric',
       month: 'long',
     });
     return raw.charAt(0).toUpperCase() + raw.slice(1);
-  }, [now]);
+  }, [todayStr]);
 
   const todayAgendaCount = useMemo(
     () => calendarEvents.filter((ev) => getEventDateKey(ev) === todayStr).length,
@@ -178,6 +204,68 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <WeatherGreetingWidget />
       </header>
 
+      {/* Saldo do mês (sem card) com opção de ocultar valor ao lado */}
+      <div className="pb-3.5 border-b border-zinc-200/70 dark:border-zinc-800/70">
+        <div className="min-w-0 space-y-0.5">
+          <span className="block text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">
+            Saldo do mês
+          </span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                hapticSelection();
+                setCurrentTab('financas');
+              }}
+              title="Abrir Finanças"
+              className={`min-w-0 truncate text-xl sm:text-2xl font-extrabold tracking-tight font-mono tabular-nums text-left cursor-pointer hover:opacity-80 transition-opacity ${
+                isFinanceLocked
+                  ? 'text-zinc-900 dark:text-zinc-100'
+                  : monthlyBalance >= 0
+                    ? 'text-zinc-900 dark:text-zinc-100'
+                    : 'text-rose-600 dark:text-rose-400'
+              }`}
+            >
+              {isFinanceLocked ? 'R$ •••••' : formatMoney(monthlyBalance)}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                if (isFinanceLocked) {
+                  hapticSelection();
+                  setCurrentTab('financas');
+                  return;
+                }
+                toggleHideValues();
+              }}
+              title={
+                isFinanceLocked
+                  ? 'Desbloquear em Finanças'
+                  : hideValues
+                    ? 'Mostrar saldo'
+                    : 'Ocultar saldo'
+              }
+              aria-label={
+                isFinanceLocked
+                  ? 'Desbloquear saldo em Finanças'
+                  : hideValues
+                    ? 'Mostrar valores'
+                    : 'Ocultar valores'
+              }
+              aria-pressed={!isFinanceLocked && hideValues}
+              className="pressable w-10 h-10 rounded-xl text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-200/60 dark:hover:bg-zinc-800/70 flex items-center justify-center cursor-pointer shrink-0 transition-colors"
+            >
+              {isFinanceLocked || hideValues ? (
+                <EyeOff className="w-4 h-4" />
+              ) : (
+                <Eye className="w-4 h-4" />
+              )}
+            </button>
+          </div>
+        </div>
+      </div>
+
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* Coluna Esquerda: Avisos + Painel Unificado (Agenda & Metas) */}
         <div className="lg:col-span-6 space-y-4">
@@ -229,7 +317,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             {/* Parte 1: Agenda */}
             <div className="p-4 sm:p-5 space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 min-w-0">
+                <div className="flex items-center gap-1 min-w-0">
                   <button
                     type="button"
                     onClick={() => {
@@ -238,15 +326,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     }}
                     title={isAgendaMinimized ? 'Expandir Agenda' : 'Minimizar Agenda'}
                     aria-label={isAgendaMinimized ? 'Expandir Agenda' : 'Minimizar Agenda'}
-                    className="pressable w-6 h-6 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-500 flex items-center justify-center cursor-pointer shrink-0"
+                    aria-expanded={!isAgendaMinimized}
+                    className="pressable w-9 h-9 -ml-2 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-500 flex items-center justify-center cursor-pointer shrink-0"
                   >
                     {isAgendaMinimized ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
                   </button>
-                  <h2 className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
+                  <h2 className="text-sm font-bold text-zinc-900 dark:text-zinc-100 truncate">
                     Agenda
                   </h2>
                   {todayAgendaCount > 0 && !isAgendaMinimized && (
-                    <span className="text-[11px] text-zinc-500 dark:text-zinc-400 font-mono tabular-nums">
+                    <span className="text-[11px] text-zinc-500 dark:text-zinc-400 font-mono tabular-nums whitespace-nowrap shrink-0">
                       · {todayAgendaCount} hoje
                     </span>
                   )}
@@ -275,7 +364,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                           hapticSelection();
                           setCurrentTab('agenda');
                         }}
-                        className="pressable w-full min-h-[44px] px-2.5 py-2 -mx-2.5 rounded-xl hover:bg-zinc-50 dark:hover:bg-zinc-800/50 flex items-center gap-3 text-left transition-colors cursor-pointer"
+                        className="pressable w-[calc(100%+1.25rem)] min-h-[44px] px-2.5 py-2 -mx-2.5 rounded-xl hover:bg-zinc-50 dark:hover:bg-zinc-800/50 flex items-center gap-3 text-left transition-colors cursor-pointer"
                       >
                         <div className="w-8 h-8 rounded-xl bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center shrink-0">
                           {renderEventIcon(ev.eventCategory)}
@@ -290,7 +379,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                               : new Date(`${dateKey}T12:00:00`).toLocaleDateString('pt-BR', {
                                   day: '2-digit',
                                   month: 'short',
-                               })}{' '}
+                                })}{' '}
                             ·{' '}
                             {ev.start?.dateTime
                               ? new Date(ev.start.dateTime).toLocaleTimeString('pt-BR', {
@@ -310,7 +399,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       hapticSelection();
                       setCurrentTab('agenda');
                     }}
-                    className="pressable w-full min-h-[48px] px-2.5 py-2 -mx-2.5 rounded-xl hover:bg-zinc-50 dark:hover:bg-zinc-800/50 flex items-center gap-3 text-left cursor-pointer"
+                    className="pressable w-[calc(100%+1.25rem)] min-h-[48px] px-2.5 py-2 -mx-2.5 rounded-xl hover:bg-zinc-50 dark:hover:bg-zinc-800/50 flex items-center gap-3 text-left cursor-pointer"
                   >
                     <div className="w-8 h-8 rounded-xl bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center shrink-0">
                       <Calendar className="w-4 h-4 text-zinc-400" />
@@ -331,7 +420,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             {/* Parte 2: Metas Financeiras */}
             <div className="p-4 sm:p-5 space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 min-w-0">
+                <div className="flex items-center gap-1 min-w-0">
                   <button
                     type="button"
                     onClick={() => {
@@ -340,15 +429,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     }}
                     title={isGoalsMinimized ? 'Expandir Metas' : 'Minimizar Metas'}
                     aria-label={isGoalsMinimized ? 'Expandir Metas' : 'Minimizar Metas'}
-                    className="pressable w-6 h-6 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-500 flex items-center justify-center cursor-pointer shrink-0"
+                    aria-expanded={!isGoalsMinimized}
+                    className="pressable w-9 h-9 -ml-2 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-500 flex items-center justify-center cursor-pointer shrink-0"
                   >
                     {isGoalsMinimized ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
                   </button>
-                  <h2 className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
+                  <h2 className="text-sm font-bold text-zinc-900 dark:text-zinc-100 truncate">
                     Metas
                   </h2>
                   {!isFinanceLocked && financialGoals.length > 0 && !isGoalsMinimized && (
-                    <span className="text-[11px] text-zinc-500 dark:text-zinc-400 font-mono tabular-nums">
+                    <span className="text-[11px] text-zinc-500 dark:text-zinc-400 font-mono tabular-nums whitespace-nowrap shrink-0">
                       · {financialGoals.length} {financialGoals.length === 1 ? 'meta' : 'metas'}
                     </span>
                   )}
@@ -362,7 +452,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         hapticSelection();
                         setIsDepositingGoal((prev) => !prev);
                       }}
-                      className="pressable min-h-[34px] px-2.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                      className="pressable min-h-[36px] px-2.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
                     >
                       <Plus className="w-3 h-3" />
                       <span>Aportar</span>
@@ -392,7 +482,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         hapticSelection();
                         setCurrentTab('financas');
                       }}
-                      className="pressable w-full min-h-[48px] px-2.5 py-2 -mx-2.5 rounded-xl hover:bg-zinc-50 dark:hover:bg-zinc-800/50 flex items-center gap-3 text-left cursor-pointer"
+                      className="pressable w-[calc(100%+1.25rem)] min-h-[48px] px-2.5 py-2 -mx-2.5 rounded-xl hover:bg-zinc-50 dark:hover:bg-zinc-800/50 flex items-center gap-3 text-left cursor-pointer"
                     >
                       <div className="w-8 h-8 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
                         <Lock className="w-4 h-4" />
@@ -457,7 +547,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                             </label>
                           </form>
                         ) : (
-                          <div className="flex items-center justify-between gap-2 text-[11px] text-zinc-500 dark:text-zinc-400 font-mono tabular-nums">
+                          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[11px] text-zinc-500 dark:text-zinc-400 font-mono tabular-nums">
                             <span>
                               {goalStats.remaining === 0
                                 ? 'Meta batida!'
@@ -506,7 +596,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         hapticSelection();
                         setCurrentTab('financas');
                       }}
-                      className="pressable w-full min-h-[48px] px-2.5 py-2 -mx-2.5 rounded-xl hover:bg-zinc-50 dark:hover:bg-zinc-800/50 flex items-center gap-3 text-left cursor-pointer"
+                      className="pressable w-[calc(100%+1.25rem)] min-h-[48px] px-2.5 py-2 -mx-2.5 rounded-xl hover:bg-zinc-50 dark:hover:bg-zinc-800/50 flex items-center gap-3 text-left cursor-pointer"
                     >
                       <div className="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
                         <Target className="w-4 h-4" />

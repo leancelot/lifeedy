@@ -848,7 +848,7 @@ export const QuickCreateModal: React.FC<QuickCreateModalProps> = ({
                         }
                       }}
                       placeholder="Item (Enter para adicionar)"
-                      className="lifeedy-field flex-1 min-h-0 h-10 text-xs"
+                      className="lifeedy-field flex-1 min-w-0 min-h-0 h-10 text-xs"
                     />
                     <button
                       type="button"

@@ -216,7 +216,7 @@ export const BankCaptureConfigModal: React.FC<BankCaptureConfigModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in"
+      className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 animate-backdrop-in keyboard-modal-backdrop"
       onClick={onClose}
     >
       <div
@@ -224,7 +224,7 @@ export const BankCaptureConfigModal: React.FC<BankCaptureConfigModalProps> = ({
         aria-modal="true"
         aria-labelledby="bank-capture-config-title"
         onClick={(e) => e.stopPropagation()}
-        className="w-full sm:max-w-2xl bg-white dark:bg-zinc-900 rounded-t-3xl sm:rounded-3xl border border-zinc-200/80 dark:border-zinc-800 shadow-2xl max-h-[92vh] flex flex-col overflow-hidden"
+        className="w-full sm:max-w-2xl bg-white dark:bg-zinc-900 rounded-t-3xl sm:rounded-3xl border-t sm:border border-zinc-200/80 dark:border-zinc-800 shadow-2xl max-h-[90dvh] pb-[env(safe-area-inset-bottom,0px)] sm:pb-0 keyboard-modal-sheet animate-bottom-sheet flex flex-col overflow-hidden"
       >
         <div className="sm:hidden w-10 h-1 rounded-full bg-zinc-300 dark:bg-zinc-700 mx-auto mt-3 shrink-0" />
 

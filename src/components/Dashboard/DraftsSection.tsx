@@ -553,7 +553,7 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({ quickFocusToken = 
         />
 
         {composerMode === 'idle' ? (
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-0.5 sm:gap-1">
             <input
               type="text"
               value={quickText}
@@ -563,7 +563,7 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({ quickFocusToken = 
                 setComposerMode('text');
               }}
               placeholder="Anotar rascunho..."
-              className="flex-1 min-w-0 h-10 px-2.5 text-xs sm:text-sm bg-transparent text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none"
+              className="flex-1 min-w-0 h-10 px-2 sm:px-2.5 text-xs sm:text-sm bg-transparent text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none"
             />
             <button
               type="button"
@@ -573,7 +573,7 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({ quickFocusToken = 
               }}
               title="Nova lista concluível"
               aria-label="Nova lista"
-              className="pressable w-10 h-10 rounded-xl text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-indigo-600 dark:hover:text-indigo-400 flex items-center justify-center cursor-pointer shrink-0"
+              className="pressable w-9 h-9 sm:w-10 sm:h-10 rounded-xl text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-indigo-600 dark:hover:text-indigo-400 flex items-center justify-center cursor-pointer shrink-0"
             >
               <ListChecks className="w-4 h-4" />
             </button>
@@ -585,7 +585,7 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({ quickFocusToken = 
               }}
               title="Anexar imagem"
               aria-label="Anexar imagem"
-              className="pressable w-10 h-10 rounded-xl text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-amber-600 dark:hover:text-amber-400 flex items-center justify-center cursor-pointer shrink-0"
+              className="pressable w-9 h-9 sm:w-10 sm:h-10 rounded-xl text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-amber-600 dark:hover:text-amber-400 flex items-center justify-center cursor-pointer shrink-0"
             >
               <ImageIcon className="w-4 h-4" />
             </button>
@@ -594,10 +594,10 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({ quickFocusToken = 
               onClick={handleToggleQuickAudio}
               title={isQuickRecording ? 'Parar e salvar áudio' : 'Gravar áudio rápido'}
               aria-label={isQuickRecording ? 'Parar e salvar áudio' : 'Gravar áudio rápido'}
-              className={`pressable h-10 rounded-xl flex items-center justify-center gap-1 cursor-pointer shrink-0 ${
+              className={`pressable h-9 sm:h-10 rounded-xl flex items-center justify-center gap-1 cursor-pointer shrink-0 ${
                 isQuickRecording
                   ? 'px-2.5 bg-rose-600 text-white text-xs font-semibold'
-                  : 'w-10 text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-rose-600 dark:hover:text-rose-400'
+                  : 'w-9 sm:w-10 text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-rose-600 dark:hover:text-rose-400'
               }`}
             >
               {isQuickRecording ? (
@@ -616,7 +616,7 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({ quickFocusToken = 
               onClick={() => openEditor(null, 'text')}
               title="Abrir rascunho completo"
               aria-label="Abrir rascunho completo"
-              className="pressable w-10 h-10 rounded-xl text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-700 dark:hover:text-zinc-200 flex items-center justify-center cursor-pointer shrink-0"
+              className="pressable w-9 h-9 sm:w-10 sm:h-10 rounded-xl text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-700 dark:hover:text-zinc-200 flex items-center justify-center cursor-pointer shrink-0"
             >
               <Maximize2 className="w-3.5 h-3.5" />
             </button>
@@ -629,7 +629,7 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({ quickFocusToken = 
                 value={quickTitle}
                 onChange={(e) => setQuickTitle(e.target.value)}
                 placeholder="Título (opcional)"
-                className="lifeedy-field flex-1 min-h-0 h-9 px-2.5 text-xs sm:text-sm font-semibold"
+                className="lifeedy-field flex-1 min-w-0 min-h-0 h-9 px-2.5 text-xs sm:text-sm font-semibold"
               />
               <button
                 type="button"
@@ -714,7 +714,7 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({ quickFocusToken = 
                 value={quickTitle}
                 onChange={(e) => setQuickTitle(e.target.value)}
                 placeholder="Título da lista..."
-                className="lifeedy-field flex-1 min-h-0 h-9 px-2.5 text-xs sm:text-sm font-semibold"
+                className="lifeedy-field flex-1 min-w-0 min-h-0 h-9 px-2.5 text-xs sm:text-sm font-semibold"
               />
               <button
                 type="button"
@@ -741,7 +741,7 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({ quickFocusToken = 
                         setQuickListDraft((prev) => prev.filter((_, i) => i !== idx))
                       }
                       aria-label="Remover item"
-                      className="text-zinc-400 hover:text-rose-500 cursor-pointer"
+                      className="text-zinc-400 hover:text-rose-500 cursor-pointer shrink-0"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
@@ -764,7 +764,7 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({ quickFocusToken = 
                   }
                 }}
                 placeholder="Item da lista (Enter para adicionar)"
-                className="lifeedy-field flex-1 min-h-0 h-9 px-2.5 text-xs sm:text-sm"
+                className="lifeedy-field flex-1 min-w-0 min-h-0 h-9 px-2.5 text-xs sm:text-sm"
               />
               <button
                 type="button"
@@ -774,7 +774,7 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({ quickFocusToken = 
                   setQuickListInput('');
                 }}
                 aria-label="Adicionar item na lista"
-                className="pressable w-9 h-9 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 flex items-center justify-center cursor-pointer"
+                className="pressable w-9 h-9 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 flex items-center justify-center cursor-pointer shrink-0"
               >
                 <Plus className="w-4 h-4" />
               </button>
@@ -843,7 +843,7 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({ quickFocusToken = 
           )}
         </div>
       ) : (
-        <div className="space-y-2.5">
+        <div className="grid grid-cols-2 grid-flow-dense gap-2.5 items-stretch">
           {sortedDrafts.map((draft) => {
             const items = draft.checklistItems || [];
             const completedCount = items.filter((i) => i.completed).length;
@@ -851,15 +851,20 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({ quickFocusToken = 
             const images = draft.images || [];
             const audios = draft.audios || [];
             const inlineInputVal = cardItemInputs[draft.id] || '';
+            const isExpanded = Boolean(expandedDrafts[draft.id]);
 
             return (
               <article
                 key={draft.id}
                 onClick={() => {
+                  hapticSelection();
                   setExpandedDrafts((prev) => ({ ...prev, [draft.id]: !prev[draft.id] }));
                 }}
-                className={`p-3.5 rounded-2xl border shadow-[0_1px_2px_rgba(28,23,21,0.04)] space-y-2.5 transition-colors cursor-pointer ${
-                  expandedDrafts[draft.id] ? 'ring-1 ring-indigo-500/40 bg-indigo-50/10 dark:bg-indigo-950/20' : ''
+                aria-expanded={isExpanded}
+                className={`p-3 sm:p-3.5 rounded-2xl border shadow-[0_1px_2px_rgba(28,23,21,0.04)] flex flex-col gap-2 transition-colors cursor-pointer min-w-0 ${
+                  isExpanded
+                    ? 'col-span-2 ring-1 ring-indigo-500/40 border-indigo-300/80 dark:border-indigo-700/70'
+                    : 'col-span-1 hover:border-zinc-300 dark:hover:border-zinc-700'
                 } ${
                   draft.isPinned
                     ? 'bg-amber-50/45 dark:bg-amber-950/20 border-amber-200/80 dark:border-amber-800/50'
@@ -867,12 +872,12 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({ quickFocusToken = 
                 }`}
               >
                 {/* Cabeçalho do card */}
-                <div className="flex items-start justify-between gap-2">
+                <div className="flex items-start justify-between gap-1.5">
                   <div className="min-w-0 flex-1">
                     <h3 className="text-xs sm:text-sm font-bold text-zinc-900 dark:text-zinc-100 truncate">
                       {draft.title}
                     </h3>
-                    <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-zinc-400 font-mono tabular-nums">
+                    <div className="flex flex-wrap items-center gap-1 text-[10px] sm:text-[11px] text-zinc-400 font-mono tabular-nums">
                       <span>
                         {new Date(draft.updatedAt).toLocaleDateString('pt-BR', {
                           day: '2-digit',
@@ -904,13 +909,14 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({ quickFocusToken = 
 
                   <button
                     type="button"
-                    onClick={() => {
+                    onClick={(e) => {
+                      e.stopPropagation();
                       hapticSelection();
                       togglePinDraft(draft.id);
                     }}
                     title={draft.isPinned ? 'Desafixar' : 'Fixar no topo'}
                     aria-label={draft.isPinned ? 'Desafixar rascunho' : 'Fixar rascunho'}
-                    className={`pressable w-9 h-9 rounded-xl flex items-center justify-center shrink-0 cursor-pointer ${
+                    className={`pressable w-8 h-8 rounded-xl flex items-center justify-center shrink-0 cursor-pointer ${
                       draft.isPinned
                         ? 'text-amber-600 dark:text-amber-400 bg-amber-100/70 dark:bg-amber-950/50'
                         : 'text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'
@@ -933,159 +939,167 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({ quickFocusToken = 
                 {/* Texto */}
                 {draft.content && draft.content !== draft.title && (
                   <p className={`text-xs text-zinc-700 dark:text-zinc-300 whitespace-pre-wrap leading-relaxed ${
-                    !expandedDrafts[draft.id] ? 'line-clamp-2' : ''
+                    !isExpanded ? 'line-clamp-2' : ''
                   }`}>
                     {draft.content}
                   </p>
                 )}
 
-                {/* Checklist Interativo */}
-                {items.length > 0 && expandedDrafts[draft.id] && (
-                  <div className="space-y-0.5 pt-1">
-                    {items.map((item) => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => toggleDraftChecklistItem(draft.id, item.id)}
-                        className="w-full min-h-[36px] py-0.5 px-1.5 -mx-1.5 rounded-lg hover:bg-zinc-100/70 dark:hover:bg-zinc-800/60 flex items-center gap-2 text-left cursor-pointer transition-colors"
-                      >
-                        <span
-                          className={`w-4 h-4 rounded-sm flex items-center justify-center shrink-0 transition-colors border ${
-                            item.completed
-                              ? 'bg-emerald-600 border-emerald-600 text-white animate-check-pop'
-                              : 'border-zinc-300 dark:border-zinc-600'
-                          }`}
-                        >
-                          {item.completed && <Check className="w-2.5 h-2.5 stroke-[3]" />}
-                        </span>
-                        <span
-                          className={`text-xs leading-snug ${
-                            item.completed
-                              ? 'line-through text-zinc-400 dark:text-zinc-500'
-                              : 'text-zinc-800 dark:text-zinc-100'
-                          }`}
-                        >
-                          {item.text}
-                        </span>
-                      </button>
-                    ))}
+                {/* Conteúdo completo ao expandir */}
+                {isExpanded && (
+                  <>
+                    {/* Checklist Interativo */}
+                    {items.length > 0 && (
+                      <div className="space-y-0.5 pt-1" onClick={(e) => e.stopPropagation()}>
+                        {items.map((item) => (
+                          <button
+                            key={item.id}
+                            type="button"
+                            onClick={() => toggleDraftChecklistItem(draft.id, item.id)}
+                            className="w-[calc(100%+0.75rem)] min-h-[40px] py-1 px-1.5 -mx-1.5 rounded-lg hover:bg-zinc-100/70 dark:hover:bg-zinc-800/60 flex items-center gap-2 text-left cursor-pointer transition-colors"
+                          >
+                            <span
+                              className={`w-4 h-4 rounded-sm flex items-center justify-center shrink-0 transition-colors border ${
+                                item.completed
+                                  ? 'bg-emerald-600 border-emerald-600 text-white animate-check-pop'
+                                  : 'border-zinc-300 dark:border-zinc-600'
+                              }`}
+                            >
+                              {item.completed && <Check className="w-2.5 h-2.5 stroke-[3]" />}
+                            </span>
+                            <span
+                              className={`text-xs leading-snug ${
+                                item.completed
+                                  ? 'line-through text-zinc-400 dark:text-zinc-500'
+                                  : 'text-zinc-800 dark:text-zinc-100'
+                              }`}
+                            >
+                              {item.text}
+                            </span>
+                          </button>
+                        ))}
 
-                    <form
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        if (!inlineInputVal.trim()) return;
-                        addDraftChecklistItem(draft.id, inlineInputVal);
-                        setCardItemInputs((prev) => ({ ...prev, [draft.id]: '' }));
-                      }}
-                      className="flex items-center gap-1.5 pt-1"
+                        <form
+                          onSubmit={(e) => {
+                            e.preventDefault();
+                            if (!inlineInputVal.trim()) return;
+                            addDraftChecklistItem(draft.id, inlineInputVal);
+                            setCardItemInputs((prev) => ({ ...prev, [draft.id]: '' }));
+                          }}
+                          className="flex items-center gap-1.5 pt-1"
+                        >
+                          <input
+                            type="text"
+                            value={inlineInputVal}
+                            onChange={(e) =>
+                              setCardItemInputs((prev) => ({ ...prev, [draft.id]: e.target.value }))
+                            }
+                            placeholder="+ Item..."
+                            className="lifeedy-field flex-1 min-w-0 min-h-0 h-9 px-2.5 text-xs"
+                          />
+                          {inlineInputVal.trim() && (
+                            <button
+                              type="submit"
+                              aria-label="Adicionar item"
+                              className="pressable h-9 px-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer shrink-0"
+                            >
+                              <Plus className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </form>
+                      </div>
+                    )}
+
+                    {/* Miniaturas de Imagens */}
+                    {images.length > 0 && (
+                      <div className="grid grid-cols-3 gap-2" onClick={(e) => e.stopPropagation()}>
+                        {images.slice(0, 3).map((img) => (
+                          <button
+                            key={img.id}
+                            type="button"
+                            onClick={() =>
+                              setPreviewImage({ dataUrl: img.dataUrl, title: draft.title })
+                            }
+                            className="relative aspect-[4/3] rounded-xl overflow-hidden bg-zinc-100 dark:bg-zinc-800 ring-1 ring-black/5 dark:ring-white/10 cursor-pointer group"
+                          >
+                            <img
+                              src={img.dataUrl}
+                              alt={draft.title}
+                              referrerPolicy="no-referrer"
+                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-150"
+                            />
+                          </button>
+                        ))}
+                      </div>
+                    )}
+
+                    {/* Reprodutor de Áudio */}
+                    {audios.length > 0 && (
+                      <div className="space-y-1" onClick={(e) => e.stopPropagation()}>
+                        {audios.map((aud) => (
+                          <DraftAudioPlayer key={aud.id} audio={aud} />
+                        ))}
+                      </div>
+                    )}
+
+                    {/* Ações diretas compactas */}
+                    <div
+                      className="flex flex-wrap items-center gap-1.5 pt-1.5 border-t border-zinc-100 dark:border-zinc-800"
+                      onClick={(e) => e.stopPropagation()}
                     >
-                      <input
-                        type="text"
-                        value={inlineInputVal}
-                        onChange={(e) =>
-                          setCardItemInputs((prev) => ({ ...prev, [draft.id]: e.target.value }))
-                        }
-                        placeholder="+ Item..."
-                        className="lifeedy-field flex-1 min-h-0 h-8.5 px-2.5 text-xs"
-                      />
-                      {inlineInputVal.trim() && (
-                        <button
-                          type="submit"
-                          aria-label="Adicionar item"
-                          className="pressable h-8.5 px-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer"
-                        >
-                          <Plus className="w-3.5 h-3.5" />
-                        </button>
-                      )}
-                    </form>
-                  </div>
-                )}
-
-                {/* Miniaturas de Imagens */}
-                {images.length > 0 && (
-                  <div className="grid grid-cols-3 gap-2">
-                    {images.slice(0, 3).map((img) => (
                       <button
-                        key={img.id}
                         type="button"
-                        onClick={() =>
-                          setPreviewImage({ dataUrl: img.dataUrl, title: draft.title })
-                        }
-                        className="relative aspect-[4/3] rounded-xl overflow-hidden bg-zinc-100 dark:bg-zinc-800 ring-1 ring-black/5 dark:ring-white/10 cursor-pointer group"
+                        onClick={() => openEditor(draft, 'text')}
+                        className="pressable min-h-[36px] px-2.5 rounded-lg text-[11px] font-semibold text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
                       >
-                        <img
-                          src={img.dataUrl}
-                          alt={draft.title}
-                          referrerPolicy="no-referrer"
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-150"
-                        />
+                        <Edit3 className="w-3.5 h-3.5" />
+                        <span>Editar</span>
                       </button>
-                    ))}
-                  </div>
+
+                      <button
+                        type="button"
+                        onClick={() => convertDraftToTask(draft)}
+                        title="Transformar em tarefa"
+                        className="pressable min-h-[36px] px-2.5 rounded-lg text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                      >
+                        <CheckSquare className="w-3.5 h-3.5" />
+                        <span>Tarefa</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => openFinanceConversion(draft)}
+                        title="Lançar em Finanças"
+                        className="pressable min-h-[36px] px-2.5 rounded-lg text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                      >
+                        <DollarSign className="w-3.5 h-3.5" />
+                        <span>Gasto</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => openEventConversion(draft)}
+                        title="Agendar evento"
+                        className="pressable min-h-[36px] px-2.5 rounded-lg text-[11px] font-semibold text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                      >
+                        <CalendarPlus className="w-3.5 h-3.5" />
+                        <span>Evento</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          hapticSelection();
+                          deleteDraftNote(draft.id);
+                        }}
+                        aria-label={`Excluir ${draft.title}`}
+                        className="pressable ml-auto w-9 h-9 rounded-lg text-zinc-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 inline-flex items-center justify-center cursor-pointer shrink-0"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </>
                 )}
-
-                {/* Reprodutor de Áudio */}
-                {audios.length > 0 && (
-                  <div className="space-y-1">
-                    {audios.map((aud) => (
-                      <DraftAudioPlayer key={aud.id} audio={aud} />
-                    ))}
-                  </div>
-                )}
-
-                {/* Ações diretas compactas */}
-                <div className="flex flex-wrap items-center gap-1 pt-1.5 border-t border-zinc-100 dark:border-zinc-800">
-                  <button
-                    type="button"
-                    onClick={() => openEditor(draft, 'text')}
-                    className="pressable h-8 px-2 rounded-lg text-[11px] font-semibold text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
-                  >
-                    <Edit3 className="w-3.5 h-3.5" />
-                    <span>Editar</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => convertDraftToTask(draft)}
-                    title="Transformar em tarefa"
-                    className="pressable h-8 px-2 rounded-lg text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
-                  >
-                    <CheckSquare className="w-3.5 h-3.5" />
-                    <span>Tarefa</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => openFinanceConversion(draft)}
-                    title="Lançar em Finanças"
-                    className="pressable h-8 px-2 rounded-lg text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
-                  >
-                    <DollarSign className="w-3.5 h-3.5" />
-                    <span>Gasto</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => openEventConversion(draft)}
-                    title="Agendar evento"
-                    className="pressable h-8 px-2 rounded-lg text-[11px] font-semibold text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
-                  >
-                    <CalendarPlus className="w-3.5 h-3.5" />
-                    <span>Evento</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      hapticSelection();
-                      deleteDraftNote(draft.id);
-                    }}
-                    aria-label={`Excluir ${draft.title}`}
-                    className="pressable ml-auto w-8 h-8 rounded-lg text-zinc-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 inline-flex items-center justify-center cursor-pointer"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                </div>
               </article>
             );
           })}

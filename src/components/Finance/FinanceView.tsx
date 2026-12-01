@@ -22,7 +22,6 @@ import {
   MoreHorizontal,
   Pencil,
   PieChart as PieChartIcon,
-  PiggyBank,
   Plus,
   QrCode,
   ReceiptText,
@@ -34,8 +33,6 @@ import {
   Sparkles,
   Target,
   Trash2,
-  TrendingDown,
-  TrendingUp,
   X,
 } from 'lucide-react';
 import { useFinance } from '../../context/AppContext';
@@ -390,10 +387,6 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
     .reduce((sum, tx) => sum + tx.amount, 0);
 
   const balance = totalIncome - totalExpense;
-  const savingsRate =
-    totalIncome > 0
-      ? Math.max(0, Math.round(((totalIncome - totalExpense) / totalIncome) * 100))
-      : 0;
 
   const fixedExpenses = effectiveMonthlyTransactions
     .filter((tx) => tx.type === 'despesa' && tx.recurring)
@@ -1022,82 +1015,8 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
             </div>
           )}
 
-          {/* Actionable KPI Cards - 2 cols on mobile, 4 cols on desktop */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
-            {/* Saldo -> Abre extrato completo */}
-            <div
-              onClick={() => {
-                hapticSelection();
-                setCategoryFilter(null);
-                setFilterType('all');
-                setActiveSubTab('lancamentos');
-              }}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  setCategoryFilter(null);
-                  setFilterType('all');
-                  setActiveSubTab('lancamentos');
-                }
-              }}
-              className="pressable bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 hover:border-indigo-400 dark:hover:border-indigo-600 rounded-2xl p-3.5 cursor-pointer flex flex-col justify-between gap-2"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">
-                  Saldo
-                </span>
-                <DollarSign
-                  className={`w-4 h-4 shrink-0 ${
-                    balance >= 0 ? 'text-emerald-600' : 'text-rose-600'
-                  }`}
-                />
-              </div>
-              <div
-                className={`text-lg sm:text-xl font-bold tracking-tight truncate font-mono tabular-nums ${
-                  balance >= 0
-                    ? 'text-zinc-900 dark:text-zinc-100'
-                    : 'text-rose-600 dark:text-rose-400'
-                }`}
-              >
-                {formatMoney(balance)}
-              </div>
-              {recurringSummary.pendingTotal > 0 ? (
-                <div className="flex items-center justify-between gap-1 text-[11px] font-mono tabular-nums">
-                  <span
-                    className={`font-semibold truncate ${
-                      projectedBalance >= 0
-                        ? 'text-emerald-600 dark:text-emerald-400'
-                        : 'text-rose-600 dark:text-rose-400'
-                    }`}
-                  >
-                    Prev: {formatMoney(projectedBalance)}
-                  </span>
-                  <span className="text-indigo-600 dark:text-indigo-400 font-sans font-semibold shrink-0">
-                    Extrato →
-                  </span>
-                </div>
-              ) : (
-                <div className="flex items-center justify-between gap-1 text-[11px]">
-                  {balance >= 0 ? (
-                    <span className="text-emerald-600 dark:text-emerald-400 font-semibold inline-flex items-center gap-0.5">
-                      <TrendingUp className="w-3 h-3" />
-                      Superávit
-                    </span>
-                  ) : (
-                    <span className="text-rose-600 dark:text-rose-400 font-semibold inline-flex items-center gap-0.5">
-                      <TrendingDown className="w-3 h-3" />
-                      Déficit
-                    </span>
-                  )}
-                  <span className="text-indigo-600 dark:text-indigo-400 font-semibold">
-                    Ver extrato →
-                  </span>
-                </div>
-              )}
-            </div>
-
+          {/* Actionable KPI Cards - Receitas e Despesas */}
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
             {/* Receitas -> Filtra receitas + botão rápido + Receita */}
             <div
               onClick={() => {
@@ -1116,10 +1035,10 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
                   setActiveSubTab('lancamentos');
                 }
               }}
-              className="pressable bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 hover:border-emerald-400 dark:hover:border-emerald-600 rounded-2xl p-3.5 cursor-pointer flex flex-col justify-between gap-2"
+              className="pressable min-w-0 bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 hover:border-emerald-400 dark:hover:border-emerald-600 rounded-2xl p-3 sm:p-3.5 cursor-pointer flex flex-col justify-between gap-2"
             >
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">
+              <div className="flex items-center justify-between gap-1.5">
+                <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 min-w-0 truncate">
                   Receitas
                 </span>
                 <button
@@ -1131,7 +1050,7 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
                   }}
                   title="Adicionar nova receita"
                   aria-label="Adicionar receita"
-                  className="pressable h-7 px-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-[11px] font-semibold inline-flex items-center gap-0.5 cursor-pointer whitespace-nowrap"
+                  className="pressable h-7 px-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-[11px] font-semibold inline-flex items-center gap-0.5 cursor-pointer whitespace-nowrap shrink-0"
                 >
                   <Plus className="w-3 h-3" />
                   <span>Entrada</span>
@@ -1141,8 +1060,8 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
                 {formatMoney(totalIncome)}
               </div>
               <div className="flex items-center justify-between text-[11px] text-zinc-500 dark:text-zinc-400 font-mono tabular-nums">
-                <span>{effectiveMonthlyTransactions.filter((t) => t.type === 'receita').length} entrada(s)</span>
-                <ArrowUpRight className="w-3.5 h-3.5 text-emerald-500" />
+                <span className="truncate">{effectiveMonthlyTransactions.filter((t) => t.type === 'receita').length} entrada(s)</span>
+                <ArrowUpRight className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
               </div>
             </div>
 
@@ -1164,10 +1083,10 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
                   setActiveSubTab('lancamentos');
                 }
               }}
-              className="pressable bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 hover:border-rose-400 dark:hover:border-rose-600 rounded-2xl p-3.5 cursor-pointer flex flex-col justify-between gap-2"
+              className="pressable min-w-0 bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 hover:border-rose-400 dark:hover:border-rose-600 rounded-2xl p-3 sm:p-3.5 cursor-pointer flex flex-col justify-between gap-2"
             >
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">
+              <div className="flex items-center justify-between gap-1.5">
+                <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 min-w-0 truncate">
                   Despesas
                 </span>
                 <button
@@ -1179,7 +1098,7 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
                   }}
                   title="Adicionar nova despesa"
                   aria-label="Adicionar despesa"
-                  className="pressable h-7 px-2 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/60 text-[11px] font-semibold inline-flex items-center gap-0.5 cursor-pointer whitespace-nowrap"
+                  className="pressable h-7 px-2 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/60 text-[11px] font-semibold inline-flex items-center gap-0.5 cursor-pointer whitespace-nowrap shrink-0"
                 >
                   <Plus className="w-3 h-3" />
                   <span>Gasto</span>
@@ -1189,62 +1108,9 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
                 {formatMoney(totalExpense)}
               </div>
               <div className="text-[11px] text-zinc-400 flex items-center gap-1.5 truncate font-mono tabular-nums">
-                <span>Fix: {formatMoney(fixedExpenses)}</span>
+                <span className="truncate">Fix: {formatMoney(fixedExpenses)}</span>
                 <span aria-hidden="true">·</span>
-                <span>Var: {formatMoney(variableExpenses)}</span>
-              </div>
-            </div>
-
-            {/* Poupança -> Abre Metas ou aporta sobra na meta */}
-            <div
-              onClick={() => {
-                hapticSelection();
-                setActiveSubTab('metas');
-              }}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  setActiveSubTab('metas');
-                }
-              }}
-              className="pressable bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 hover:border-indigo-400 dark:hover:border-indigo-600 rounded-2xl p-3.5 cursor-pointer flex flex-col justify-between gap-2"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">
-                  Poupança
-                </span>
-                {balance > 0 && financialGoals.length > 0 ? (
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      const firstGoal = financialGoals[0];
-                      setAddingToGoal({ id: firstGoal.id, title: firstGoal.title });
-                      setAddGoalAmount(balance.toFixed(2));
-                    }}
-                    className="pressable h-7 px-2 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 text-[11px] font-semibold cursor-pointer whitespace-nowrap"
-                  >
-                    Guardar sobra
-                  </button>
-                ) : (
-                  <PiggyBank className="w-4 h-4 text-indigo-500 shrink-0" />
-                )}
-              </div>
-              <div className="flex items-baseline justify-between gap-2">
-                <span className="text-lg sm:text-xl font-bold tracking-tight text-indigo-600 dark:text-indigo-400 font-mono tabular-nums">
-                  {savingsRate}%
-                </span>
-                <span className="text-[11px] text-zinc-500 dark:text-zinc-400 font-mono tabular-nums truncate">
-                  {balance > 0 ? formatMoney(balance) : 'Ir para metas →'}
-                </span>
-              </div>
-              <div className="w-full bg-zinc-100 dark:bg-zinc-800 h-1.5 rounded-full overflow-hidden">
-                <div
-                  className="bg-indigo-600 h-full rounded-full transition-all"
-                  style={{ width: `${Math.min(100, savingsRate)}%` }}
-                />
+                <span className="truncate">Var: {formatMoney(variableExpenses)}</span>
               </div>
             </div>
           </div>
@@ -1522,7 +1388,7 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
                             </div>
                           </div>
 
-                          <div className="flex items-baseline justify-between text-[11px] text-zinc-500 font-mono tabular-nums">
+                          <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 text-[11px] text-zinc-500 font-mono tabular-nums">
                             <span className="font-semibold text-zinc-900 dark:text-zinc-100">
                               {formatMoney(spent)} / {formatMoney(limit)}
                             </span>
@@ -2090,10 +1956,10 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
       {activeSubTab === 'metas' && (
         <div className="space-y-4 animate-tab-enter">
           <div className="bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 space-y-4">
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2 min-w-0">
                 <Target className="w-4 h-4 text-indigo-600 shrink-0" />
-                <div>
+                <div className="min-w-0">
                   <h3 className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
                     Metas Financeiras
                   </h3>
@@ -2195,7 +2061,7 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
                           </div>
                         </div>
 
-                        <div className="flex items-baseline justify-between gap-2 text-xs font-mono tabular-nums">
+                        <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 text-xs font-mono tabular-nums">
                           <span className="text-sm font-bold text-indigo-600 dark:text-indigo-400">
                             {formatMoney(goal.currentAmount)}
                           </span>

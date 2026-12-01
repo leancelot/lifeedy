@@ -52,6 +52,7 @@ export const AIAssistantModal: React.FC<AIAssistantModalProps> = ({ isOpen, onCl
   const [inputText, setInputText] = useState('');
   const [isListening, setIsListening] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
+  const [voiceError, setVoiceError] = useState<string | null>(null);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<any>(null);
@@ -71,6 +72,7 @@ export const AIAssistantModal: React.FC<AIAssistantModalProps> = ({ isOpen, onCl
 
   useEffect(() => {
     if (isOpen) {
+      setVoiceError(null);
       messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     }
   }, [isOpen, messages]);
@@ -107,9 +109,10 @@ export const AIAssistantModal: React.FC<AIAssistantModalProps> = ({ isOpen, onCl
   }, []);
 
   const toggleListening = () => {
+    setVoiceError(null);
     if (!recognitionRef.current) {
       hapticWarning();
-      alert('Reconhecimento de voz não suportado neste navegador.');
+      setVoiceError('Reconhecimento de voz não suportado neste navegador.');
       return;
     }
 
@@ -174,7 +177,7 @@ export const AIAssistantModal: React.FC<AIAssistantModalProps> = ({ isOpen, onCl
           m.id === msgId
             ? {
                 ...m,
-                text: `${m.text}\n\n✅ Lançamento efetuado com sucesso em Finanças!`,
+                text: `${m.text}\n\nLançamento efetuado com sucesso em Finanças.`,
                 actionPayload: undefined,
               }
             : m
@@ -187,7 +190,7 @@ export const AIAssistantModal: React.FC<AIAssistantModalProps> = ({ isOpen, onCl
           m.id === msgId
             ? {
                 ...m,
-                text: `${m.text}\n\n✅ Tarefa criada com sucesso na sua Agenda!`,
+                text: `${m.text}\n\nTarefa criada com sucesso na sua Agenda.`,
                 actionPayload: undefined,
               }
             : m
@@ -212,45 +215,62 @@ export const AIAssistantModal: React.FC<AIAssistantModalProps> = ({ isOpen, onCl
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in">
-      <div className="bg-white dark:bg-zinc-900 w-full sm:max-w-xl h-[88vh] sm:h-[620px] rounded-t-3xl sm:rounded-3xl border border-zinc-200 dark:border-zinc-800 shadow-2xl flex flex-col overflow-hidden animate-sheet-up">
+    <div
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 animate-backdrop-in keyboard-modal-backdrop"
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="ai-assistant-title"
+        className="bg-white dark:bg-zinc-900 w-full sm:max-w-xl h-[88dvh] sm:h-[620px] rounded-t-3xl sm:rounded-3xl border-t sm:border border-zinc-200 dark:border-zinc-800 shadow-2xl flex flex-col overflow-hidden keyboard-modal-sheet animate-bottom-sheet"
+      >
+        <div className="sm:hidden w-10 h-1 rounded-full bg-zinc-300 dark:bg-zinc-700 mx-auto mt-3 shrink-0" />
+
         {/* Header */}
-        <div className="px-5 py-4 border-b border-zinc-200/80 dark:border-zinc-800 flex items-center justify-between bg-zinc-50/80 dark:bg-zinc-900/80 shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-md shadow-indigo-600/30">
+        <div className="px-4 sm:px-5 py-3.5 border-b border-zinc-200/80 dark:border-zinc-800 flex items-center justify-between gap-2 bg-zinc-50/80 dark:bg-zinc-900/80 shrink-0">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-md shadow-indigo-600/25 shrink-0">
               <Sparkles className="w-5 h-5" />
             </div>
-            <div>
-              <h2 className="text-base font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-                <span>Lifeedy Copilot</span>
-                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 border border-emerald-200/50 dark:border-emerald-800/50">
-                  100% Gratuito
-                </span>
+            <div className="min-w-0">
+              <h2
+                id="ai-assistant-title"
+                className="text-base font-bold text-zinc-900 dark:text-zinc-100 truncate"
+              >
+                Lifeedy Copilot
               </h2>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                IA local inteligente para finanças e tarefas
+              <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate">
+                Assistente local para finanças e agenda
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1 shrink-0">
             <button
+              type="button"
               onClick={clearChatHistory}
               title="Limpar conversa"
-              className="p-2 rounded-xl text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer transition-colors"
+              aria-label="Limpar conversa"
+              className="pressable w-10 h-10 rounded-full text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-center cursor-pointer transition-colors"
             >
               <Trash2 className="w-4 h-4" />
             </button>
             <button
+              type="button"
               onClick={onClose}
-              className="p-2 rounded-xl text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer transition-colors"
+              title="Fechar assistente"
+              aria-label="Fechar assistente"
+              className="pressable w-10 h-10 rounded-full text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-center cursor-pointer transition-colors"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
         </div>
 
-        {/* Quick Suggestion Pills */}
+        {/* Quick Suggestions */}
         <div className="px-4 py-2.5 bg-zinc-100/70 dark:bg-zinc-800/40 border-b border-zinc-200/60 dark:border-zinc-800 flex items-center gap-2 overflow-x-auto shrink-0 no-scrollbar">
           {[
             'Qual meu saldo?',
@@ -260,8 +280,9 @@ export const AIAssistantModal: React.FC<AIAssistantModalProps> = ({ isOpen, onCl
           ].map((pill) => (
             <button
               key={pill}
+              type="button"
               onClick={() => handleSendMessage(pill)}
-              className="px-3 py-1.5 rounded-xl bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:border-indigo-500 hover:text-indigo-600 dark:hover:text-indigo-400 shrink-0 cursor-pointer transition-colors shadow-2xs"
+              className="pressable min-h-[34px] px-3 py-1.5 rounded-xl bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:border-indigo-500 hover:text-indigo-600 dark:hover:text-indigo-400 shrink-0 cursor-pointer transition-colors shadow-2xs whitespace-nowrap"
             >
               {pill}
             </button>
@@ -275,7 +296,7 @@ export const AIAssistantModal: React.FC<AIAssistantModalProps> = ({ isOpen, onCl
             return (
               <div
                 key={msg.id}
-                className={`flex items-start gap-3 ${isUser ? 'flex-row-reverse' : ''}`}
+                className={`flex items-start gap-2.5 sm:gap-3 ${isUser ? 'flex-row-reverse' : ''}`}
               >
                 <div
                   className={`w-8 h-8 rounded-xl shrink-0 flex items-center justify-center text-xs font-bold ${
@@ -288,7 +309,7 @@ export const AIAssistantModal: React.FC<AIAssistantModalProps> = ({ isOpen, onCl
                 </div>
 
                 <div
-                  className={`max-w-[82%] sm:max-w-md rounded-2xl px-4 py-3 text-xs sm:text-sm leading-relaxed ${
+                  className={`max-w-[82%] sm:max-w-md rounded-2xl px-3.5 sm:px-4 py-3 text-xs sm:text-sm leading-relaxed ${
                     isUser
                       ? 'bg-indigo-600 text-white rounded-tr-xs shadow-sm'
                       : 'bg-zinc-100 dark:bg-zinc-800/80 text-zinc-900 dark:text-zinc-100 rounded-tl-xs border border-zinc-200/60 dark:border-zinc-700/60'
@@ -297,15 +318,16 @@ export const AIAssistantModal: React.FC<AIAssistantModalProps> = ({ isOpen, onCl
                   <p className="whitespace-pre-wrap break-words">{msg.text}</p>
 
                   {msg.actionPayload && (
-                    <div className="mt-3 pt-3 border-t border-zinc-200/80 dark:border-zinc-700/80 flex items-center justify-between gap-3">
+                    <div className="mt-3 pt-3 border-t border-zinc-200/80 dark:border-zinc-700/80 flex flex-wrap items-center justify-between gap-2">
                       <span className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">
                         {msg.actionPayload.type === 'transaction'
                           ? 'Gerenciar Lançamento'
                           : 'Adicionar à Agenda'}
                       </span>
                       <button
+                        type="button"
                         onClick={() => handleExecuteAction(msg.id, msg.actionPayload)}
-                        className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs cursor-pointer transition-colors"
+                        className="pressable min-h-[36px] px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs cursor-pointer transition-colors whitespace-nowrap shrink-0"
                       >
                         <Check className="w-3.5 h-3.5" />
                         <span>Confirmar no App</span>
@@ -314,8 +336,8 @@ export const AIAssistantModal: React.FC<AIAssistantModalProps> = ({ isOpen, onCl
                   )}
 
                   <span
-                    className={`block mt-1.5 text-[10px] ${
-                      isUser ? 'text-indigo-200 text-right' : 'text-zinc-400'
+                    className={`block mt-1.5 text-[10px] font-mono tabular-nums ${
+                      isUser ? 'text-indigo-100/90 text-right' : 'text-zinc-400'
                     }`}
                   >
                     {new Date(msg.timestamp).toLocaleTimeString('pt-BR', {
@@ -329,7 +351,7 @@ export const AIAssistantModal: React.FC<AIAssistantModalProps> = ({ isOpen, onCl
           })}
 
           {isTyping && (
-            <div className="flex items-start gap-3">
+            <div className="flex items-start gap-2.5 sm:gap-3">
               <div className="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0">
                 <Bot className="w-4 h-4" />
               </div>
@@ -351,7 +373,21 @@ export const AIAssistantModal: React.FC<AIAssistantModalProps> = ({ isOpen, onCl
         </div>
 
         {/* Input Bar */}
-        <div className="p-3 sm:p-4 bg-white dark:bg-zinc-900 border-t border-zinc-200/80 dark:border-zinc-800 shrink-0">
+        <div className="p-3 sm:p-4 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] sm:pb-4 bg-white dark:bg-zinc-900 border-t border-zinc-200/80 dark:border-zinc-800 shrink-0 space-y-2">
+          {voiceError && (
+            <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 text-xs text-amber-800 dark:text-amber-200">
+              <span>{voiceError}</span>
+              <button
+                type="button"
+                onClick={() => setVoiceError(null)}
+                aria-label="Fechar aviso"
+                className="text-amber-600 dark:text-amber-300 hover:opacity-80 cursor-pointer shrink-0"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
+
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -363,7 +399,8 @@ export const AIAssistantModal: React.FC<AIAssistantModalProps> = ({ isOpen, onCl
               type="button"
               onClick={toggleListening}
               title="Falar por voz"
-              className={`p-3 rounded-2xl border transition-colors cursor-pointer ${
+              aria-label={isListening ? 'Parar ditado por voz' : 'Falar por voz'}
+              className={`pressable w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
                 isListening
                   ? 'bg-rose-500 border-rose-600 text-white animate-pulse'
                   : 'bg-zinc-100 dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700'
@@ -377,13 +414,15 @@ export const AIAssistantModal: React.FC<AIAssistantModalProps> = ({ isOpen, onCl
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
               placeholder={isListening ? 'Ouvindo sua voz...' : 'Digite seu comando ou dúvida...'}
-              className="flex-1 min-h-[46px] px-4 rounded-2xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-sm text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+              aria-label="Mensagem para o assistente"
+              className="flex-1 min-w-0 min-h-[44px] px-4 rounded-2xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-sm text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
             />
 
             <button
               type="submit"
               disabled={!inputText.trim()}
-              className="p-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition-colors shadow-sm flex items-center justify-center"
+              aria-label="Enviar mensagem"
+              className="pressable w-11 h-11 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition-colors shadow-sm flex items-center justify-center shrink-0"
             >
               <Send className="w-5 h-5" />
             </button>

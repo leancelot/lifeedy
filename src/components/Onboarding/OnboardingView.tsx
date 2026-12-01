@@ -254,7 +254,7 @@ export const OnboardingView: React.FC = () => {
                         value={serverUrlDraft}
                         onChange={(e) => setServerUrlDraft(e.target.value)}
                         placeholder="https://seu-app.run.app"
-                        className="lifeedy-field flex-1 min-h-0 h-10 px-3 text-xs font-mono"
+                        className="lifeedy-field flex-1 min-w-0 min-h-0 h-10 px-3 text-xs font-mono"
                       />
                       <button
                         type="button"

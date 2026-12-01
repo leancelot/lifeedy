@@ -652,7 +652,7 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
                     value={nameDraft}
                     onChange={(e) => setNameDraft(e.target.value)}
                     placeholder="Seu nome"
-                    className="lifeedy-field flex-1"
+                    className="lifeedy-field flex-1 min-w-0"
                   />
                   <button
                     type="submit"
@@ -1990,7 +1990,7 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
                         value={serverUrlDraft}
                         onChange={(e) => setServerUrlDraft(e.target.value)}
                         placeholder="https://seu-app.run.app"
-                        className="lifeedy-field flex-1 min-h-0 h-10 px-3 text-xs font-mono"
+                        className="lifeedy-field flex-1 min-w-0 min-h-0 h-10 px-3 text-xs font-mono"
                       />
                       <button
                         type="submit"
