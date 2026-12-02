@@ -149,7 +149,7 @@ export const DiagnosticsAndPermissionsSection: React.FC<DiagnosticsAndPermission
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `Lifeedy_Diagnostico_${formatLocalDateIso()}.txt`;
+    link.download = `Livedia_Diagnostico_${formatLocalDateIso()}.txt`;
     link.click();
     URL.revokeObjectURL(url);
     setDiagMessage('Arquivo de diagnóstico exportado com segurança (sem dados sensíveis).');
@@ -219,12 +219,12 @@ export const DiagnosticsAndPermissionsSection: React.FC<DiagnosticsAndPermission
 
   return (
     <section
-      className={`${mode === 'all' ? 'pt-4 border-t border-zinc-100 dark:border-zinc-800 ' : ''}space-y-3`}
+      className={`${mode === 'all' ? 'pt-4 border-t border-[#EFE9DF] dark:border-[#241E1B] ' : ''}space-y-3`}
     >
       {showPermissions && (
         <>
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">
+            <span className="text-xs font-semibold text-[#5C534E] dark:text-[#AFA69F]">
               {nativeAndroid ? 'Permissões do Android' : 'Permissões do navegador'}
             </span>
             {nativeAndroid && (
@@ -234,7 +234,7 @@ export const DiagnosticsAndPermissionsSection: React.FC<DiagnosticsAndPermission
                   hapticSelection();
                   void refreshAndroidPermissions();
                 }}
-                className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 inline-flex items-center gap-1 cursor-pointer min-h-[32px] px-1.5"
+                className="text-xs font-semibold text-[#A9442E] dark:text-[#E07A5F] inline-flex items-center gap-1 cursor-pointer min-h-[32px] px-1.5"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
                 <span>Atualizar</span>
@@ -242,235 +242,242 @@ export const DiagnosticsAndPermissionsSection: React.FC<DiagnosticsAndPermission
             )}
           </div>
 
-          {/* Permissões Android & Canal de Notificações */}
-          <div className="p-3.5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 space-y-2.5">
-        {/* 1. Notificações */}
-        <div className="flex items-center justify-between gap-2.5">
-          <div className="flex items-center gap-2 min-w-0">
-            <BellRing
-              className={`w-4 h-4 shrink-0 ${
-                notificationsGranted ? 'text-emerald-500' : 'text-amber-500'
-              }`}
-            />
-            <div className="min-w-0">
-              <span className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 block">
-                Notificações · {notificationsGranted ? 'Permitidas' : 'Bloqueadas'}
-              </span>
-              <span className="text-[11px] text-zinc-500 dark:text-zinc-400 block truncate">
-                Canais separados de tarefas e finanças
-              </span>
-            </div>
-          </div>
-          {!notificationsGranted && (
-            <button
-              type="button"
-              onClick={() => {
-                if (nativeAndroid && notificationPermission === 'denied') {
-                  void openAndroidSettings('notifications');
-                } else {
-                  void enableNotifications().then((ok) => {
-                    if (!ok && nativeAndroid) {
+          <div className="p-3.5 rounded-2xl border border-[#E5DEC9] dark:border-[#2C2522] bg-[#FFFFFF] dark:bg-[#191513] space-y-2.5">
+            {/* 1. Notificações */}
+            <div className="flex items-center justify-between gap-2.5">
+              <div className="flex items-center gap-2 min-w-0">
+                <BellRing
+                  className={`w-4 h-4 shrink-0 ${
+                    notificationsGranted
+                      ? 'text-[#246A49] dark:text-[#4AA878]'
+                      : 'text-[#B46914] dark:text-[#E0A148]'
+                  }`}
+                />
+                <div className="min-w-0">
+                  <span className="text-xs font-semibold text-[#1D1816] dark:text-[#F5EFE6] block">
+                    Notificações · {notificationsGranted ? 'Permitidas' : 'Bloqueadas'}
+                  </span>
+                  <span className="text-[11px] text-[#5C534E] dark:text-[#AFA69F] block truncate">
+                    Canais separados de tarefas e finanças
+                  </span>
+                </div>
+              </div>
+              {!notificationsGranted && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (nativeAndroid && notificationPermission === 'denied') {
                       void openAndroidSettings('notifications');
+                    } else {
+                      void enableNotifications().then((ok) => {
+                        if (!ok && nativeAndroid) {
+                          void openAndroidSettings('notifications');
+                        }
+                      });
                     }
-                  });
-                }
-              }}
-              className="pressable min-h-[34px] px-2.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-semibold shrink-0 cursor-pointer"
-            >
-              {nativeAndroid ? 'Abrir config.' : 'Permitir'}
-            </button>
-          )}
-        </div>
+                  }}
+                  className="pressable min-h-[36px] px-2.5 rounded-lg bg-[#B46914] hover:bg-[#99570E] dark:bg-[#E0A148] dark:text-[#13100E] text-white text-[11px] font-semibold shrink-0 cursor-pointer"
+                >
+                  {nativeAndroid ? 'Abrir config.' : 'Permitir'}
+                </button>
+              )}
+            </div>
 
-        {/* 2. Alarmes Exatos (Android 12+) */}
-        {nativeAndroid && (
-          <div className="flex items-center justify-between gap-2.5 pt-2 border-t border-zinc-100 dark:border-zinc-800/80">
-            <div className="flex items-center gap-2 min-w-0">
-              <Clock
-                className={`w-4 h-4 shrink-0 ${
-                  exactAlarmsGranted ? 'text-emerald-500' : 'text-amber-500'
-                }`}
-              />
-              <div className="min-w-0">
-                <span className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 block">
-                  Alarmes em 2º plano · {exactAlarmsGranted ? 'Ativos' : 'Restritos'}
-                </span>
-                <span className="text-[11px] text-zinc-500 dark:text-zinc-400 block truncate">
-                  Garante lembretes na hora exata com tela apagada
-                </span>
+            {/* 2. Alarmes Exatos (Android 12+) */}
+            {nativeAndroid && (
+              <div className="flex items-center justify-between gap-2.5 pt-2 border-t border-[#EFE9DF] dark:border-[#241E1B]">
+                <div className="flex items-center gap-2 min-w-0">
+                  <Clock
+                    className={`w-4 h-4 shrink-0 ${
+                      exactAlarmsGranted
+                        ? 'text-[#246A49] dark:text-[#4AA878]'
+                        : 'text-[#B46914] dark:text-[#E0A148]'
+                    }`}
+                  />
+                  <div className="min-w-0">
+                    <span className="text-xs font-semibold text-[#1D1816] dark:text-[#F5EFE6] block">
+                      Alarmes em 2º plano · {exactAlarmsGranted ? 'Ativos' : 'Restritos'}
+                    </span>
+                    <span className="text-[11px] text-[#5C534E] dark:text-[#AFA69F] block truncate">
+                      Garante lembretes na hora exata com tela apagada
+                    </span>
+                  </div>
+                </div>
+                {!exactAlarmsGranted && (
+                  <button
+                    type="button"
+                    onClick={() => void openAndroidSettings('exactAlarms')}
+                    className="pressable min-h-[36px] px-2.5 rounded-lg bg-[#B46914] hover:bg-[#99570E] dark:bg-[#E0A148] dark:text-[#13100E] text-white text-[11px] font-semibold shrink-0 cursor-pointer"
+                  >
+                    Abrir config.
+                  </button>
+                )}
               </div>
-            </div>
-            {!exactAlarmsGranted && (
-              <button
-                type="button"
-                onClick={() => void openAndroidSettings('exactAlarms')}
-                className="pressable min-h-[34px] px-2.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-semibold shrink-0 cursor-pointer"
-              >
-                Abrir config.
-              </button>
             )}
-          </div>
-        )}
 
-        {/* 3. Microfone (Notas de voz nos rascunhos) */}
-        <div className="flex items-center justify-between gap-2.5 pt-2 border-t border-zinc-100 dark:border-zinc-800/80">
-          <div className="flex items-center gap-2 min-w-0">
-            <Mic
-              className={`w-4 h-4 shrink-0 ${
-                microphoneGranted ? 'text-emerald-500' : 'text-amber-500'
-              }`}
-            />
-            <div className="min-w-0">
-              <span className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 block">
-                Microfone · {microphoneStatusLabel}
-              </span>
-              <span className="text-[11px] text-zinc-500 dark:text-zinc-400 block truncate">
-                Gravação de notas de voz nos rascunhos
-              </span>
-            </div>
-          </div>
-          {!microphoneGranted && (
-            <button
-              type="button"
-              disabled={requestingMedia === 'microphone'}
-              onClick={() => void handleRequestMediaAccess('microphone')}
-              className="pressable min-h-[34px] px-2.5 rounded-lg bg-amber-600 hover:bg-amber-700 disabled:opacity-50 text-white text-[11px] font-semibold shrink-0 cursor-pointer"
-            >
-              {requestingMedia === 'microphone' ? 'Pedindo...' : 'Permitir'}
-            </button>
-          )}
-        </div>
-
-        {/* 4. Câmera (Notas fiscais e anexos de foto) */}
-        <div className="flex items-center justify-between gap-2.5 pt-2 border-t border-zinc-100 dark:border-zinc-800/80">
-          <div className="flex items-center gap-2 min-w-0">
-            <Camera
-              className={`w-4 h-4 shrink-0 ${
-                cameraGranted ? 'text-emerald-500' : 'text-zinc-400'
-              }`}
-            />
-            <div className="min-w-0">
-              <span className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 block">
-                Câmera · {cameraStatusLabel}
-              </span>
-              <span className="text-[11px] text-zinc-500 dark:text-zinc-400 block truncate">
-                Fotos diretas de notas fiscais e anexos
-              </span>
-            </div>
-          </div>
-          {!cameraGranted && (
-            <button
-              type="button"
-              disabled={requestingMedia === 'camera'}
-              onClick={() => void handleRequestMediaAccess('camera')}
-              className="pressable min-h-[34px] px-2.5 rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 disabled:opacity-50 text-zinc-700 dark:text-zinc-200 text-[11px] font-semibold shrink-0 cursor-pointer"
-            >
-              {requestingMedia === 'camera' ? 'Pedindo...' : 'Permitir'}
-            </button>
-          )}
-        </div>
-
-        {/* 3. Leitura Bancária */}
-        {nativeAndroid && (
-          <div className="flex items-center justify-between gap-2.5 pt-2 border-t border-zinc-100 dark:border-zinc-800/80">
-            <div className="flex items-center gap-2 min-w-0">
-              <ShieldCheck
-                className={`w-4 h-4 shrink-0 ${
-                  bankListenerGranted ? 'text-emerald-500' : 'text-zinc-400'
-                }`}
-              />
-              <div className="min-w-0">
-                <span className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 block">
-                  Leitor bancário · {bankListenerGranted ? 'Ativo' : 'Desativado'}
-                </span>
-                <span className="text-[11px] text-zinc-500 dark:text-zinc-400 block truncate">
-                  Captura opcional de alertas de bancos
-                </span>
+            {/* 3. Microfone */}
+            <div className="flex items-center justify-between gap-2.5 pt-2 border-t border-[#EFE9DF] dark:border-[#241E1B]">
+              <div className="flex items-center gap-2 min-w-0">
+                <Mic
+                  className={`w-4 h-4 shrink-0 ${
+                    microphoneGranted
+                      ? 'text-[#246A49] dark:text-[#4AA878]'
+                      : 'text-[#B46914] dark:text-[#E0A148]'
+                  }`}
+                />
+                <div className="min-w-0">
+                  <span className="text-xs font-semibold text-[#1D1816] dark:text-[#F5EFE6] block">
+                    Microfone · {microphoneStatusLabel}
+                  </span>
+                  <span className="text-[11px] text-[#5C534E] dark:text-[#AFA69F] block truncate">
+                    Gravação de notas de voz nos rascunhos
+                  </span>
+                </div>
               </div>
+              {!microphoneGranted && (
+                <button
+                  type="button"
+                  disabled={requestingMedia === 'microphone'}
+                  onClick={() => void handleRequestMediaAccess('microphone')}
+                  className="pressable min-h-[36px] px-2.5 rounded-lg bg-[#B46914] hover:bg-[#99570E] dark:bg-[#E0A148] dark:text-[#13100E] disabled:opacity-50 text-white text-[11px] font-semibold shrink-0 cursor-pointer"
+                >
+                  {requestingMedia === 'microphone' ? 'Pedindo...' : 'Permitir'}
+                </button>
+              )}
             </div>
-            {!bankListenerGranted && (
-              <button
-                type="button"
-                onClick={() => void openAndroidSettings('bankListener')}
-                className="pressable min-h-[34px] px-2.5 rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 text-[11px] font-semibold shrink-0 cursor-pointer"
-              >
-                Abrir config.
-              </button>
-            )}
-          </div>
-        )}
 
-        {/* 4. Instalação de Atualizações (apenas variante githubApk) */}
-        {nativeAndroid && distributionChannel === 'githubApk' && (
-          <div className="flex items-center justify-between gap-2.5 pt-2 border-t border-zinc-100 dark:border-zinc-800/80">
-            <div className="flex items-center gap-2 min-w-0">
-              <Package
-                className={`w-4 h-4 shrink-0 ${
-                  installPackagesGranted ? 'text-emerald-500' : 'text-amber-500'
-                }`}
-              />
-              <div className="min-w-0">
-                <span className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 block">
-                  Instalação in-app · {installPackagesGranted ? 'Permitida' : 'Pendente'}
-                </span>
-                <span className="text-[11px] text-zinc-500 dark:text-zinc-400 block truncate">
-                  Permite atualizar por cima sem desinstalar
-                </span>
+            {/* 4. Câmera */}
+            <div className="flex items-center justify-between gap-2.5 pt-2 border-t border-[#EFE9DF] dark:border-[#241E1B]">
+              <div className="flex items-center gap-2 min-w-0">
+                <Camera
+                  className={`w-4 h-4 shrink-0 ${
+                    cameraGranted ? 'text-[#246A49] dark:text-[#4AA878]' : 'text-[#847870]'
+                  }`}
+                />
+                <div className="min-w-0">
+                  <span className="text-xs font-semibold text-[#1D1816] dark:text-[#F5EFE6] block">
+                    Câmera · {cameraStatusLabel}
+                  </span>
+                  <span className="text-[11px] text-[#5C534E] dark:text-[#AFA69F] block truncate">
+                    Fotos diretas de notas fiscais e anexos
+                  </span>
+                </div>
               </div>
+              {!cameraGranted && (
+                <button
+                  type="button"
+                  disabled={requestingMedia === 'camera'}
+                  onClick={() => void handleRequestMediaAccess('camera')}
+                  className="pressable min-h-[36px] px-2.5 rounded-lg border border-[#E5DEC9] dark:border-[#2C2522] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] disabled:opacity-50 text-[#1D1816] dark:text-[#F5EFE6] text-[11px] font-semibold shrink-0 cursor-pointer"
+                >
+                  {requestingMedia === 'camera' ? 'Pedindo...' : 'Permitir'}
+                </button>
+              )}
             </div>
-            {!installPackagesGranted && (
-              <button
-                type="button"
-                onClick={() => void openAndroidSettings('installPackages')}
-                className="pressable min-h-[34px] px-2.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-semibold shrink-0 cursor-pointer"
-              >
-                Abrir config.
-              </button>
-            )}
-          </div>
-        )}
 
-        {nativeAndroid && (
-          <div className="pt-2 border-t border-zinc-100 dark:border-zinc-800/80 flex items-center justify-between gap-2">
-            <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
-              Canal: APK Direto (GitHub)
-            </span>
-            <button
-              type="button"
-              onClick={() => void openAndroidSettings('appDetails')}
-              className="text-[11px] font-semibold text-zinc-600 dark:text-zinc-300 hover:text-indigo-600 inline-flex items-center gap-1 cursor-pointer"
-            >
-              <Settings className="w-3 h-3" />
-              <span>Ajustes do app no Android</span>
-            </button>
-          </div>
-        )}
+            {/* 5. Leitura Bancária */}
+            {nativeAndroid && (
+              <div className="flex items-center justify-between gap-2.5 pt-2 border-t border-[#EFE9DF] dark:border-[#241E1B]">
+                <div className="flex items-center gap-2 min-w-0">
+                  <ShieldCheck
+                    className={`w-4 h-4 shrink-0 ${
+                      bankListenerGranted ? 'text-[#246A49] dark:text-[#4AA878]' : 'text-[#847870]'
+                    }`}
+                  />
+                  <div className="min-w-0">
+                    <span className="text-xs font-semibold text-[#1D1816] dark:text-[#F5EFE6] block">
+                      Leitor bancário · {bankListenerGranted ? 'Ativo' : 'Desativado'}
+                    </span>
+                    <span className="text-[11px] text-[#5C534E] dark:text-[#AFA69F] block truncate">
+                      Captura opcional de alertas de bancos
+                    </span>
+                  </div>
+                </div>
+                {!bankListenerGranted && (
+                  <button
+                    type="button"
+                    onClick={() => void openAndroidSettings('bankListener')}
+                    className="pressable min-h-[36px] px-2.5 rounded-lg border border-[#E5DEC9] dark:border-[#2C2522] text-[#1D1816] dark:text-[#F5EFE6] text-[11px] font-semibold shrink-0 cursor-pointer"
+                  >
+                    Abrir config.
+                  </button>
+                )}
+              </div>
+            )}
+
+            {/* 6. Instalação in-app */}
+            {nativeAndroid && distributionChannel === 'githubApk' && (
+              <div className="flex items-center justify-between gap-2.5 pt-2 border-t border-[#EFE9DF] dark:border-[#241E1B]">
+                <div className="flex items-center gap-2 min-w-0">
+                  <Package
+                    className={`w-4 h-4 shrink-0 ${
+                      installPackagesGranted
+                        ? 'text-[#246A49] dark:text-[#4AA878]'
+                        : 'text-[#B46914] dark:text-[#E0A148]'
+                    }`}
+                  />
+                  <div className="min-w-0">
+                    <span className="text-xs font-semibold text-[#1D1816] dark:text-[#F5EFE6] block">
+                      Instalação in-app · {installPackagesGranted ? 'Permitida' : 'Pendente'}
+                    </span>
+                    <span className="text-[11px] text-[#5C534E] dark:text-[#AFA69F] block truncate">
+                      Permite atualizar por cima sem desinstalar
+                    </span>
+                  </div>
+                </div>
+                {!installPackagesGranted && (
+                  <button
+                    type="button"
+                    onClick={() => void openAndroidSettings('installPackages')}
+                    className="pressable min-h-[36px] px-2.5 rounded-lg bg-[#B46914] hover:bg-[#99570E] dark:bg-[#E0A148] dark:text-[#13100E] text-white text-[11px] font-semibold shrink-0 cursor-pointer"
+                  >
+                    Abrir config.
+                  </button>
+                )}
+              </div>
+            )}
+
+            {nativeAndroid && (
+              <div className="pt-2 border-t border-[#EFE9DF] dark:border-[#241E1B] flex items-center justify-between gap-2">
+                <span className="text-[11px] text-[#5C534E] dark:text-[#AFA69F]">
+                  Canal: APK Direto (GitHub)
+                </span>
+                <button
+                  type="button"
+                  onClick={() => void openAndroidSettings('appDetails')}
+                  className="text-[11px] font-semibold text-[#5C534E] dark:text-[#AFA69F] hover:text-[#A9442E] dark:hover:text-[#E07A5F] inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <Settings className="w-3 h-3" />
+                  <span>Ajustes do app no Android</span>
+                </button>
+              </div>
+            )}
           </div>
         </>
       )}
 
       {/* Cofre & Integridade dos Dados */}
       {showVault && (
-        <div className="p-3.5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 flex items-start gap-2.5">
-          <HardDrive className="w-4 h-4 text-indigo-500 shrink-0 mt-0.5" />
+        <div className="p-3.5 rounded-2xl border border-[#E5DEC9] dark:border-[#2C2522] bg-[#FFFFFF] dark:bg-[#191513] flex items-start gap-2.5">
+          <HardDrive className="w-4 h-4 text-[#A9442E] dark:text-[#E07A5F] shrink-0 mt-0.5" />
           <div className="min-w-0 flex-1 space-y-0.5">
             <div className="flex flex-wrap items-center justify-between gap-1">
-              <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
-                Cofre Local & Integridade
+              <span className="text-xs font-bold text-[#1D1816] dark:text-[#F5EFE6]">
+                Cofre Local &amp; Integridade
               </span>
               {vaultStatus.checksum && (
-                <span className="text-[11px] font-mono tabular-nums text-zinc-400">
+                <span className="text-[11px] font-mono tabular-nums text-[#847870] dark:text-[#AFA69F]">
                   {formatBytes(vaultStatus.byteSize)} · #{vaultStatus.checksum}
                 </span>
               )}
             </div>
-            <p className="text-[11px] text-zinc-500 dark:text-zinc-400 leading-relaxed">
+            <p className="text-[11px] text-[#5C534E] dark:text-[#AFA69F] leading-relaxed">
               {nativeAndroid
                 ? 'Espelhamento atômico cifrado (AES-256-GCM via Android Keystore) no armazenamento privado do aparelho, com backup automático e sem permissão de extração ADB.'
                 : 'Validação estrutural em runtime, sanitização e deduplicação automática ativas no armazenamento local.'}
             </p>
             {vaultStatus.recoveredFromNative && (
-              <p className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 flex items-center gap-1 pt-0.5">
+              <p className="text-[11px] font-medium text-[#246A49] dark:text-[#4AA878] flex items-center gap-1 pt-0.5">
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 <span>Dados recuperados automaticamente do cofre interno nesta sessão.</span>
               </p>
@@ -481,123 +488,125 @@ export const DiagnosticsAndPermissionsSection: React.FC<DiagnosticsAndPermission
 
       {/* Diário de Erros Local & Envio de Relatórios */}
       {showLogs && (
-        <div className="p-3.5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 space-y-2.5">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
-            <FileWarning
-              className={`w-4 h-4 shrink-0 ${
-                journalEntries.length > 0 ? 'text-amber-500' : 'text-emerald-500'
-              }`}
-            />
-            <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
-              Diário de Erros · {journalEntries.length} registro(s)
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              hapticSelection();
-              setShowErrorLogList((prev) => !prev);
-            }}
-            className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
-          >
-            {showErrorLogList ? 'Ocultar' : 'Ver registros'}
-          </button>
-        </div>
-
-        {nativeAndroid && (
-          <label className="flex items-center justify-between gap-2 text-[11px] text-zinc-600 dark:text-zinc-300 cursor-pointer">
-            <span>Enviar relatórios sanitizados automaticamente quando online</span>
-            <input
-              type="checkbox"
-              checked={autoReport}
-              onChange={(e) => handleToggleAutoReport(e.target.checked)}
-              className="w-4 h-4 rounded accent-indigo-600 shrink-0"
-            />
-          </label>
-        )}
-
-        {diagMessage && (
-          <p className="text-[11px] font-medium text-indigo-700 dark:text-indigo-300 bg-indigo-50/80 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/70 rounded-xl px-3 py-2">
-            {diagMessage}
-          </p>
-        )}
-
-        <div className="flex flex-wrap gap-1.5">
-          <button
-            type="button"
-            onClick={handleExportLog}
-            className="pressable min-h-[36px] px-3 rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-[11px] font-semibold text-zinc-700 dark:text-zinc-200 inline-flex items-center gap-1.5 cursor-pointer"
-          >
-            <Download className="w-3.5 h-3.5" />
-            <span>Exportar log</span>
-          </button>
-
-          {nativeAndroid && (
-            <button
-              type="button"
-              onClick={() => void handleSendReportToServer()}
-              disabled={isSendingReport || !isOnline}
-              className="pressable min-h-[36px] px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-[11px] font-semibold inline-flex items-center gap-1.5 cursor-pointer"
-            >
-              <Send className="w-3.5 h-3.5" />
-              <span>{isSendingReport ? 'Enviando...' : 'Enviar relatório'}</span>
-            </button>
-          )}
-
-          <a
-            href={mailtoUrl}
-            className="pressable min-h-[36px] px-3 rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-[11px] font-semibold text-zinc-700 dark:text-zinc-200 inline-flex items-center gap-1.5"
-          >
-            <Mail className="w-3.5 h-3.5" />
-            <span>E-mail</span>
-          </a>
-
-          {journalEntries.length > 0 && (
+        <div className="p-3.5 rounded-2xl border border-[#E5DEC9] dark:border-[#2C2522] bg-[#FFFFFF] dark:bg-[#191513] space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <FileWarning
+                className={`w-4 h-4 shrink-0 ${
+                  journalEntries.length > 0
+                    ? 'text-[#B46914] dark:text-[#E0A148]'
+                    : 'text-[#246A49] dark:text-[#4AA878]'
+                }`}
+              />
+              <span className="text-xs font-bold text-[#1D1816] dark:text-[#F5EFE6]">
+                Diário de Erros · {journalEntries.length} registro(s)
+              </span>
+            </div>
             <button
               type="button"
               onClick={() => {
                 hapticSelection();
-                clearErrorJournal();
-                setDiagMessage('Diário de erros limpo.');
+                setShowErrorLogList((prev) => !prev);
               }}
-              className="pressable min-h-[36px] px-2.5 rounded-xl text-[11px] font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 inline-flex items-center gap-1 cursor-pointer"
+              className="text-[11px] font-semibold text-[#A9442E] dark:text-[#E07A5F] hover:underline cursor-pointer"
             >
-              <Trash2 className="w-3.5 h-3.5" />
-              <span>Limpar</span>
+              {showErrorLogList ? 'Ocultar' : 'Ver registros'}
             </button>
-          )}
-        </div>
+          </div>
 
-        {showErrorLogList && (
-          <div className="pt-2 border-t border-zinc-100 dark:border-zinc-800 space-y-2 max-h-48 overflow-y-auto">
-            {journalEntries.length === 0 ? (
-              <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
-                Nenhuma falha registrada localmente.
-              </p>
-            ) : (
-              journalEntries.slice(0, 15).map((item) => (
-                <div
-                  key={item.id}
-                  className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200/70 dark:border-zinc-800 space-y-1"
-                >
-                  <div className="flex items-center justify-between gap-2 text-[10px] font-mono tabular-nums text-zinc-500">
-                    <span className="truncate font-semibold text-amber-600 dark:text-amber-400 inline-flex items-center gap-1">
-                      <AlertTriangle className="w-3 h-3 shrink-0" />
-                      {item.source}
-                    </span>
-                    <span className="shrink-0">
-                      {new Date(item.timestamp).toLocaleString('pt-BR')}
-                    </span>
-                  </div>
-                  <p className="text-[11px] font-mono text-zinc-700 dark:text-zinc-300 break-words">
-                    {item.message}
-                  </p>
-                </div>
-              ))
+          {nativeAndroid && (
+            <label className="flex items-center justify-between gap-2 text-[11px] text-[#5C534E] dark:text-[#AFA69F] cursor-pointer">
+              <span>Enviar relatórios sanitizados automaticamente quando online</span>
+              <input
+                type="checkbox"
+                checked={autoReport}
+                onChange={(e) => handleToggleAutoReport(e.target.checked)}
+                className="w-4 h-4 rounded accent-[#A9442E] dark:accent-[#E07A5F] shrink-0"
+              />
+            </label>
+          )}
+
+          {diagMessage && (
+            <p className="text-[11px] font-medium text-[#A9442E] dark:text-[#E07A5F] bg-[#FDF1EB] dark:bg-[#2B1F1B] border border-[#E5CBBF] dark:border-[#4A3229] rounded-xl px-3 py-2">
+              {diagMessage}
+            </p>
+          )}
+
+          <div className="flex flex-wrap gap-1.5">
+            <button
+              type="button"
+              onClick={handleExportLog}
+              className="pressable min-h-[36px] px-3 rounded-xl border border-[#E5DEC9] dark:border-[#2C2522] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] text-[11px] font-semibold text-[#1D1816] dark:text-[#F5EFE6] inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>Exportar log</span>
+            </button>
+
+            {nativeAndroid && (
+              <button
+                type="button"
+                onClick={() => void handleSendReportToServer()}
+                disabled={isSendingReport || !isOnline}
+                className="pressable min-h-[36px] px-3 rounded-xl bg-[#A9442E] hover:bg-[#933824] dark:bg-[#E07A5F] dark:text-[#13100E] disabled:opacity-50 text-white text-[11px] font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <Send className="w-3.5 h-3.5" />
+                <span>{isSendingReport ? 'Enviando...' : 'Enviar relatório'}</span>
+              </button>
+            )}
+
+            <a
+              href={mailtoUrl}
+              className="pressable min-h-[36px] px-3 rounded-xl border border-[#E5DEC9] dark:border-[#2C2522] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] text-[11px] font-semibold text-[#1D1816] dark:text-[#F5EFE6] inline-flex items-center gap-1.5"
+            >
+              <Mail className="w-3.5 h-3.5" />
+              <span>E-mail</span>
+            </a>
+
+            {journalEntries.length > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  hapticSelection();
+                  clearErrorJournal();
+                  setDiagMessage('Diário de erros limpo.');
+                }}
+                className="pressable min-h-[36px] px-2.5 rounded-xl text-[11px] font-semibold text-[#B93842] dark:text-[#E06A72] hover:bg-[#F7E5E7] dark:hover:bg-[#2B1719] inline-flex items-center gap-1 cursor-pointer"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>Limpar</span>
+              </button>
             )}
           </div>
-        )}
+
+          {showErrorLogList && (
+            <div className="pt-2 border-t border-[#EFE9DF] dark:border-[#241E1B] space-y-2 max-h-48 overflow-y-auto">
+              {journalEntries.length === 0 ? (
+                <p className="text-[11px] text-[#5C534E] dark:text-[#AFA69F]">
+                  Nenhuma falha registrada localmente.
+                </p>
+              ) : (
+                journalEntries.slice(0, 15).map((item) => (
+                  <div
+                    key={item.id}
+                    className="p-2.5 rounded-xl bg-[#FAF7F2] dark:bg-[#13100E] border border-[#E5DEC9] dark:border-[#2C2522] space-y-1"
+                  >
+                    <div className="flex items-center justify-between gap-2 text-[10px] font-mono tabular-nums text-[#847870]">
+                      <span className="truncate font-semibold text-[#B46914] dark:text-[#E0A148] inline-flex items-center gap-1">
+                        <AlertTriangle className="w-3 h-3 shrink-0" />
+                        {item.source}
+                      </span>
+                      <span className="shrink-0">
+                        {new Date(item.timestamp).toLocaleString('pt-BR')}
+                      </span>
+                    </div>
+                    <p className="text-[11px] font-mono text-[#1D1816] dark:text-[#F5EFE6] break-words">
+                      {item.message}
+                    </p>
+                  </div>
+                ))
+              )}
+            </div>
+          )}
         </div>
       )}
     </section>

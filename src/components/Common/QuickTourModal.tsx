@@ -132,7 +132,6 @@ export const QuickTourModal: React.FC<QuickTourModalProps> = ({
 
   if (!isOpen) return null;
 
-  // Compute clamped floating tooltip coordinates relative to highlighted UI element
   const computeTooltipLayout = () => {
     if (!spotRect) {
       return {
@@ -181,7 +180,6 @@ export const QuickTourModal: React.FC<QuickTourModalProps> = ({
       aria-labelledby="quick-tour-title"
       className="fixed inset-0 z-50"
     >
-      {/* Click shield + fallback dim if spotlight rect unavailable */}
       <div
         onClick={handleNextOrFinish}
         className={`fixed inset-0 transition-opacity duration-200 ${
@@ -189,7 +187,6 @@ export const QuickTourModal: React.FC<QuickTourModalProps> = ({
         }`}
       />
 
-      {/* Live cutout spotlight ring around the actual UI element */}
       {spotRect && (
         <button
           type="button"
@@ -201,62 +198,55 @@ export const QuickTourModal: React.FC<QuickTourModalProps> = ({
             width: `${spotRect.width}px`,
             height: `${spotRect.height}px`,
             borderRadius: `${currentStep.spotlightRadius}px`,
-            boxShadow: '0 0 0 9999px rgba(10, 10, 14, 0.68)',
+            boxShadow: '0 0 0 9999px rgba(19, 16, 14, 0.72)',
           }}
-          className="fixed z-50 border-2 border-indigo-500 dark:border-indigo-400 bg-transparent cursor-pointer transition-all duration-200 ease-out focus:outline-none"
+          className="fixed z-50 border-2 border-[#A9442E] dark:border-[#E07A5F] bg-transparent cursor-pointer transition-all duration-200 ease-out focus:outline-none"
         />
       )}
 
-      {/* Compact Coachmark Bubble */}
       <div
         key={currentStep.id}
         style={cardStyle}
         onClick={(e) => e.stopPropagation()}
-        className="fixed z-[51] bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-2xl shadow-2xl p-4 space-y-3 animate-sheet-up"
+        className="fixed z-[51] bg-[#FAF7F2] dark:bg-[#191513] border border-[#E5DEC9] dark:border-[#2C2522] rounded-2xl shadow-2xl p-4 space-y-3 animate-sheet-up"
       >
-        {/* Pointer arrow connecting card to live spotlight */}
         {arrowLeftPx !== null && (
           <span
             aria-hidden="true"
             style={{ left: `${arrowLeftPx - 6}px` }}
-            className={`absolute w-3 h-3 rotate-45 bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-700 ${
-              placeAbove
-                ? '-bottom-1.5 border-r border-b'
-                : '-top-1.5 border-l border-t'
+            className={`absolute w-3 h-3 rotate-45 bg-[#FAF7F2] dark:bg-[#191513] border-[#E5DEC9] dark:border-[#2C2522] ${
+              placeAbove ? '-bottom-1.5 border-r border-b' : '-top-1.5 border-l border-t'
             }`}
           />
         )}
 
-        {/* Header: Step Counter + Skip */}
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[11px] font-mono tabular-nums font-bold text-indigo-600 dark:text-indigo-400">
+          <span className="text-[11px] font-mono tabular-nums font-bold text-[#A9442E] dark:text-[#E07A5F]">
             {currentStep.stepNumber} de {totalSteps}
           </span>
           <button
             type="button"
             onClick={handleDismiss}
             aria-label="Fechar tutorial"
-            className="pressable inline-flex items-center gap-1 min-h-[36px] px-2.5 rounded-lg text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
+            className="pressable inline-flex items-center gap-1 min-h-[36px] px-2.5 rounded-lg text-[11px] font-semibold text-[#5C534E] dark:text-[#AFA69F] hover:text-[#1D1816] dark:hover:text-[#F5EFE6] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] cursor-pointer"
           >
             <span>Pular</span>
             <X className="w-3.5 h-3.5" />
           </button>
         </div>
 
-        {/* Title & concise explanation */}
         <div className="space-y-1">
           <h2
             id="quick-tour-title"
-            className="text-sm sm:text-base font-bold text-balance text-zinc-900 dark:text-zinc-100 leading-snug"
+            className="font-display text-sm sm:text-base font-semibold text-balance text-[#1D1816] dark:text-[#F5EFE6] leading-snug"
           >
             {currentStep.title}
           </h2>
-          <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
+          <p className="text-xs text-[#5C534E] dark:text-[#AFA69F] leading-relaxed">
             {currentStep.description}
           </p>
         </div>
 
-        {/* Footer: 4 step dots + Next/Finish button */}
         <div className="pt-1 flex items-center justify-between gap-2">
           <div className="flex items-center gap-1" role="tablist" aria-label="Etapas">
             {QUICK_TOUR_STEPS.map((step, index) => (
@@ -275,8 +265,8 @@ export const QuickTourModal: React.FC<QuickTourModalProps> = ({
                 <span
                   className={`block h-1.5 rounded-full transition-all ${
                     index === stepIndex
-                      ? 'w-5 bg-indigo-600 dark:bg-indigo-400'
-                      : 'w-1.5 bg-zinc-300 dark:bg-zinc-700'
+                      ? 'w-5 bg-[#A9442E] dark:bg-[#E07A5F]'
+                      : 'w-1.5 bg-[#D8CFC0] dark:bg-[#3A322D]'
                   }`}
                 />
               </button>
@@ -289,7 +279,7 @@ export const QuickTourModal: React.FC<QuickTourModalProps> = ({
                 type="button"
                 onClick={handlePrevious}
                 aria-label="Etapa anterior"
-                className="pressable w-10 h-10 rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 flex items-center justify-center cursor-pointer"
+                className="pressable w-10 h-10 rounded-xl border border-[#E5DEC9] dark:border-[#2C2522] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] text-[#5C534E] dark:text-[#AFA69F] flex items-center justify-center cursor-pointer"
               >
                 <ArrowLeft className="w-4 h-4" />
               </button>
@@ -298,7 +288,7 @@ export const QuickTourModal: React.FC<QuickTourModalProps> = ({
             <button
               type="button"
               onClick={handleNextOrFinish}
-              className="pressable min-h-[42px] px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+              className="pressable min-h-[42px] px-4 rounded-xl bg-[#A9442E] hover:bg-[#933824] dark:bg-[#E07A5F] dark:text-[#13100E] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
             >
               {isLastStep ? (
                 <>

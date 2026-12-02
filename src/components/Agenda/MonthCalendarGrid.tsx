@@ -32,13 +32,13 @@ export const MonthCalendarGrid: React.FC<MonthCalendarGridProps> = ({
   );
 
   return (
-    <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-3 sm:p-5 space-y-3 shadow-[0_1px_2px_rgba(28,23,21,0.04)]">
+    <div className="bg-[#FFFFFF] dark:bg-[#191513] border border-[#E5DEC9] dark:border-[#2C2522] rounded-3xl p-3 sm:p-5 space-y-3 shadow-[0_1px_2px_rgba(29,24,22,0.04)]">
       {/* Cabeçalho dos dias da semana */}
       <div className="grid grid-cols-7 gap-1 text-center">
         {WEEKDAY_HEADERS.map((wd) => (
           <div
             key={wd}
-            className="py-1 text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 tracking-wide"
+            className="py-1 text-[11px] font-semibold text-[#847870] dark:text-[#AFA69F] tracking-wide"
           >
             {wd}
           </div>
@@ -65,17 +65,17 @@ export const MonthCalendarGrid: React.FC<MonthCalendarGridProps> = ({
               aria-pressed={isSelected}
               className={`pressable min-h-[54px] sm:min-h-[64px] p-1 sm:p-1.5 rounded-2xl border flex flex-col items-center justify-between transition-colors cursor-pointer ${
                 isSelected
-                  ? 'bg-indigo-600 border-indigo-600 text-white'
+                  ? 'bg-[#A9442E] dark:bg-[#E07A5F] border-[#A9442E] dark:border-[#E07A5F] text-white dark:text-[#13100E]'
                   : isToday
-                  ? 'bg-indigo-50/80 dark:bg-indigo-950/40 border-indigo-300 dark:border-indigo-700 text-indigo-700 dark:text-indigo-300'
+                  ? 'bg-[#A9442E]/10 dark:bg-[#E07A5F]/15 border-[#A9442E]/40 dark:border-[#E07A5F]/40 text-[#A9442E] dark:text-[#E07A5F]'
                   : cell.inCurrentMonth
-                  ? 'bg-zinc-50/70 dark:bg-zinc-800/40 border-zinc-200/70 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800'
-                  : 'bg-transparent border-transparent text-zinc-400 dark:text-zinc-600 hover:bg-zinc-50 dark:hover:bg-zinc-800/30'
+                  ? 'bg-[#FAF7F2] dark:bg-[#241E1B]/70 border-[#E5DEC9]/70 dark:border-[#2C2522] text-[#1D1816] dark:text-[#F5EFE6] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B]'
+                  : 'bg-transparent border-transparent text-[#847870] dark:text-[#6D635D] hover:bg-[#EFE9DF]/50 dark:hover:bg-[#241E1B]/40'
               }`}
             >
               <span
                 className={`text-xs sm:text-sm font-mono tabular-nums font-bold leading-none mt-0.5 ${
-                  isSelected ? 'text-white' : ''
+                  isSelected ? 'text-white dark:text-[#13100E]' : ''
                 }`}
               >
                 {cell.dayNumber}
@@ -88,28 +88,28 @@ export const MonthCalendarGrid: React.FC<MonthCalendarGridProps> = ({
                     {info.birthdays > 0 && (
                       <Cake
                         className={`w-2.5 h-2.5 ${
-                          isSelected ? 'text-white' : 'text-violet-600 dark:text-violet-400'
+                          isSelected ? 'text-white dark:text-[#13100E]' : 'text-[#A9442E] dark:text-[#E07A5F]'
                         }`}
                       />
                     )}
                     {info.holidays > 0 && (
                       <Sparkles
                         className={`w-2.5 h-2.5 ${
-                          isSelected ? 'text-white' : 'text-amber-500'
+                          isSelected ? 'text-white dark:text-[#13100E]' : 'text-[#B46914] dark:text-[#E0A148]'
                         }`}
                       />
                     )}
                     {info.regularEvents > 0 && (
                       <span
                         className={`w-1.5 h-1.5 rounded-full ${
-                          isSelected ? 'bg-white' : 'bg-indigo-500'
+                          isSelected ? 'bg-white dark:bg-[#13100E]' : 'bg-[#A9442E] dark:bg-[#E07A5F]'
                         }`}
                       />
                     )}
                     {info.pendingTasks > 0 && (
                       <span
                         className={`w-1.5 h-1.5 rounded-full ${
-                          isSelected ? 'bg-amber-200' : 'bg-emerald-500'
+                          isSelected ? 'bg-[#F8ECD9]' : 'bg-[#246A49] dark:bg-[#4AA878]'
                         }`}
                       />
                     )}
@@ -120,7 +120,7 @@ export const MonthCalendarGrid: React.FC<MonthCalendarGridProps> = ({
                       info.holidays === 0 && (
                         <span
                           className={`w-1.5 h-1.5 rounded-full opacity-50 ${
-                            isSelected ? 'bg-white' : 'bg-zinc-400'
+                            isSelected ? 'bg-white dark:bg-[#13100E]' : 'bg-[#847870]'
                           }`}
                         />
                       )}
@@ -133,21 +133,21 @@ export const MonthCalendarGrid: React.FC<MonthCalendarGridProps> = ({
       </div>
 
       {/* Legenda limpa sem caixas */}
-      <div className="pt-2 border-t border-zinc-100 dark:border-zinc-800 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-zinc-500 dark:text-zinc-400">
+      <div className="pt-2 border-t border-[#EFE9DF] dark:border-[#241E1B] flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-[#5C534E] dark:text-[#AFA69F]">
         <span className="inline-flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full bg-indigo-500" />
+          <span className="w-2 h-2 rounded-full bg-[#A9442E] dark:bg-[#E07A5F]" />
           Compromissos
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full bg-emerald-500" />
+          <span className="w-2 h-2 rounded-full bg-[#246A49] dark:bg-[#4AA878]" />
           Tarefas pendentes
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <Cake className="w-3 h-3 text-violet-600 dark:text-violet-400" />
+          <Cake className="w-3 h-3 text-[#A9442E] dark:text-[#E07A5F]" />
           Aniversários
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <Sparkles className="w-3 h-3 text-amber-500" />
+          <Sparkles className="w-3 h-3 text-[#B46914] dark:text-[#E0A148]" />
           Feriados
         </span>
       </div>

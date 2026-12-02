@@ -43,7 +43,7 @@ function WeatherGlyph({
     case 'clear-day':
       return <Sun className={`${className} text-amber-500`} />;
     case 'clear-night':
-      return <Moon className={`${className} text-indigo-400 dark:text-indigo-300`} />;
+      return <Moon className={`${className} text-[#5C534E] dark:text-[#E0A148]`} />;
     case 'partly-cloudy':
       return <CloudSun className={`${className} text-amber-500 dark:text-amber-400`} />;
     case 'cloudy':
@@ -225,20 +225,20 @@ export const WeatherGreetingWidget: React.FC = () => {
         }}
         aria-expanded={isExpanded}
         aria-label="Previsão do tempo para hoje — toque para detalhes ou alterar cidade"
-        className="pressable w-full sm:w-auto min-h-[52px] px-3.5 py-2.5 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 shadow-[0_1px_2px_rgba(28,23,21,0.04)] flex items-center justify-between gap-3 text-left cursor-pointer transition-colors"
+        className="pressable w-full sm:w-auto min-h-[50px] px-3.5 py-2 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 flex items-center justify-between gap-3 text-left cursor-pointer transition-colors"
       >
         {forecast && presentation ? (
           <>
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-9 h-9 rounded-xl bg-amber-50/90 dark:bg-zinc-800 flex items-center justify-center shrink-0">
-                <WeatherGlyph kind={presentation.icon} className="w-5 h-5" />
+              <div className="w-8 h-8 rounded-xl bg-amber-50/80 dark:bg-zinc-800 flex items-center justify-center shrink-0">
+                <WeatherGlyph kind={presentation.icon} className="w-4 h-4" />
               </div>
               <div className="min-w-0">
                 <div className="flex items-baseline gap-1.5">
-                  <span className="text-base sm:text-lg font-extrabold font-mono tabular-nums text-zinc-900 dark:text-zinc-50 leading-none">
+                  <span className="text-lg font-semibold font-editorial-num text-zinc-900 dark:text-zinc-50 leading-none">
                     {forecast.currentTemp}°
                   </span>
-                  <span className="text-xs font-semibold text-zinc-700 dark:text-zinc-200 truncate">
+                  <span className="text-xs font-medium text-zinc-700 dark:text-zinc-200 truncate">
                     {presentation.label}
                   </span>
                 </div>
@@ -274,7 +274,7 @@ export const WeatherGreetingWidget: React.FC = () => {
         ) : (
           <div className="flex items-center justify-between w-full gap-3">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-9 h-9 rounded-xl bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center shrink-0">
+              <div className="w-8 h-8 rounded-xl bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center shrink-0">
                 <CloudSun className={`w-4 h-4 text-amber-500 ${isLoading ? 'animate-pulse' : ''}`} />
               </div>
               <div className="min-w-0">
@@ -304,7 +304,7 @@ export const WeatherGreetingWidget: React.FC = () => {
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <p className="text-xs font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-1.5 truncate">
-                <MapPin className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />
+                <MapPin className="w-3.5 h-3.5 text-[#A9442E] dark:text-[#E07A5F] shrink-0" />
                 <span className="truncate">{forecast?.locationLabel || locationPref.label}</span>
               </p>
               {forecast && (

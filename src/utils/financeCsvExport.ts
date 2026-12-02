@@ -1,18 +1,6 @@
 import { shareOrDownloadTextFile } from '../services/encryptedBackupService';
-import { FinanceCategory, Transaction } from '../types';
-
-const CSV_CATEGORY_LABELS: Record<FinanceCategory, string> = {
-  salario: 'Salário',
-  investimentos: 'Investimentos',
-  freelance: 'Freelance',
-  moradia: 'Moradia & Contas',
-  alimentacao: 'Alimentação',
-  transporte: 'Transporte',
-  saude: 'Saúde',
-  educacao: 'Educação',
-  lazer: 'Lazer & Cultura',
-  outros: 'Outros',
-};
+import { CustomFinanceCategory, Transaction } from '../types';
+import { getFinanceCategoryLabel } from './financeCategoryUtils';
 
 const FORMULA_TRIGGER_PATTERN = /^[=+\-@\t\r]/;
 
@@ -22,7 +10,10 @@ export function sanitizeCsvCell(value: string): string {
   return `"${neutralized.replace(/"/g, '""')}"`;
 }
 
-export function buildMonthlyFinanceCsv(transactions: Transaction[]): string {
+export function buildMonthlyFinanceCsv(
+  transactions: Transaction[],
+  customCategories: CustomFinanceCategory[] = []
+): string {
   const headers = [
     'Data',
     'Tipo',
@@ -30,6 +21,9 @@ export function buildMonthlyFinanceCsv(transactions: Transaction[]): string {
     'Categoria',
     'Valor (R$)',
     'Forma de Pagamento',
+    'Status',
+    'Vencimento',
+    'Parcela',
     'Recorrente',
     'Impacta Saldo',
     'Observações',
@@ -40,9 +34,16 @@ export function buildMonthlyFinanceCsv(transactions: Transaction[]): string {
     sanitizeCsvCell(tx.date),
     sanitizeCsvCell(tx.type === 'receita' ? 'Receita' : 'Despesa'),
     sanitizeCsvCell(tx.title),
-    sanitizeCsvCell(CSV_CATEGORY_LABELS[tx.category] || tx.category),
+    sanitizeCsvCell(getFinanceCategoryLabel(tx.category, customCategories)),
     tx.amount.toFixed(2).replace('.', ','),
     sanitizeCsvCell(tx.paymentMethod ? tx.paymentMethod.replace(/_/g, ' ') : ''),
+    sanitizeCsvCell(tx.status === 'pending' ? 'A pagar' : 'Pago'),
+    sanitizeCsvCell(tx.dueDate || ''),
+    sanitizeCsvCell(
+      tx.installmentNumber && tx.installmentTotal
+        ? `${tx.installmentNumber}/${tx.installmentTotal}`
+        : ''
+    ),
     tx.recurring ? 'Sim' : 'Não',
     tx.ignoreInBalance ? 'Não (só registro)' : 'Sim',
     sanitizeCsvCell(tx.notes || ''),
@@ -55,8 +56,9 @@ export async function exportMonthlyFinanceCsv(params: {
   transactions: Transaction[];
   year: number;
   monthIndex: number;
+  customCategories?: CustomFinanceCategory[];
 }): Promise<'native_share' | 'web_share' | 'download'> {
-  const csvContent = buildMonthlyFinanceCsv(params.transactions);
+  const csvContent = buildMonthlyFinanceCsv(params.transactions, params.customCategories);
   const fileName = `Extrato_Lifeedy_${params.year}_${String(params.monthIndex + 1).padStart(
     2,
     '0'

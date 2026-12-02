@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { PendingBankNotification } from '../../types';
 import {
+  buildBankNotificationHistoryEntry,
   partitionImmediateBankNotifications,
   resolveNativeBankDecisionsBatch,
 } from '../bankQueueUtils';
@@ -155,5 +156,41 @@ describe('resolveNativeBankDecisionsBatch', () => {
     expect(result.acknowledgedDecisionIds).toHaveLength(4);
     expect(result.updatedProcessedIds.has('bn-cashback-closed-app')).toBe(true);
     expect(result.updatedProcessedIds.has('bn-dismiss')).toBe(true);
+    expect(result.historyEntries).toHaveLength(3);
+    expect(result.historyEntries.map((h) => [h.pendingId, h.decision])).toEqual([
+      ['bn-cashback-closed-app', 'approved'],
+      ['bn-existing', 'approved'],
+      ['bn-dismiss', 'dismissed'],
+    ]);
+  });
+
+  it('constrói entrada de histórico com decisão revisada e preserva campos de auditoria', () => {
+    const item = makeItem({
+      id: 'bn-edit-1',
+      bankName: 'Inter',
+      title: 'Farmácia Central',
+      amount: 64.9,
+      type: 'despesa',
+      category: 'saude',
+      sourceKind: 'sms',
+    });
+
+    const entry = buildBankNotificationHistoryEntry(
+      item,
+      'edited',
+      undefined,
+      '2026-12-01T15:30:00.000Z'
+    );
+    expect(entry).toMatchObject({
+      pendingId: 'bn-edit-1',
+      bankName: 'Inter',
+      title: 'Farmácia Central',
+      amount: 64.9,
+      type: 'despesa',
+      category: 'saude',
+      decision: 'edited',
+      decidedAt: '2026-12-01T15:30:00.000Z',
+      sourceKind: 'sms',
+    });
   });
 });

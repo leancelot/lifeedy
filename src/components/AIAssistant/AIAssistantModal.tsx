@@ -17,6 +17,7 @@ import {
   analyzeUserAssistantMessage,
   AssistantMessage,
 } from '../../services/localAiAssistantEngine';
+import { ModalPortal } from '../Common/ModalPortal';
 
 const STORAGE_KEY_ASSISTANT_CHAT = 'vidaorganizada_assistant_chat_v1';
 
@@ -43,7 +44,7 @@ export const AIAssistantModal: React.FC<AIAssistantModalProps> = ({ isOpen, onCl
       {
         id: 'msg-welcome',
         sender: 'assistant',
-        text: 'Olá! Sou o assistente inteligente do Lifeedy. Como posso ajudar com suas finanças ou agenda hoje?',
+        text: 'Olá! Sou o assistente inteligente do Livedia. Como posso ajudar com suas finanças ou agenda hoje?',
         timestamp: new Date().toISOString(),
       },
     ];
@@ -215,34 +216,35 @@ export const AIAssistantModal: React.FC<AIAssistantModalProps> = ({ isOpen, onCl
   if (!isOpen) return null;
 
   return (
-    <div
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-      className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 animate-backdrop-in keyboard-modal-backdrop"
-    >
+    <ModalPortal>
+      <div
+        onClick={(e) => {
+          if (e.target === e.currentTarget) onClose();
+        }}
+        className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 animate-backdrop-in keyboard-modal-backdrop"
+      >
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="ai-assistant-title"
-        className="bg-white dark:bg-zinc-900 w-full sm:max-w-xl h-[88dvh] sm:h-[620px] rounded-t-3xl sm:rounded-3xl border-t sm:border border-zinc-200 dark:border-zinc-800 shadow-2xl flex flex-col overflow-hidden keyboard-modal-sheet animate-bottom-sheet"
+        className="bg-[#FAF7F2] dark:bg-[#191513] w-full sm:max-w-xl h-[88dvh] sm:h-[620px] rounded-t-3xl sm:rounded-3xl border-t sm:border border-[#E5DEC9] dark:border-[#2C2522] shadow-2xl flex flex-col overflow-hidden keyboard-modal-sheet animate-bottom-sheet"
       >
-        <div className="sm:hidden w-10 h-1 rounded-full bg-zinc-300 dark:bg-zinc-700 mx-auto mt-3 shrink-0" />
+        <div className="sm:hidden w-10 h-1 rounded-full bg-[#D8CFC0] dark:bg-[#3A322D] mx-auto mt-3 shrink-0" />
 
         {/* Header */}
-        <div className="px-4 sm:px-5 py-3.5 border-b border-zinc-200/80 dark:border-zinc-800 flex items-center justify-between gap-2 bg-zinc-50/80 dark:bg-zinc-900/80 shrink-0">
+        <div className="px-4 sm:px-5 py-3.5 border-b border-[#E5DEC9] dark:border-[#2C2522] flex items-center justify-between gap-2 bg-[#FAF7F2] dark:bg-[#191513] shrink-0">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-md shadow-indigo-600/25 shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-[#A9442E] dark:bg-[#E07A5F] text-white dark:text-[#191513] flex items-center justify-center shrink-0">
               <Sparkles className="w-5 h-5" />
             </div>
             <div className="min-w-0">
               <h2
                 id="ai-assistant-title"
-                className="text-base font-bold text-zinc-900 dark:text-zinc-100 truncate"
+                className="font-display text-base font-semibold text-[#1D1816] dark:text-[#F5EFE6] truncate"
               >
-                Lifeedy Copilot
+                Livedia Copilot
               </h2>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate">
+              <p className="text-xs text-[#847870] dark:text-[#AFA69F] truncate">
                 Assistente local para finanças e agenda
               </p>
             </div>
@@ -271,7 +273,7 @@ export const AIAssistantModal: React.FC<AIAssistantModalProps> = ({ isOpen, onCl
         </div>
 
         {/* Quick Suggestions */}
-        <div className="px-4 py-2.5 bg-zinc-100/70 dark:bg-zinc-800/40 border-b border-zinc-200/60 dark:border-zinc-800 flex items-center gap-2 overflow-x-auto shrink-0 no-scrollbar">
+        <div className="px-4 py-2.5 bg-[#EFE9DF]/70 dark:bg-[#241E1B]/70 border-b border-[#E5DEC9] dark:border-[#2C2522] flex items-center gap-2 overflow-x-auto shrink-0 no-scrollbar">
           {[
             'Qual meu saldo?',
             'Gastei R$ 40 em almoço',
@@ -282,7 +284,7 @@ export const AIAssistantModal: React.FC<AIAssistantModalProps> = ({ isOpen, onCl
               key={pill}
               type="button"
               onClick={() => handleSendMessage(pill)}
-              className="pressable min-h-[34px] px-3 py-1.5 rounded-xl bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:border-indigo-500 hover:text-indigo-600 dark:hover:text-indigo-400 shrink-0 cursor-pointer transition-colors shadow-2xs whitespace-nowrap"
+              className="pressable min-h-[36px] px-3 py-1.5 rounded-xl bg-white dark:bg-[#191513] border border-[#E5DEC9] dark:border-[#2C2522] text-xs font-medium text-[#1D1816] dark:text-[#F5EFE6] hover:border-[#A9442E] dark:hover:border-[#E07A5F] hover:text-[#A9442E] dark:hover:text-[#E07A5F] shrink-0 cursor-pointer transition-colors whitespace-nowrap"
             >
               {pill}
             </button>
@@ -290,7 +292,7 @@ export const AIAssistantModal: React.FC<AIAssistantModalProps> = ({ isOpen, onCl
         </div>
 
         {/* Chat Messages */}
-        <div className="flex-1 p-4 sm:p-5 overflow-y-auto space-y-4">
+        <div className="flex-1 p-4 sm:p-5 overflow-y-auto overscroll-contain space-y-4">
           {messages.map((msg) => {
             const isUser = msg.sender === 'user';
             return (
@@ -301,8 +303,8 @@ export const AIAssistantModal: React.FC<AIAssistantModalProps> = ({ isOpen, onCl
                 <div
                   className={`w-8 h-8 rounded-xl shrink-0 flex items-center justify-center text-xs font-bold ${
                     isUser
-                      ? 'bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900'
-                      : 'bg-indigo-600 text-white shadow-sm'
+                      ? 'bg-[#1D1816] dark:bg-[#F5EFE6] text-white dark:text-[#191513]'
+                      : 'bg-[#A9442E] dark:bg-[#E07A5F] text-white dark:text-[#191513]'
                   }`}
                 >
                   {isUser ? 'EU' : <Bot className="w-4 h-4" />}
@@ -311,15 +313,15 @@ export const AIAssistantModal: React.FC<AIAssistantModalProps> = ({ isOpen, onCl
                 <div
                   className={`max-w-[82%] sm:max-w-md rounded-2xl px-3.5 sm:px-4 py-3 text-xs sm:text-sm leading-relaxed ${
                     isUser
-                      ? 'bg-indigo-600 text-white rounded-tr-xs shadow-sm'
-                      : 'bg-zinc-100 dark:bg-zinc-800/80 text-zinc-900 dark:text-zinc-100 rounded-tl-xs border border-zinc-200/60 dark:border-zinc-700/60'
+                      ? 'bg-[#A9442E] dark:bg-[#E07A5F] text-white dark:text-[#191513] rounded-tr-xs'
+                      : 'bg-[#EFE9DF] dark:bg-[#241E1B] text-[#1D1816] dark:text-[#F5EFE6] rounded-tl-xs border border-[#E5DEC9] dark:border-[#2C2522]'
                   }`}
                 >
                   <p className="whitespace-pre-wrap break-words">{msg.text}</p>
 
                   {msg.actionPayload && (
-                    <div className="mt-3 pt-3 border-t border-zinc-200/80 dark:border-zinc-700/80 flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">
+                    <div className="mt-3 pt-3 border-t border-[#E5DEC9] dark:border-[#2C2522] flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-[11px] font-semibold text-[#A9442E] dark:text-[#E07A5F]">
                         {msg.actionPayload.type === 'transaction'
                           ? 'Gerenciar Lançamento'
                           : 'Adicionar à Agenda'}
@@ -327,7 +329,7 @@ export const AIAssistantModal: React.FC<AIAssistantModalProps> = ({ isOpen, onCl
                       <button
                         type="button"
                         onClick={() => handleExecuteAction(msg.id, msg.actionPayload)}
-                        className="pressable min-h-[36px] px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs cursor-pointer transition-colors whitespace-nowrap shrink-0"
+                        className="pressable min-h-[36px] px-3 py-1.5 rounded-xl bg-[#246A49] hover:bg-[#1D563B] dark:bg-[#4AA878] dark:hover:bg-[#3C9166] text-white dark:text-[#13100E] text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap shrink-0"
                       >
                         <Check className="w-3.5 h-3.5" />
                         <span>Confirmar no App</span>
@@ -337,7 +339,7 @@ export const AIAssistantModal: React.FC<AIAssistantModalProps> = ({ isOpen, onCl
 
                   <span
                     className={`block mt-1.5 text-[10px] font-mono tabular-nums ${
-                      isUser ? 'text-indigo-100/90 text-right' : 'text-zinc-400'
+                      isUser ? 'text-white/80 dark:text-[#191513]/75 text-right' : 'text-[#5C534E] dark:text-[#AFA69F]'
                     }`}
                   >
                     {new Date(msg.timestamp).toLocaleTimeString('pt-BR', {
@@ -352,17 +354,17 @@ export const AIAssistantModal: React.FC<AIAssistantModalProps> = ({ isOpen, onCl
 
           {isTyping && (
             <div className="flex items-start gap-2.5 sm:gap-3">
-              <div className="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0">
+              <div className="w-8 h-8 rounded-xl bg-[#A9442E] dark:bg-[#E07A5F] text-white dark:text-[#191513] flex items-center justify-center shrink-0">
                 <Bot className="w-4 h-4" />
               </div>
-              <div className="bg-zinc-100 dark:bg-zinc-800 rounded-2xl px-4 py-3 text-xs text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-indigo-600 animate-bounce" />
+              <div className="bg-[#EFE9DF] dark:bg-[#241E1B] rounded-2xl px-4 py-3 text-xs text-[#5C534E] dark:text-[#AFA69F] flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-[#A9442E] dark:bg-[#E07A5F] animate-bounce" />
                 <span
-                  className="w-2 h-2 rounded-full bg-indigo-600 animate-bounce"
+                  className="w-2 h-2 rounded-full bg-[#A9442E] dark:bg-[#E07A5F] animate-bounce"
                   style={{ animationDelay: '0.15s' }}
                 />
                 <span
-                  className="w-2 h-2 rounded-full bg-indigo-600 animate-bounce"
+                  className="w-2 h-2 rounded-full bg-[#A9442E] dark:bg-[#E07A5F] animate-bounce"
                   style={{ animationDelay: '0.3s' }}
                 />
               </div>
@@ -415,20 +417,21 @@ export const AIAssistantModal: React.FC<AIAssistantModalProps> = ({ isOpen, onCl
               onChange={(e) => setInputText(e.target.value)}
               placeholder={isListening ? 'Ouvindo sua voz...' : 'Digite seu comando ou dúvida...'}
               aria-label="Mensagem para o assistente"
-              className="flex-1 min-w-0 min-h-[44px] px-4 rounded-2xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-sm text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+              className="flex-1 min-w-0 min-h-[44px] px-4 rounded-2xl bg-[#EFE9DF] dark:bg-[#241E1B] border border-[#E5DEC9] dark:border-[#2C2522] text-sm text-[#1D1816] dark:text-[#F5EFE6] placeholder-[#847870] focus:outline-hidden focus:ring-2 focus:ring-[#A9442E] dark:focus:ring-[#E07A5F]"
             />
 
             <button
               type="submit"
               disabled={!inputText.trim()}
               aria-label="Enviar mensagem"
-              className="pressable w-11 h-11 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition-colors shadow-sm flex items-center justify-center shrink-0"
+              className="pressable w-11 h-11 rounded-2xl bg-[#A9442E] hover:bg-[#8E3624] dark:bg-[#E07A5F] dark:hover:bg-[#C9674D] text-white dark:text-[#191513] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition-colors flex items-center justify-center shrink-0"
             >
               <Send className="w-5 h-5" />
             </button>
           </form>
         </div>
       </div>
-    </div>
+      </div>
+    </ModalPortal>
   );
 };

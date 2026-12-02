@@ -42,7 +42,11 @@ import { UpdateCheckResult } from '../services/githubUpdateService';
 import { hapticImpactLight, hapticSuccess, hapticWarning } from '../services/hapticsService';
 import {
   AppDataPayload,
+  AppModuleKey,
+  AppModulesConfig,
   BudgetLimit,
+  CreditCardAccount,
+  CustomFinanceCategory,
   DraftNote,
   FinancialGoal,
   LocalCalendarEvent,
@@ -50,6 +54,11 @@ import {
   TaskItem,
   Transaction,
 } from '../types';
+import {
+  DEFAULT_ENABLED_MODULES,
+  ESSENTIAL_MODULES_PRESET,
+  normalizeEnabledModules,
+} from '../utils/appModulesConfig';
 import { hasMeaningfulLocalData, summarizePayloadCounts } from '../utils/backupSummary';
 import { formatLocalDateIso } from '../utils/dateUtils';
 import { validateAndParseBackupJson } from '../utils/runtimeValidator';
@@ -127,11 +136,20 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [budgetLimits, setBudgetLimits] = useState<BudgetLimit[]>(
     () => initialPayload.budgetLimits || []
   );
+  const [creditCards, setCreditCards] = useState<CreditCardAccount[]>(
+    () => initialPayload.creditCards || []
+  );
+  const [customCategories, setCustomCategories] = useState<CustomFinanceCategory[]>(
+    () => initialPayload.customCategories || []
+  );
   const [draftNotes, setDraftNotes] = useState<DraftNote[]>(
     () => initialPayload.draftNotes || []
   );
   const [specialDates, setSpecialDates] = useState<LocalSpecialDate[]>(
     () => initialPayload.specialDates || []
+  );
+  const [enabledModules, setEnabledModules] = useState<AppModulesConfig>(() =>
+    normalizeEnabledModules(initialPayload.enabledModules)
   );
 
   const [androidPermissions, setAndroidPermissions] = useState<AndroidPermissionsStatus | null>(null);
@@ -182,6 +200,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const bankQueue = useBankNotificationQueue({
     initialItems: initialPayload.pendingBankNotifications,
+    initialHistory: initialPayload.bankNotificationHistory,
     initialSettings: initialPayload.bankCaptureSettings,
     initialScheduledMessages: initialPayload.scheduledValueMessages,
     onApproveTransactions: handleApproveBankTransactions,
@@ -199,6 +218,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setTransactions,
     setFinancialGoals,
     setBudgetLimits,
+    creditCards,
+    setCreditCards,
+    customCategories,
+    setCustomCategories,
     onDataChanged: NO_OP,
     showUndoToast,
   });
@@ -228,6 +251,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     calendarEvents: calendarActions.calendarEvents,
     transactions,
     budgetLimits,
+    enableBudgetAlerts: enabledModules.budgetsAndGoals,
     refreshAndroidPermissions,
   });
 
@@ -252,18 +276,26 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       transactions,
       financialGoals,
       budgetLimits,
+      creditCards,
+      customCategories,
       draftNotes,
       specialDates,
       pendingBankNotifications: bankQueue.pendingBankNotifications,
+      bankNotificationHistory: bankQueue.bankNotificationHistory,
       bankCaptureSettings: bankQueue.bankCaptureSettings,
       scheduledValueMessages: bankQueue.scheduledValueMessages,
+      enabledModules,
     }),
     [
       bankQueue.bankCaptureSettings,
+      bankQueue.bankNotificationHistory,
       bankQueue.pendingBankNotifications,
       bankQueue.scheduledValueMessages,
       budgetLimits,
+      creditCards,
+      customCategories,
       draftNotes,
+      enabledModules,
       financialGoals,
       localEvents,
       onboardingCompleted,
@@ -281,10 +313,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (sanitized.transactions) setTransactions(sanitized.transactions);
       if (sanitized.financialGoals) setFinancialGoals(sanitized.financialGoals);
       if (sanitized.budgetLimits) setBudgetLimits(sanitized.budgetLimits);
+      if (sanitized.creditCards) setCreditCards(sanitized.creditCards);
+      if (sanitized.customCategories) setCustomCategories(sanitized.customCategories);
       if (sanitized.draftNotes) setDraftNotes(sanitized.draftNotes);
       if (sanitized.specialDates) setSpecialDates(sanitized.specialDates);
+      if (sanitized.enabledModules) {
+        setEnabledModules(normalizeEnabledModules(sanitized.enabledModules));
+      }
       if (sanitized.pendingBankNotifications) {
         bankQueue.setPendingBankNotifications(sanitized.pendingBankNotifications);
+      }
+      if (sanitized.bankNotificationHistory) {
+        bankQueue.setBankNotificationHistory(sanitized.bankNotificationHistory);
       }
       if (sanitized.bankCaptureSettings) {
         bankQueue.setBankCaptureSettings(sanitized.bankCaptureSettings);
@@ -304,6 +344,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         draftNotes: sanitized.draftNotes || [],
         specialDates: sanitized.specialDates || [],
         pendingBankNotifications: sanitized.pendingBankNotifications || [],
+        creditCards: sanitized.creditCards || [],
+        customCategories: sanitized.customCategories || [],
       });
 
       if (
@@ -362,15 +404,33 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setIsStartFromScratchOpen(false);
   }, []);
 
+  const toggleAppModule = useCallback((key: AppModuleKey) => {
+    setEnabledModules((prev) => ({ ...prev, [key]: !prev[key] }));
+  }, []);
+
+  const updateEnabledModules = useCallback((partial: Partial<AppModulesConfig>) => {
+    setEnabledModules((prev) => normalizeEnabledModules({ ...prev, ...partial }));
+  }, []);
+
+  const applyModulePreset = useCallback((preset: 'full' | 'essential') => {
+    setEnabledModules(
+      preset === 'essential' ? { ...ESSENTIAL_MODULES_PRESET } : { ...DEFAULT_ENABLED_MODULES }
+    );
+  }, []);
+
   const resetWorkspaceToZero = useCallback(async () => {
     setTasks([]);
     setLocalEvents([]);
     setTransactions([]);
     setFinancialGoals([]);
     setBudgetLimits([]);
+    setCreditCards([]);
+    setCustomCategories([]);
     setDraftNotes([]);
     setSpecialDates([]);
+    setEnabledModules({ ...DEFAULT_ENABLED_MODULES });
     bankQueue.setPendingBankNotifications([]);
+    bankQueue.setBankNotificationHistory([]);
     bankQueue.setScheduledValueMessages([]);
     notificationsEngine.resetNotificationMemory();
     setUserNameState('');
@@ -757,6 +817,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setUserName,
       onboardingCompleted,
       completeOnboarding,
+      enabledModules,
+      toggleAppModule,
+      updateEnabledModules,
+      applyModulePreset,
       isStartFromScratchOpen,
       openStartFromScratchModal,
       closeStartFromScratchModal,
@@ -811,6 +875,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }),
     [
       androidPermissions,
+      applyModulePreset,
       autoBackupStatus,
       backupHealth,
       clearUndoToast,
@@ -823,6 +888,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       connectivity.justReconnected,
       disconnectAutoBackupFolder,
       dismissBackupReminder,
+      enabledModules,
       exportBackupJson,
       exportEncryptedBackup,
       googleDrive.deleteDriveBackupNow,
@@ -850,9 +916,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setThemeMode,
       setUserName,
       theme,
+      toggleAppModule,
       toggleAutoBackupEnabled,
       toggleTheme,
       undoToast,
+      updateEnabledModules,
       updater.appUpdateResult,
       updater.checkForUpdatesNow,
       updater.dismissUpdateBanner,
@@ -876,8 +944,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       transactions,
       financialGoals,
       budgetLimits,
+      creditCards,
+      customCategories,
       ...financeActions,
       pendingBankNotifications: bankQueue.pendingBankNotifications,
+      bankNotificationHistory: bankQueue.bankNotificationHistory,
+      removeBankHistoryEntry: bankQueue.removeBankHistoryEntry,
+      clearBankHistory: bankQueue.clearBankHistory,
       bankListenerSupported: bankQueue.bankListenerSupported,
       bankListenerPermission: bankQueue.bankListenerPermission,
       refreshBankListenerPermission: bankQueue.refreshBankListenerPermission,
@@ -911,6 +984,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       bankQueue.bankCaptureSettings,
       bankQueue.bankListenerPermission,
       bankQueue.bankListenerSupported,
+      bankQueue.bankNotificationHistory,
+      bankQueue.clearBankHistory,
       bankQueue.clearPendingBankNotifications,
       bankQueue.consumeReviewPendingBankId,
       bankQueue.deleteScheduledValueMessage,
@@ -921,6 +996,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       bankQueue.openBankListenerSettings,
       bankQueue.pendingBankNotifications,
       bankQueue.refreshBankListenerPermission,
+      bankQueue.removeBankHistoryEntry,
       bankQueue.removeManualCaptureApp,
       bankQueue.requestReviewPendingBank,
       bankQueue.reviewPendingBankId,
@@ -929,6 +1005,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       bankQueue.toggleScheduledValueMessage,
       bankQueue.triggerScheduledValueMessageNow,
       bankQueue.updateBankCaptureSettings,
+      creditCards,
+      customCategories,
       financeActions,
       financialGoals,
       budgetLimits,

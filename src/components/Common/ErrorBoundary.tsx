@@ -133,17 +133,17 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
     const mailtoUrl = buildErrorReportMailtoUrl();
 
     return (
-      <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 flex items-center justify-center p-4 pt-[max(1.5rem,env(safe-area-inset-top,0px))] pb-[max(1.5rem,env(safe-area-inset-bottom,0px))] font-sans">
-        <div className="w-full max-w-md bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 sm:p-8 shadow-xl space-y-5">
-          <div className="w-12 h-12 rounded-2xl bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+      <div className="min-h-screen bg-[#FAF7F2] dark:bg-[#13100E] text-[#1D1816] dark:text-[#F5EFE6] flex items-center justify-center p-4 pt-[max(1.5rem,env(safe-area-inset-top,0px))] pb-[max(1.5rem,env(safe-area-inset-bottom,0px))] font-sans">
+        <div className="w-full max-w-md bg-[#FFFFFF] dark:bg-[#191513] border border-[#E5DEC9] dark:border-[#2C2522] rounded-3xl p-6 sm:p-8 shadow-xl space-y-5">
+          <div className="w-12 h-12 rounded-2xl bg-[#F8ECD9] dark:bg-[#332613] text-[#B46914] dark:text-[#E0A148] flex items-center justify-center">
             <AlertTriangle className="w-6 h-6" />
           </div>
 
           <div className="space-y-1.5">
-            <h1 className="text-lg font-bold text-zinc-900 dark:text-zinc-100">
+            <h1 className="font-display text-lg font-semibold text-[#1D1816] dark:text-[#F5EFE6]">
               Algo inesperado aconteceu
             </h1>
-            <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#5C534E] dark:text-[#AFA69F] leading-relaxed">
               {isDynamicImportError(this.state.errorMessage)
                 ? 'Uma nova versão da página ficou disponível ou houve uma falha temporária ao carregar esta tela. Recarregue o app para continuar normalmente — seus dados locais estão seguros.'
                 : 'Ocorreu uma falha temporária ao exibir esta tela. O evento foi salvo no diário local e seus dados permanecem protegidos no aparelho.'}
@@ -151,13 +151,13 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
           </div>
 
           {this.state.backupStatus && (
-            <p className="text-xs font-medium text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded-xl px-3.5 py-2.5">
+            <p className="text-xs font-medium text-[#246A49] dark:text-[#4AA878] bg-[#E5F2EC] dark:bg-[#172B22] border border-[#BBE0CE] dark:border-[#284D3C] rounded-xl px-3.5 py-2.5">
               {this.state.backupStatus}
             </p>
           )}
 
           {this.state.reportStatus && (
-            <p className="text-xs font-medium text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 rounded-xl px-3.5 py-2.5">
+            <p className="text-xs font-medium text-[#A9442E] dark:text-[#E07A5F] bg-[#FDF1EB] dark:bg-[#2B1F1B] border border-[#E5CBBF] dark:border-[#4A3229] rounded-xl px-3.5 py-2.5">
               {this.state.reportStatus}
             </p>
           )}
@@ -166,7 +166,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
             <button
               type="button"
               onClick={this.handleReset}
-              className="pressable w-full min-h-[46px] px-4 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold flex items-center justify-center gap-2 shadow-md shadow-indigo-600/20 cursor-pointer"
+              className="pressable w-full min-h-[46px] px-4 py-2.5 rounded-2xl bg-[#A9442E] hover:bg-[#933824] dark:bg-[#E07A5F] dark:text-[#13100E] text-white text-sm font-semibold flex items-center justify-center gap-2 shadow-xs cursor-pointer"
             >
               <RefreshCw className="w-4 h-4" />
               <span>

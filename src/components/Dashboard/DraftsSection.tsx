@@ -18,9 +18,9 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { useFinance, usePlanner } from '../../context/AppContext';
+import { usePlanner } from '../../context/AppContext';
 import { useBackHandler } from '../../context/BackNavigationContext';
-import { DraftNote, FinanceCategory, TransactionType } from '../../types';
+import { DraftNote } from '../../types';
 import { hapticImpactLight, hapticSelection, hapticSuccess } from '../../services/hapticsService';
 import {
   blobToDataUrl,
@@ -45,6 +45,7 @@ import { formatLocalDateIso } from '../../utils/dateUtils';
 import { lazyWithRetry } from '../../utils/lazyWithRetry';
 import { DraftAudioPlayer } from './DraftAudioPlayer';
 import { ModalPortal } from '../Common/ModalPortal';
+import type { QuickCreateRequest } from '../Common/QuickCreateModal';
 
 const RichDraftModal = lazyWithRetry(
   () => import('./RichDraftModal').then((m) => ({ default: m.RichDraftModal })),
@@ -53,9 +54,13 @@ const RichDraftModal = lazyWithRetry(
 
 interface DraftsSectionProps {
   quickFocusToken?: number;
+  onOpenQuickCreate?: (req: QuickCreateRequest) => void;
 }
 
-export const DraftsSection: React.FC<DraftsSectionProps> = ({ quickFocusToken = 0 }) => {
+export const DraftsSection: React.FC<DraftsSectionProps> = ({
+  quickFocusToken = 0,
+  onOpenQuickCreate,
+}) => {
   const {
     draftNotes,
     addDraftNote,
@@ -65,30 +70,12 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({ quickFocusToken = 
     toggleDraftChecklistItem,
     addDraftChecklistItem,
     convertDraftToTask,
-    addLocalEvent,
   } = usePlanner();
-  const { addTransaction } = useFinance();
 
   const [filterMode, setFilterMode] = useState<'all' | 'pinned' | 'lists' | 'media'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [expandedDrafts, setExpandedDrafts] = useState<Record<string, boolean>>({});
   const [conversionFeedback, setConversionFeedback] = useState<string | null>(null);
-
-  // Convert to Finance modal state
-  const [financeConvertDraft, setFinanceConvertDraft] = useState<DraftNote | null>(null);
-  const [convTxType, setConvTxType] = useState<TransactionType>('despesa');
-  const [convTxTitle, setConvTxTitle] = useState('');
-  const [convTxAmount, setConvTxAmount] = useState('');
-  const [convTxCategory, setConvTxCategory] = useState<FinanceCategory>('outros');
-  const [convTxDate, setConvTxDate] = useState(() => formatLocalDateIso());
-
-  // Convert to Event modal state
-  const [eventConvertDraft, setEventConvertDraft] = useState<DraftNote | null>(null);
-  const [convEvTitle, setConvEvTitle] = useState('');
-  const [convEvNotes, setConvEvNotes] = useState('');
-  const [convEvDate, setConvEvDate] = useState(() => formatLocalDateIso());
-  const [convEvTime, setConvEvTime] = useState('09:00');
-  const [convEvAllDay, setConvEvAllDay] = useState(false);
 
   // Keep-style unified capture bar state
   const [composerMode, setComposerMode] = useState<'idle' | 'text' | 'list'>('idle');
@@ -128,16 +115,6 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({ quickFocusToken = 
     return true;
   });
 
-  useBackHandler(Boolean(financeConvertDraft), () => {
-    setFinanceConvertDraft(null);
-    return true;
-  });
-
-  useBackHandler(Boolean(eventConvertDraft), () => {
-    setEventConvertDraft(null);
-    return true;
-  });
-
   const showTempFeedback = (msg: string) => {
     setConversionFeedback(msg);
     if (feedbackTimerRef.current) {
@@ -155,74 +132,34 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({ quickFocusToken = 
     const fullText = `${draft.title}\n${draft.content}\n${notes}`;
     const detectedAmount = extractAmountFromDraftText(fullText);
     const guessedCategory = guessFinanceCategoryFromText(fullText);
+    const guessedType =
+      guessedCategory === 'salario' || guessedCategory === 'freelance' ? 'receita' : 'despesa';
 
-    setConvTxType(guessedCategory === 'salario' || guessedCategory === 'freelance' ? 'receita' : 'despesa');
-    setConvTxTitle(title);
-    setConvTxAmount(detectedAmount !== null ? detectedAmount.toFixed(2) : '');
-    setConvTxCategory(guessedCategory);
-    setConvTxDate(formatLocalDateIso());
-    setFinanceConvertDraft(draft);
-  };
-
-  const handleConfirmFinanceConversion = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!financeConvertDraft) return;
-    const parsedAmount = parseFloat(convTxAmount.replace(',', '.'));
-    if (!convTxTitle.trim() || isNaN(parsedAmount) || parsedAmount <= 0) return;
-
-    const { notes } = buildDraftSummaryNote(financeConvertDraft);
-    hapticSuccess();
-    addTransaction({
-      type: convTxType,
-      title: convTxTitle.trim(),
-      amount: parsedAmount,
-      category: convTxCategory,
-      date: convTxDate || formatLocalDateIso(),
-      paymentMethod: 'pix',
-      notes: notes || undefined,
+    onOpenQuickCreate?.({
+      tab: 'transaction',
+      pastedBankPrefill: {
+        type: guessedType,
+        title,
+        amount: detectedAmount !== null ? detectedAmount : 0,
+        category: guessedCategory,
+        date: formatLocalDateIso(),
+        paymentMethod: 'pix',
+        notes: notes || undefined,
+      },
     });
-    setFinanceConvertDraft(null);
-    showTempFeedback(`"${convTxTitle.trim()}" lançado em Finanças.`);
   };
 
   const openEventConversion = (draft: DraftNote) => {
     hapticSelection();
     const { title, notes } = buildDraftSummaryNote(draft);
-    setConvEvTitle(title);
-    setConvEvNotes(notes);
-    setConvEvDate(formatLocalDateIso());
-    setConvEvTime('09:00');
-    setConvEvAllDay(false);
-    setEventConvertDraft(draft);
-  };
-
-  const handleConfirmEventConversion = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!eventConvertDraft || !convEvTitle.trim() || !convEvDate) return;
-
-    if (convEvAllDay) {
-      addLocalEvent({
-        summary: convEvTitle.trim(),
-        description: convEvNotes.trim() || undefined,
-        allDay: true,
-        date: convEvDate,
-        startDateTime: `${convEvDate}T00:00:00Z`,
-        endDateTime: `${convEvDate}T23:59:59Z`,
-      });
-    } else {
-      const startDate = new Date(`${convEvDate}T${convEvTime || '09:00'}:00`);
-      const endDate = new Date(startDate.getTime() + 60 * 60 * 1000);
-      addLocalEvent({
-        summary: convEvTitle.trim(),
-        description: convEvNotes.trim() || undefined,
-        startDateTime: startDate.toISOString(),
-        endDateTime: endDate.toISOString(),
-      });
-    }
-
-    showTempFeedback(`"${convEvTitle.trim()}" salvo na sua Agenda.`);
-    hapticSuccess();
-    setEventConvertDraft(null);
+    onOpenQuickCreate?.({
+      tab: 'event',
+      eventPrefill: {
+        summary: title,
+        description: notes || undefined,
+        date: formatLocalDateIso(),
+      },
+    });
   };
 
   const sortedDrafts = useMemo(() => {
@@ -465,22 +402,21 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({ quickFocusToken = 
 
   return (
     <section className="space-y-2.5">
-      {/* Cabeçalho compacto */}
+      {/* Cabeçalho editorial */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5">
-          <StickyNote className="w-4 h-4 text-amber-500 shrink-0" />
-          <h2 className="text-sm font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
+        <div className="flex items-baseline gap-1.5">
+          <h2 className="font-display text-base sm:text-lg font-semibold tracking-tight text-[#1D1816] dark:text-[#F5EFE6]">
             Rascunhos
           </h2>
           {draftNotes.length > 0 && (
-            <span className="text-[11px] font-mono tabular-nums text-zinc-400">
+            <span className="text-xs font-mono tabular-nums text-[#8D827A]">
               · {draftNotes.length}
             </span>
           )}
         </div>
 
         {draftNotes.length > 0 && (
-          <div className="inline-flex items-center gap-0.5 bg-zinc-100 dark:bg-zinc-800/70 p-0.5 rounded-xl text-[11px] font-medium">
+          <div className="inline-flex items-center gap-3 border-b border-[#E5DEC9] dark:border-[#2C2522] text-[11px]">
             {(
               [
                 { id: 'all', label: 'Todos' },
@@ -496,10 +432,10 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({ quickFocusToken = 
                   hapticSelection();
                   setFilterMode(tab.id);
                 }}
-                className={`pressable h-7 px-2 rounded-lg cursor-pointer whitespace-nowrap shrink-0 flex items-center justify-center ${
+                className={`pressable h-7 px-0.5 border-b-2 -mb-px cursor-pointer whitespace-nowrap shrink-0 flex items-center justify-center transition-colors ${
                   filterMode === tab.id
-                    ? 'bg-white dark:bg-zinc-700 text-zinc-900 dark:text-zinc-100 shadow-2xs font-semibold'
-                    : 'text-zinc-500 dark:text-zinc-400'
+                    ? 'border-[#A9442E] dark:border-[#E07A5F] text-[#1D1816] dark:text-[#F5EFE6] font-semibold'
+                    : 'border-transparent text-[#5C534E] dark:text-[#AFA69F] hover:text-[#1D1816] dark:hover:text-[#F5EFE6] font-medium'
                 }`}
               >
                 {tab.label}
@@ -512,21 +448,21 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({ quickFocusToken = 
       {/* Busca rápida nos Rascunhos */}
       {draftNotes.length > 0 && (
         <div className="relative">
-          <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 pointer-events-none" />
+          <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#8D827A] pointer-events-none" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Buscar rascunhos ou itens de lista..."
             aria-label="Buscar rascunhos"
-            className="lifeedy-field min-h-0 h-10 pl-8 pr-9 text-xs bg-white dark:bg-zinc-900"
+            className="lifeedy-field min-h-0 h-10 pl-8 pr-9 text-xs bg-[#FFFFFF] dark:bg-[#191513]"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery('')}
               aria-label="Limpar busca de rascunhos"
-              className="absolute right-1.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 flex items-center justify-center cursor-pointer"
+              className="absolute right-1.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg text-[#8D827A] hover:text-[#1D1816] dark:hover:text-[#F5EFE6] flex items-center justify-center cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -535,13 +471,13 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({ quickFocusToken = 
       )}
 
       {conversionFeedback && (
-        <div className="px-3.5 py-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-xs font-medium text-emerald-700 dark:text-emerald-300">
+        <div className="px-3.5 py-2.5 rounded-xl bg-[#E7F3EC] dark:bg-[#172820] border border-[#BFE0CC] dark:border-[#244434] text-xs font-medium text-[#246A49] dark:text-[#4AA878]">
           {conversionFeedback}
         </div>
       )}
 
-      {/* Barra Única Estilo Google Keep: Digitar direto + Lista, Foto e Áudio à direita */}
-      <div className="bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 rounded-2xl p-2.5 shadow-[0_1px_2px_rgba(28,23,21,0.04)] space-y-2">
+      {/* Barra Única de Captura Rápida: Digitar direto + Lista, Foto e Áudio à direita */}
+      <div className="bg-[#FFFFFF] dark:bg-[#191513] border border-[#E5DEC9] dark:border-[#2C2522] rounded-2xl p-2.5 space-y-2">
         <input
           ref={quickImageInputRef}
           type="file"
@@ -564,7 +500,7 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({ quickFocusToken = 
                 setComposerMode('text');
               }}
               placeholder="Anotar rascunho..."
-              className="flex-1 min-w-0 h-10 px-2 sm:px-2.5 text-xs sm:text-sm bg-transparent text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none"
+              className="flex-1 min-w-0 h-10 px-2 sm:px-2.5 text-xs sm:text-sm bg-transparent text-[#1D1816] dark:text-[#F5EFE6] placeholder-[#8D827A] focus:outline-none"
             />
             <button
               type="button"
@@ -574,7 +510,7 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({ quickFocusToken = 
               }}
               title="Nova lista concluível"
               aria-label="Nova lista"
-              className="pressable w-9 h-9 sm:w-10 sm:h-10 rounded-xl text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-indigo-600 dark:hover:text-indigo-400 flex items-center justify-center cursor-pointer shrink-0"
+              className="pressable w-9 h-9 sm:w-10 sm:h-10 rounded-xl text-[#5C534E] dark:text-[#AFA69F] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] hover:text-[#A9442E] dark:hover:text-[#E07A5F] flex items-center justify-center cursor-pointer shrink-0"
             >
               <ListChecks className="w-4 h-4" />
             </button>
@@ -586,7 +522,7 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({ quickFocusToken = 
               }}
               title="Anexar imagem"
               aria-label="Anexar imagem"
-              className="pressable w-9 h-9 sm:w-10 sm:h-10 rounded-xl text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-amber-600 dark:hover:text-amber-400 flex items-center justify-center cursor-pointer shrink-0"
+              className="pressable w-9 h-9 sm:w-10 sm:h-10 rounded-xl text-[#5C534E] dark:text-[#AFA69F] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] hover:text-[#B46914] dark:hover:text-[#E0A148] flex items-center justify-center cursor-pointer shrink-0"
             >
               <ImageIcon className="w-4 h-4" />
             </button>
@@ -597,8 +533,8 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({ quickFocusToken = 
               aria-label={isQuickRecording ? 'Parar e salvar áudio' : 'Gravar áudio rápido'}
               className={`pressable h-9 sm:h-10 rounded-xl flex items-center justify-center gap-1 cursor-pointer shrink-0 ${
                 isQuickRecording
-                  ? 'px-2.5 bg-rose-600 text-white text-xs font-semibold'
-                  : 'w-9 sm:w-10 text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-rose-600 dark:hover:text-rose-400'
+                  ? 'px-2.5 bg-[#B93842] text-white text-xs font-semibold'
+                  : 'w-9 sm:w-10 text-[#5C534E] dark:text-[#AFA69F] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] hover:text-[#B93842] dark:hover:text-[#E06A72]'
               }`}
             >
               {isQuickRecording ? (
@@ -617,7 +553,7 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({ quickFocusToken = 
               onClick={() => openEditor(null, 'text')}
               title="Abrir rascunho completo"
               aria-label="Abrir rascunho completo"
-              className="pressable w-9 h-9 sm:w-10 sm:h-10 rounded-xl text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-700 dark:hover:text-zinc-200 flex items-center justify-center cursor-pointer shrink-0"
+              className="pressable w-9 h-9 sm:w-10 sm:h-10 rounded-xl text-[#8D827A] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] hover:text-[#1D1816] dark:hover:text-[#F5EFE6] flex items-center justify-center cursor-pointer shrink-0"
             >
               <Maximize2 className="w-3.5 h-3.5" />
             </button>
@@ -637,7 +573,7 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({ quickFocusToken = 
                 onClick={() => setComposerMode('list')}
                 title="Converter em lista"
                 aria-label="Converter em lista"
-                className="pressable w-9 h-9 rounded-lg text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-center cursor-pointer shrink-0"
+                className="pressable w-9 h-9 rounded-lg text-[#5C534E] dark:text-[#AFA69F] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] flex items-center justify-center cursor-pointer shrink-0"
               >
                 <ListChecks className="w-4 h-4" />
               </button>
@@ -646,7 +582,7 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({ quickFocusToken = 
                 onClick={() => quickImageInputRef.current?.click()}
                 title="Anexar imagem"
                 aria-label="Anexar imagem"
-                className="pressable w-9 h-9 rounded-lg text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-center cursor-pointer shrink-0"
+                className="pressable w-9 h-9 rounded-lg text-[#5C534E] dark:text-[#AFA69F] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] flex items-center justify-center cursor-pointer shrink-0"
               >
                 <ImageIcon className="w-4 h-4" />
               </button>
@@ -657,8 +593,8 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({ quickFocusToken = 
                 aria-label={isQuickRecording ? 'Parar áudio' : 'Gravar áudio'}
                 className={`pressable h-9 rounded-lg flex items-center justify-center gap-1 cursor-pointer shrink-0 ${
                   isQuickRecording
-                    ? 'px-2 bg-rose-600 text-white text-xs font-semibold'
-                    : 'w-9 text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+                    ? 'px-2 bg-[#B93842] text-white text-xs font-semibold'
+                    : 'w-9 text-[#5C534E] dark:text-[#AFA69F] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B]'
                 }`}
               >
                 {isQuickRecording ? (
@@ -677,7 +613,7 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({ quickFocusToken = 
                 onClick={() => openEditor(null, 'text')}
                 title="Expandir editor"
                 aria-label="Expandir editor"
-                className="pressable w-9 h-9 rounded-lg text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-center cursor-pointer shrink-0"
+                className="pressable w-9 h-9 rounded-lg text-[#8D827A] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] flex items-center justify-center cursor-pointer shrink-0"
               >
                 <Maximize2 className="w-3.5 h-3.5" />
               </button>
@@ -694,14 +630,14 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({ quickFocusToken = 
               <button
                 type="button"
                 onClick={resetComposer}
-                className="min-h-[36px] px-3 rounded-lg text-xs font-medium text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
+                className="min-h-[36px] px-3 rounded-lg text-xs font-medium text-[#5C534E] dark:text-[#AFA69F] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] cursor-pointer"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
                 disabled={!quickText.trim() && !quickTitle.trim()}
-                className="pressable min-h-[36px] px-3.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold disabled:opacity-40 cursor-pointer"
+                className="pressable min-h-[36px] px-3.5 rounded-lg bg-[#A9442E] hover:bg-[#933824] dark:bg-[#E07A5F] dark:text-[#13100E] text-white text-xs font-semibold disabled:opacity-40 cursor-pointer"
               >
                 Salvar
               </button>
@@ -722,7 +658,7 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({ quickFocusToken = 
                 onClick={() => openEditor(null, 'list')}
                 title="Expandir editor completo"
                 aria-label="Expandir editor completo"
-                className="pressable w-9 h-9 rounded-lg text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-center cursor-pointer shrink-0"
+                className="pressable w-9 h-9 rounded-lg text-[#8D827A] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] flex items-center justify-center cursor-pointer shrink-0"
               >
                 <Maximize2 className="w-3.5 h-3.5" />
               </button>
@@ -733,7 +669,7 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({ quickFocusToken = 
                 {quickListDraft.map((item, idx) => (
                   <div
                     key={idx}
-                    className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-zinc-50 dark:bg-zinc-800/60 text-xs text-zinc-700 dark:text-zinc-200"
+                    className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[#FAF7F2] dark:bg-[#13100E] border border-[#E5DEC9]/70 dark:border-[#2C2522] text-xs text-[#1D1816] dark:text-[#F5EFE6]"
                   >
                     <span className="truncate">{item}</span>
                     <button
@@ -742,7 +678,7 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({ quickFocusToken = 
                         setQuickListDraft((prev) => prev.filter((_, i) => i !== idx))
                       }
                       aria-label="Remover item"
-                      className="text-zinc-400 hover:text-rose-500 cursor-pointer shrink-0"
+                      className="text-[#8D827A] hover:text-[#B93842] cursor-pointer shrink-0"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
@@ -775,7 +711,7 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({ quickFocusToken = 
                   setQuickListInput('');
                 }}
                 aria-label="Adicionar item na lista"
-                className="pressable w-9 h-9 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 flex items-center justify-center cursor-pointer shrink-0"
+                className="pressable w-9 h-9 rounded-lg bg-[#EFE9DF] dark:bg-[#241E1B] text-[#1D1816] dark:text-[#F5EFE6] flex items-center justify-center cursor-pointer shrink-0"
               >
                 <Plus className="w-4 h-4" />
               </button>
@@ -785,14 +721,14 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({ quickFocusToken = 
               <button
                 type="button"
                 onClick={resetComposer}
-                className="min-h-[36px] px-3 rounded-lg text-xs font-medium text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
+                className="min-h-[36px] px-3 rounded-lg text-xs font-medium text-[#5C534E] dark:text-[#AFA69F] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] cursor-pointer"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
                 disabled={quickListDraft.length === 0 && !quickListInput.trim()}
-                className="pressable min-h-[36px] px-3.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold disabled:opacity-40 cursor-pointer"
+                className="pressable min-h-[36px] px-3.5 rounded-lg bg-[#A9442E] hover:bg-[#933824] dark:bg-[#E07A5F] dark:text-[#13100E] text-white text-xs font-semibold disabled:opacity-40 cursor-pointer"
               >
                 Salvar lista
               </button>
@@ -801,13 +737,13 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({ quickFocusToken = 
         )}
 
         {quickMediaError && (
-          <div className="flex flex-wrap items-center justify-between gap-2 px-2 py-1 text-xs text-rose-600 dark:text-rose-400">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-2 py-1 text-xs text-[#B93842] dark:text-[#E06A72]">
             <span>{quickMediaError}</span>
             {quickMicDenied && isAndroidNativeHealthSupported() && (
               <button
                 type="button"
                 onClick={() => void openAndroidPermissionSettings('appDetails')}
-                className="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold shrink-0 cursor-pointer"
+                className="px-2.5 py-1 rounded-lg bg-[#B93842] hover:bg-[#9C2E37] text-white text-[11px] font-semibold shrink-0 cursor-pointer"
               >
                 Abrir ajustes
               </button>
@@ -818,17 +754,17 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({ quickFocusToken = 
 
       {/* Cards de Rascunho Diferenciados por Tipo & Estado */}
       {sortedDrafts.length === 0 ? (
-        <div className="py-8 px-4 text-center bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 rounded-2xl shadow-[0_1px_2px_rgba(28,23,21,0.04)] space-y-2.5">
-          <div className="w-11 h-11 rounded-2xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 flex items-center justify-center mx-auto">
+        <div className="py-8 px-4 text-center bg-[#FFFFFF] dark:bg-[#191513] border border-[#E5DEC9] dark:border-[#2C2522] rounded-2xl space-y-2.5">
+          <div className="w-11 h-11 rounded-2xl bg-[#F8EFE2] dark:bg-[#2C2317] text-[#B46914] dark:text-[#E0A148] flex items-center justify-center mx-auto">
             <StickyNote className="w-5 h-5" />
           </div>
           <div className="space-y-1">
-            <p className="text-xs sm:text-sm font-bold text-zinc-800 dark:text-zinc-200">
+            <p className="text-xs sm:text-sm font-bold text-[#1D1816] dark:text-[#F5EFE6]">
               {draftNotes.length === 0
                 ? 'Nenhum rascunho criado ainda'
                 : 'Nenhum rascunho neste filtro'}
             </p>
-            <p className="text-[11px] text-zinc-500 dark:text-zinc-400 max-w-xs mx-auto">
+            <p className="text-[11px] text-[#5C534E] dark:text-[#AFA69F] max-w-xs mx-auto">
               Capture notas rápidas, listas de compras, fotos ou gravações de voz em um toque.
             </p>
           </div>
@@ -836,7 +772,7 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({ quickFocusToken = 
             <button
               type="button"
               onClick={() => openEditor(null, 'text')}
-              className="pressable min-h-[40px] px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+              className="pressable min-h-[40px] px-4 rounded-xl bg-[#A9442E] hover:bg-[#933824] dark:bg-[#E07A5F] dark:text-[#13100E] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Criar rascunho</span>
@@ -862,23 +798,23 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({ quickFocusToken = 
                   setExpandedDrafts((prev) => ({ ...prev, [draft.id]: !prev[draft.id] }));
                 }}
                 aria-expanded={isExpanded}
-                className={`p-3 sm:p-3.5 rounded-2xl border shadow-[0_1px_2px_rgba(28,23,21,0.04)] flex flex-col gap-2 transition-colors cursor-pointer min-w-0 ${
+                className={`p-3 sm:p-3.5 rounded-2xl border flex flex-col gap-2 transition-colors cursor-pointer min-w-0 ${
                   isExpanded
-                    ? 'col-span-2 ring-1 ring-indigo-500/40 border-indigo-300/80 dark:border-indigo-700/70'
-                    : 'col-span-1 hover:border-zinc-300 dark:hover:border-zinc-700'
+                    ? 'col-span-2 ring-1 ring-[#A9442E]/40 border-[#A9442E]/60 dark:border-[#E07A5F]/60'
+                    : 'col-span-1 hover:border-[#D8CFC0] dark:hover:border-[#3A322D]'
                 } ${
                   draft.isPinned
-                    ? 'bg-amber-50/45 dark:bg-amber-950/20 border-amber-200/80 dark:border-amber-800/50'
-                    : 'bg-white dark:bg-zinc-900 border-zinc-200/80 dark:border-zinc-800'
+                    ? 'bg-[#F8EFE2]/55 dark:bg-[#241E15] border-[#E7D3B3] dark:border-[#4A3B26]'
+                    : 'bg-[#FFFFFF] dark:bg-[#191513] border-[#E5DEC9] dark:border-[#2C2522]'
                 }`}
               >
                 {/* Cabeçalho do card */}
                 <div className="flex items-start justify-between gap-1.5">
                   <div className="min-w-0 flex-1">
-                    <h3 className="text-xs sm:text-sm font-bold text-zinc-900 dark:text-zinc-100 truncate">
+                    <h3 className="text-xs sm:text-sm font-bold text-[#1D1816] dark:text-[#F5EFE6] truncate">
                       {draft.title}
                     </h3>
-                    <div className="flex flex-wrap items-center gap-1 text-[10px] sm:text-[11px] text-zinc-400 font-mono tabular-nums">
+                    <div className="flex flex-wrap items-center gap-1 text-[10px] sm:text-[11px] text-[#8D827A] font-mono tabular-nums">
                       <span>
                         {new Date(draft.updatedAt).toLocaleDateString('pt-BR', {
                           day: '2-digit',
@@ -888,7 +824,13 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({ quickFocusToken = 
                       {items.length > 0 && (
                         <>
                           <span aria-hidden="true">·</span>
-                          <span className={completedCount === items.length ? 'text-emerald-600 dark:text-emerald-400 font-semibold' : ''}>
+                          <span
+                            className={
+                              completedCount === items.length
+                                ? 'text-[#246A49] dark:text-[#4AA878] font-semibold'
+                                : ''
+                            }
+                          >
                             {completedCount}/{items.length}
                           </span>
                         </>
@@ -919,8 +861,8 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({ quickFocusToken = 
                     aria-label={draft.isPinned ? 'Desafixar rascunho' : 'Fixar rascunho'}
                     className={`pressable w-8 h-8 rounded-xl flex items-center justify-center shrink-0 cursor-pointer ${
                       draft.isPinned
-                        ? 'text-amber-600 dark:text-amber-400 bg-amber-100/70 dark:bg-amber-950/50'
-                        : 'text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+                        ? 'text-[#B46914] dark:text-[#E0A148] bg-[#F8EFE2] dark:bg-[#2C2317]'
+                        : 'text-[#8D827A] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B]'
                     }`}
                   >
                     {draft.isPinned ? <Pin className="w-3.5 h-3.5" /> : <PinOff className="w-3.5 h-3.5" />}
@@ -929,9 +871,9 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({ quickFocusToken = 
 
                 {/* Progresso visual de checklist */}
                 {items.length > 0 && (
-                  <div className="w-full h-1 rounded-full bg-zinc-200/70 dark:bg-zinc-800 overflow-hidden">
+                  <div className="w-full h-1 rounded-full bg-[#EFE9DF] dark:bg-[#241E1B] overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-emerald-500 transition-[width] duration-200"
+                      className="h-full rounded-full bg-[#246A49] dark:bg-[#4AA878] transition-[width] duration-200"
                       style={{ width: `${checklistPct}%` }}
                     />
                   </div>
@@ -939,9 +881,11 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({ quickFocusToken = 
 
                 {/* Texto */}
                 {draft.content && draft.content !== draft.title && (
-                  <p className={`text-xs text-zinc-700 dark:text-zinc-300 whitespace-pre-wrap leading-relaxed ${
-                    !isExpanded ? 'line-clamp-2' : ''
-                  }`}>
+                  <p
+                    className={`text-xs text-[#5C534E] dark:text-[#AFA69F] whitespace-pre-wrap leading-relaxed ${
+                      !isExpanded ? 'line-clamp-2' : ''
+                    }`}
+                  >
                     {draft.content}
                   </p>
                 )}
@@ -957,13 +901,13 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({ quickFocusToken = 
                             key={item.id}
                             type="button"
                             onClick={() => toggleDraftChecklistItem(draft.id, item.id)}
-                            className="w-[calc(100%+0.75rem)] min-h-[40px] py-1 px-1.5 -mx-1.5 rounded-lg hover:bg-zinc-100/70 dark:hover:bg-zinc-800/60 flex items-center gap-2 text-left cursor-pointer transition-colors"
+                            className="w-[calc(100%+0.75rem)] min-h-[40px] py-1 px-1.5 -mx-1.5 rounded-lg hover:bg-[#EFE9DF]/70 dark:hover:bg-[#241E1B] flex items-center gap-2 text-left cursor-pointer transition-colors"
                           >
                             <span
                               className={`w-4 h-4 rounded-sm flex items-center justify-center shrink-0 transition-colors border ${
                                 item.completed
-                                  ? 'bg-emerald-600 border-emerald-600 text-white animate-check-pop'
-                                  : 'border-zinc-300 dark:border-zinc-600'
+                                  ? 'bg-[#246A49] border-[#246A49] text-white animate-check-pop'
+                                  : 'border-[#D8CFC0] dark:border-[#3A322D]'
                               }`}
                             >
                               {item.completed && <Check className="w-2.5 h-2.5 stroke-[3]" />}
@@ -971,8 +915,8 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({ quickFocusToken = 
                             <span
                               className={`text-xs leading-snug ${
                                 item.completed
-                                  ? 'line-through text-zinc-400 dark:text-zinc-500'
-                                  : 'text-zinc-800 dark:text-zinc-100'
+                                  ? 'line-through text-[#8D827A]'
+                                  : 'text-[#1D1816] dark:text-[#F5EFE6]'
                               }`}
                             >
                               {item.text}
@@ -1002,7 +946,7 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({ quickFocusToken = 
                             <button
                               type="submit"
                               aria-label="Adicionar item"
-                              className="pressable h-9 px-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer shrink-0"
+                              className="pressable h-9 px-2.5 rounded-xl bg-[#A9442E] hover:bg-[#933824] dark:bg-[#E07A5F] dark:text-[#13100E] text-white text-xs font-semibold cursor-pointer shrink-0"
                             >
                               <Plus className="w-3.5 h-3.5" />
                             </button>
@@ -1021,7 +965,7 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({ quickFocusToken = 
                             onClick={() =>
                               setPreviewImage({ dataUrl: img.dataUrl, title: draft.title })
                             }
-                            className="relative aspect-[4/3] rounded-xl overflow-hidden bg-zinc-100 dark:bg-zinc-800 ring-1 ring-black/5 dark:ring-white/10 cursor-pointer group"
+                            className="relative aspect-[4/3] rounded-xl overflow-hidden bg-[#EFE9DF] dark:bg-[#241E1B] ring-1 ring-black/5 dark:ring-white/10 cursor-pointer group"
                           >
                             <img
                               src={img.dataUrl}
@@ -1043,15 +987,15 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({ quickFocusToken = 
                       </div>
                     )}
 
-                    {/* Ações diretas compactas */}
+                    {/* Ações diretas compactas roteadas para o motor único */}
                     <div
-                      className="flex flex-wrap items-center gap-1.5 pt-1.5 border-t border-zinc-100 dark:border-zinc-800"
+                      className="flex flex-wrap items-center gap-1.5 pt-1.5 border-t border-[#E5DEC9]/70 dark:border-[#2C2522]"
                       onClick={(e) => e.stopPropagation()}
                     >
                       <button
                         type="button"
                         onClick={() => openEditor(draft, 'text')}
-                        className="pressable min-h-[36px] px-2.5 rounded-lg text-[11px] font-semibold text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                        className="pressable min-h-[36px] px-2.5 rounded-lg text-[11px] font-semibold text-[#5C534E] dark:text-[#AFA69F] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
                       >
                         <Edit3 className="w-3.5 h-3.5" />
                         <span>Editar</span>
@@ -1059,9 +1003,13 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({ quickFocusToken = 
 
                       <button
                         type="button"
-                        onClick={() => convertDraftToTask(draft)}
+                        onClick={() => {
+                          hapticSuccess();
+                          convertDraftToTask(draft);
+                          showTempFeedback(`"${draft.title}" adicionado às Tarefas.`);
+                        }}
                         title="Transformar em tarefa"
-                        className="pressable min-h-[36px] px-2.5 rounded-lg text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                        className="pressable min-h-[36px] px-2.5 rounded-lg text-[11px] font-semibold text-[#A9442E] dark:text-[#E07A5F] hover:bg-[#F4E6DF] dark:hover:bg-[#2B1F1B] inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
                       >
                         <CheckSquare className="w-3.5 h-3.5" />
                         <span>Tarefa</span>
@@ -1071,7 +1019,7 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({ quickFocusToken = 
                         type="button"
                         onClick={() => openFinanceConversion(draft)}
                         title="Lançar em Finanças"
-                        className="pressable min-h-[36px] px-2.5 rounded-lg text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                        className="pressable min-h-[36px] px-2.5 rounded-lg text-[11px] font-semibold text-[#246A49] dark:text-[#4AA878] hover:bg-[#E7F3EC] dark:hover:bg-[#172820] inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
                       >
                         <DollarSign className="w-3.5 h-3.5" />
                         <span>Gasto</span>
@@ -1080,8 +1028,8 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({ quickFocusToken = 
                       <button
                         type="button"
                         onClick={() => openEventConversion(draft)}
-                        title="Agendar evento"
-                        className="pressable min-h-[36px] px-2.5 rounded-lg text-[11px] font-semibold text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                        title="Agendar compromisso"
+                        className="pressable min-h-[36px] px-2.5 rounded-lg text-[11px] font-semibold text-[#B46914] dark:text-[#E0A148] hover:bg-[#F8EFE2] dark:hover:bg-[#2C2317] inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
                       >
                         <CalendarPlus className="w-3.5 h-3.5" />
                         <span>Evento</span>
@@ -1094,7 +1042,7 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({ quickFocusToken = 
                           deleteDraftNote(draft.id);
                         }}
                         aria-label={`Excluir ${draft.title}`}
-                        className="pressable ml-auto w-9 h-9 rounded-lg text-zinc-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 inline-flex items-center justify-center cursor-pointer shrink-0"
+                        className="pressable ml-auto w-9 h-9 rounded-lg text-[#8D827A] hover:text-[#B93842] dark:hover:text-[#E06A72] hover:bg-[#F7E5E7] dark:hover:bg-[#2B1719] inline-flex items-center justify-center cursor-pointer shrink-0"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -1148,263 +1096,6 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({ quickFocusToken = 
               onClick={(e) => e.stopPropagation()}
               className="max-h-[80dvh] max-w-full rounded-2xl object-contain shadow-2xl"
             />
-          </div>
-        </ModalPortal>
-      )}
-
-      {/* Modal: Converter Rascunho em Lançamento Financeiro */}
-      {financeConvertDraft && (
-        <ModalPortal>
-          <div
-            onClick={(e) => {
-              if (e.target === e.currentTarget) setFinanceConvertDraft(null);
-            }}
-            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-xs animate-backdrop-in keyboard-modal-backdrop"
-          >
-            <div
-              role="dialog"
-              aria-modal="true"
-              className="w-full sm:max-w-md bg-white dark:bg-zinc-900 border-t sm:border border-zinc-200 dark:border-zinc-800 rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 sm:p-6 pb-[max(1.25rem,env(safe-area-inset-bottom,0px))] sm:pb-6 keyboard-modal-sheet overflow-y-auto overscroll-contain animate-bottom-sheet"
-            >
-            <div className="sm:hidden w-10 h-1 rounded-full bg-zinc-300 dark:bg-zinc-700 mx-auto mb-3" />
-            <div className="flex items-center justify-between pb-3 border-b border-zinc-100 dark:border-zinc-800">
-              <h3 className="text-base font-bold text-zinc-900 dark:text-zinc-100">
-                Lançar em Finanças
-              </h3>
-              <button
-                type="button"
-                onClick={() => setFinanceConvertDraft(null)}
-                aria-label="Fechar"
-                className="pressable w-10 h-10 rounded-full text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-center cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <form onSubmit={handleConfirmFinanceConversion} className="mt-4 space-y-3">
-              <div className="grid grid-cols-2 gap-1.5 bg-zinc-100 dark:bg-zinc-800 p-1 rounded-xl">
-                <button
-                  type="button"
-                  onClick={() => setConvTxType('despesa')}
-                  className={`h-9 rounded-lg text-xs font-semibold cursor-pointer ${
-                    convTxType === 'despesa'
-                      ? 'bg-white dark:bg-zinc-700 text-rose-600 dark:text-rose-400 shadow-2xs'
-                      : 'text-zinc-500'
-                  }`}
-                >
-                  Despesa
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setConvTxType('receita')}
-                  className={`h-9 rounded-lg text-xs font-semibold cursor-pointer ${
-                    convTxType === 'receita'
-                      ? 'bg-white dark:bg-zinc-700 text-emerald-600 dark:text-emerald-400 shadow-2xs'
-                      : 'text-zinc-500'
-                  }`}
-                >
-                  Receita
-                </button>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
-                  Título
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={convTxTitle}
-                  onChange={(e) => setConvTxTitle(e.target.value)}
-                  className="lifeedy-field"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-2.5">
-                <div>
-                  <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
-                    Valor (R$)
-                  </label>
-                  <input
-                    type="number"
-                    required
-                    step="0.01"
-                    min="0.01"
-                    autoFocus={!convTxAmount}
-                    placeholder="0,00"
-                    value={convTxAmount}
-                    onChange={(e) => setConvTxAmount(e.target.value)}
-                    className="lifeedy-field font-mono tabular-nums"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
-                    Data
-                  </label>
-                  <input
-                    type="date"
-                    required
-                    value={convTxDate}
-                    onChange={(e) => setConvTxDate(e.target.value)}
-                    className="lifeedy-field font-mono tabular-nums"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
-                  Categoria
-                </label>
-                <select
-                  value={convTxCategory}
-                  onChange={(e) => setConvTxCategory(e.target.value as FinanceCategory)}
-                  className="lifeedy-field"
-                >
-                  <option value="alimentacao">Alimentação</option>
-                  <option value="moradia">Moradia & Contas</option>
-                  <option value="transporte">Transporte</option>
-                  <option value="saude">Saúde</option>
-                  <option value="educacao">Educação</option>
-                  <option value="lazer">Lazer & Cultura</option>
-                  <option value="salario">Salário</option>
-                  <option value="freelance">Freelance</option>
-                  <option value="investimentos">Investimentos</option>
-                  <option value="outros">Outros</option>
-                </select>
-              </div>
-
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setFinanceConvertDraft(null)}
-                  className="pressable min-h-[44px] px-4 rounded-xl text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="submit"
-                  className="pressable min-h-[44px] px-5 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer"
-                >
-                  Salvar lançamento
-                </button>
-              </div>
-            </form>
-            </div>
-          </div>
-        </ModalPortal>
-      )}
-
-      {/* Modal: Converter Rascunho em Evento da Agenda */}
-      {eventConvertDraft && (
-        <ModalPortal>
-          <div
-            onClick={(e) => {
-              if (e.target === e.currentTarget) setEventConvertDraft(null);
-            }}
-            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-xs animate-backdrop-in keyboard-modal-backdrop"
-          >
-            <div
-              role="dialog"
-              aria-modal="true"
-              className="w-full sm:max-w-md bg-white dark:bg-zinc-900 border-t sm:border border-zinc-200 dark:border-zinc-800 rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 sm:p-6 pb-[max(1.25rem,env(safe-area-inset-bottom,0px))] sm:pb-6 keyboard-modal-sheet overflow-y-auto overscroll-contain animate-bottom-sheet"
-            >
-            <div className="sm:hidden w-10 h-1 rounded-full bg-zinc-300 dark:bg-zinc-700 mx-auto mb-3" />
-            <div className="flex items-center justify-between pb-3 border-b border-zinc-100 dark:border-zinc-800">
-              <h3 className="text-base font-bold text-zinc-900 dark:text-zinc-100">
-                Agendar Evento
-              </h3>
-              <button
-                type="button"
-                onClick={() => setEventConvertDraft(null)}
-                aria-label="Fechar"
-                className="pressable w-10 h-10 rounded-full text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-center cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <form onSubmit={handleConfirmEventConversion} className="mt-4 space-y-3">
-              <div>
-                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
-                  Título do evento
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={convEvTitle}
-                  onChange={(e) => setConvEvTitle(e.target.value)}
-                  className="lifeedy-field"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-2.5">
-                <div>
-                  <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
-                    Data
-                  </label>
-                  <input
-                    type="date"
-                    required
-                    value={convEvDate}
-                    onChange={(e) => setConvEvDate(e.target.value)}
-                    className="lifeedy-field font-mono tabular-nums"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
-                    Horário
-                  </label>
-                  <input
-                    type="time"
-                    disabled={convEvAllDay}
-                    value={convEvTime}
-                    onChange={(e) => setConvEvTime(e.target.value)}
-                    className="lifeedy-field font-mono tabular-nums disabled:opacity-50"
-                  />
-                </div>
-              </div>
-
-              <label className="flex items-center gap-2 text-xs text-zinc-600 dark:text-zinc-300 cursor-pointer min-h-[36px]">
-                <input
-                  type="checkbox"
-                  checked={convEvAllDay}
-                  onChange={(e) => setConvEvAllDay(e.target.checked)}
-                  className="w-4 h-4 rounded-sm accent-indigo-600"
-                />
-                <span>Dia todo</span>
-              </label>
-
-              {convEvNotes && (
-                <div>
-                  <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
-                    Observações
-                  </label>
-                  <textarea
-                    rows={2}
-                    value={convEvNotes}
-                    onChange={(e) => setConvEvNotes(e.target.value)}
-                    className="lifeedy-field min-h-0 py-2 text-xs resize-none"
-                  />
-                </div>
-              )}
-
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setEventConvertDraft(null)}
-                  className="pressable min-h-[44px] px-4 rounded-xl text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="submit"
-                  className="pressable min-h-[44px] px-5 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer"
-                >
-                  Salvar evento
-                </button>
-              </div>
-            </form>
-            </div>
           </div>
         </ModalPortal>
       )}

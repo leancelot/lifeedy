@@ -2,8 +2,43 @@ import fs from 'node:fs';
 import path from 'node:path';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
-import { FinanceTransactionModal } from '../Finance/FinanceModals';
+import { describe, expect, it, vi } from 'vitest';
+
+vi.mock('../../context/AppContext', () => ({
+  useWorkspace: () => ({
+    enabledModules: {
+      creditCards: true,
+      payables: true,
+      budgetsAndGoals: true,
+      bankCaptureAndComparison: true,
+      dashboardWeather: true,
+      dashboardDrafts: true,
+      dashboardAssistant: true,
+      receiptAndStatementImport: true,
+    },
+  }),
+  usePlanner: () => ({
+    addTask: () => {},
+    updateTask: () => {},
+    addLocalEvent: () => {},
+    updateLocalEvent: () => {},
+    addDraftNote: () => {},
+  }),
+  useFinance: () => ({
+    addTransaction: () => {},
+    addTransactionsBatch: () => {},
+    updateTransaction: () => {},
+    approvePendingBankNotification: () => {},
+    creditCards: [],
+    customCategories: [],
+  }),
+}));
+
+vi.mock('../../context/BackNavigationContext', () => ({
+  useBackHandler: () => {},
+}));
+
+import { QuickCreateModal } from '../Common/QuickCreateModal';
 
 const readWorkspaceFile = (relativePath: string) =>
   fs.readFileSync(path.resolve(process.cwd(), relativePath), 'utf8');
@@ -24,15 +59,20 @@ describe('Modal layout & CSS containing-block integrity', () => {
   it('modais renderizados dentro de abas utilizam ModalPortal para montar em document.body acima de Header e MobileNav', () => {
     const modalBearingTabFiles = [
       'src/components/Finance/FinanceModals.tsx',
-      'src/components/Finance/FinanceView.tsx',
+      'src/components/Finance/FinancePasteBankModal.tsx',
+      'src/components/Finance/CreditCardModals.tsx',
+      'src/components/Finance/StatementImportModal.tsx',
       'src/components/Finance/ReceiptScannerModal.tsx',
       'src/components/Finance/BankCaptureConfigModal.tsx',
       'src/components/Agenda/AgendaModals.tsx',
-      'src/components/Agenda/AgendaTasksView.tsx',
+      'src/components/Account/AccountSettingsModal.tsx',
       'src/components/Dashboard/DraftsSection.tsx',
       'src/components/Dashboard/RichDraftModal.tsx',
       'src/components/Common/ConfirmModal.tsx',
       'src/components/Common/GlobalConfirmModal.tsx',
+      'src/components/Common/QuickCreateModal.tsx',
+      'src/components/Notifications/NotificationCenterModal.tsx',
+      'src/components/AIAssistant/AIAssistantModal.tsx',
     ];
 
     for (const file of modalBearingTabFiles) {
@@ -41,33 +81,28 @@ describe('Modal layout & CSS containing-block integrity', () => {
     }
   });
 
-  it('FinanceTransactionModal renderiza cabeçalho fixo, corpo rolável isolado e campos únicos sem duplicação', () => {
+  it('QuickCreateModal renderiza cabeçalho fixo, corpo rolável isolado e campos únicos na edição de transação', () => {
     const noop = () => {};
     const html = renderToStaticMarkup(
-      React.createElement(FinanceTransactionModal, {
+      React.createElement(QuickCreateModal, {
         isOpen: true,
-        editingPendingBankId: null,
-        editingTransactionId: 'tx-1',
-        txType: 'receita',
-        setTxType: noop,
-        txTitle: 'Cashback',
-        setTxTitle: noop,
-        txAmount: '0.08',
-        setTxAmount: noop,
-        txCategory: 'outros',
-        setTxCategory: noop,
-        txDate: '2026-11-30',
-        setTxDate: noop,
-        txPaymentMethod: 'cartao_credito',
-        setTxPaymentMethod: noop,
-        txNotes: '',
-        setTxNotes: noop,
-        txRecurring: false,
-        setTxRecurring: noop,
-        txIgnoreInBalance: false,
-        setTxIgnoreInBalance: noop,
+        request: {
+          mode: 'edit',
+          tab: 'transaction',
+          editingTransaction: {
+            id: 'tx-1',
+            type: 'receita',
+            title: 'Cashback',
+            amount: 0.08,
+            category: 'outros',
+            date: '2026-11-30',
+            paymentMethod: 'cartao_credito',
+            status: 'paid',
+          },
+        },
+        onOpenCreditCards: noop,
+        onOpenCustomCategories: noop,
         onClose: noop,
-        onSubmit: noop,
       })
     );
 

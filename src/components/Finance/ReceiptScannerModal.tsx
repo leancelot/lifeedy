@@ -43,6 +43,7 @@ import { FinanceCategory, Transaction } from '../../types';
 import { triggerConfetti } from '../../utils/confettiEffect';
 import { QrReceiptScannerView } from './QrReceiptScannerView';
 import { ModalPortal } from '../Common/ModalPortal';
+import { getAllFinanceCategories } from '../../utils/financeCategoryUtils';
 
 interface ReceiptScannerModalProps {
   isOpen: boolean;
@@ -69,7 +70,7 @@ export const ReceiptScannerModal: React.FC<ReceiptScannerModalProps> = ({
   onConsumeInitialFile,
   initialMode = 'upload',
 }) => {
-  const { addTransaction } = useFinance();
+  const { addTransaction, customCategories } = useFinance();
 
   const [step, setStep] = useState<'upload' | 'qr' | 'scanning' | 'review'>(() =>
     !initialFile && initialMode === 'qr' ? 'qr' : 'upload'
@@ -528,7 +529,7 @@ export const ReceiptScannerModal: React.FC<ReceiptScannerModalProps> = ({
 
         {/* Modal Header */}
         <div className="flex items-center gap-3 mb-5">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#DC7B62] to-[#BE6272] dark:from-[#F2A68E] dark:to-[#E69BA7] text-white dark:text-[#24120E] flex items-center justify-center shadow-md shadow-indigo-500/20 shrink-0">
+          <div className="w-12 h-12 rounded-2xl bg-[#F4E6DF] dark:bg-[#2B1F1B] border border-[#E5CBBF] dark:border-[#4A3229] text-[#A9442E] dark:text-[#E07A5F] flex items-center justify-center shrink-0">
             {step === 'qr' ? <QrCode className="w-6 h-6" /> : <Receipt className="w-6 h-6" />}
           </div>
           <div>
@@ -601,7 +602,7 @@ export const ReceiptScannerModal: React.FC<ReceiptScannerModalProps> = ({
                   <span className="block text-sm font-bold truncate">
                     Ler QR Code da Nota (Receita Federal)
                   </span>
-                  <span className="block text-[11px] text-indigo-50/90 truncate">
+                  <span className="block text-[11px] text-white/85 truncate">
                     Puxa estabelecimento, valor, itens e categoria direto da SEFAZ
                   </span>
                 </div>
@@ -613,9 +614,9 @@ export const ReceiptScannerModal: React.FC<ReceiptScannerModalProps> = ({
 
             <div
               onClick={() => fileInputRef.current?.click()}
-              className="border-2 border-dashed border-zinc-200 dark:border-zinc-700 hover:border-indigo-500 dark:hover:border-indigo-500 rounded-3xl p-7 text-center cursor-pointer transition-colors bg-zinc-50/50 dark:bg-zinc-800/40 flex flex-col items-center justify-center gap-3"
+              className="border-2 border-dashed border-[#D8CFC0] dark:border-[#3A322D] hover:border-[#A9442E] dark:hover:border-[#E07A5F] rounded-3xl p-7 text-center cursor-pointer transition-colors bg-[#FAF7F2] dark:bg-[#241E1B]/50 flex flex-col items-center justify-center gap-3"
             >
-              <div className="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+              <div className="w-12 h-12 rounded-2xl bg-[#F4E6DF] dark:bg-[#2B1F1B] text-[#A9442E] dark:text-[#E07A5F] flex items-center justify-center">
                 <Upload className="w-6 h-6" />
               </div>
               <div>
@@ -654,7 +655,7 @@ export const ReceiptScannerModal: React.FC<ReceiptScannerModalProps> = ({
                   }
                   cameraInputRef.current?.click();
                 }}
-                className="pressable flex items-center justify-center gap-2 py-3 px-4 min-h-[44px] rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-md shadow-indigo-600/20 cursor-pointer"
+                className="pressable flex items-center justify-center gap-2 py-3 px-4 min-h-[44px] rounded-2xl bg-[#A9442E] hover:bg-[#8E3624] dark:bg-[#E07A5F] dark:hover:bg-[#C9674D] text-white dark:text-[#191513] text-xs font-semibold cursor-pointer"
               >
                 <Camera className="w-4 h-4" />
                 <span>Tirar Foto Agora</span>
@@ -708,8 +709,8 @@ export const ReceiptScannerModal: React.FC<ReceiptScannerModalProps> = ({
         {/* STEP 2: Scanning in Progress */}
         {step === 'scanning' && (
           <div className="py-12 flex flex-col items-center justify-center text-center space-y-4">
-            <div className="w-16 h-16 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 flex items-center justify-center">
-              <Loader2 className="w-8 h-8 text-indigo-600 animate-spin" />
+            <div className="w-16 h-16 rounded-2xl bg-[#F4E6DF] dark:bg-[#2B1F1B] text-[#A9442E] dark:text-[#E07A5F] flex items-center justify-center">
+              <Loader2 className="w-8 h-8 text-[#A9442E] dark:text-[#E07A5F] animate-spin" />
             </div>
             <div>
               <h4 className="text-base font-bold text-zinc-900 dark:text-zinc-100">
@@ -805,15 +806,13 @@ export const ReceiptScannerModal: React.FC<ReceiptScannerModalProps> = ({
                 <select
                   value={category}
                   onChange={(e) => setCategory(e.target.value as FinanceCategory)}
-                  className="lifeedy-field text-xs capitalize"
+                  className="lifeedy-field text-xs"
                 >
-                  <option value="alimentacao">Alimentação</option>
-                  <option value="transporte">Transporte</option>
-                  <option value="moradia">Moradia & Contas</option>
-                  <option value="saude">Saúde</option>
-                  <option value="educacao">Educação</option>
-                  <option value="lazer">Lazer</option>
-                  <option value="outros">Outros</option>
+                  {getAllFinanceCategories(customCategories, 'despesa').map((cat) => (
+                    <option key={cat.id} value={cat.id}>
+                      {cat.name}
+                    </option>
+                  ))}
                 </select>
               </div>
 
@@ -887,7 +886,7 @@ export const ReceiptScannerModal: React.FC<ReceiptScannerModalProps> = ({
                 </button>
                 <button
                   type="submit"
-                  className="pressable min-h-[44px] px-5 py-2 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-md shadow-indigo-600/20 cursor-pointer flex items-center gap-1.5 whitespace-nowrap"
+                  className="pressable min-h-[44px] px-5 py-2 rounded-xl text-xs font-bold text-white dark:text-[#191513] bg-[#A9442E] hover:bg-[#8E3624] dark:bg-[#E07A5F] dark:hover:bg-[#C9674D] cursor-pointer flex items-center gap-1.5 whitespace-nowrap"
                 >
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
                   <span>Confirmar e Lançar</span>

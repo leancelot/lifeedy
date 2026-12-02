@@ -30,6 +30,8 @@ import {
 } from '../../services/scheduledValueMessageEngine';
 import {
   BankCaptureSettings,
+  BankNotificationDecision,
+  BankNotificationHistoryEntry,
   ManualCaptureAppRule,
   PendingBankNotification,
   ScheduledValueMessage,
@@ -41,17 +43,20 @@ import {
   normalizeScheduledValueMessages,
 } from '../../utils/storageSanitizer';
 import {
+  buildBankNotificationHistoryEntry,
   partitionImmediateBankNotifications,
   resolveNativeBankDecisionsBatch,
 } from '../../utils/bankQueueUtils';
 
 const STORAGE_KEY_PENDING_BANK = 'vidaorganizada_pending_bank_v1';
+const STORAGE_KEY_BANK_HISTORY = 'vidaorganizada_bank_history_v1';
 const STORAGE_KEY_BANK_SIGS = 'vidaorganizada_ingested_bank_sigs_v1';
 const STORAGE_KEY_APPLIED_DECISIONS = 'vidaorganizada_applied_bank_decisions_v1';
 const STORAGE_KEY_CAPTURE_SETTINGS = 'vidaorganizada_bank_capture_settings_v1';
 const STORAGE_KEY_SCHEDULED_VALUE_MSGS = 'vidaorganizada_scheduled_value_msgs_v1';
 const BANK_DEDUPE_WINDOW_MS = 10 * 60 * 1000;
 const MAX_APPLIED_DECISION_IDS = 200;
+const MAX_BANK_HISTORY_ITEMS = 200;
 
 function loadAppliedDecisionIds(): Set<string> {
   try {
@@ -79,6 +84,7 @@ function saveAppliedDecisionIds(ids: Set<string>): void {
 
 interface UseBankNotificationQueueOptions {
   initialItems?: PendingBankNotification[];
+  initialHistory?: BankNotificationHistoryEntry[];
   initialSettings?: BankCaptureSettings;
   initialScheduledMessages?: ScheduledValueMessage[];
   onApproveTransactions: (newTransactions: Transaction[]) => void;
@@ -90,6 +96,7 @@ interface UseBankNotificationQueueOptions {
  */
 export function useBankNotificationQueue({
   initialItems,
+  initialHistory,
   initialSettings,
   initialScheduledMessages,
   onApproveTransactions,
@@ -113,6 +120,21 @@ export function useBankNotificationQueue({
       return Array.isArray(initialItems) ? initialItems : [];
     }
   );
+
+  const [bankNotificationHistory, setBankNotificationHistory] = useState<
+    BankNotificationHistoryEntry[]
+  >(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY_BANK_HISTORY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) return parsed.slice(0, MAX_BANK_HISTORY_ITEMS);
+      }
+    } catch {
+      // ignora erro de leitura
+    }
+    return Array.isArray(initialHistory) ? initialHistory.slice(0, MAX_BANK_HISTORY_ITEMS) : [];
+  });
 
   const [bankCaptureSettings, setBankCaptureSettingsState] = useState<BankCaptureSettings>(() => {
     try {
@@ -158,6 +180,17 @@ export function useBankNotificationQueue({
       // ignora erro de gravação
     }
   }, [pendingBankNotifications]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        STORAGE_KEY_BANK_HISTORY,
+        JSON.stringify(bankNotificationHistory.slice(0, MAX_BANK_HISTORY_ITEMS))
+      );
+    } catch {
+      // ignora erro de gravação
+    }
+  }, [bankNotificationHistory]);
 
   useEffect(() => {
     try {
@@ -343,6 +376,12 @@ export function useBankNotificationQueue({
       if (result.approvedTransactions.length > 0) {
         hapticSuccess();
         onApproveTransactions(result.approvedTransactions);
+      }
+
+      if (result.historyEntries.length > 0) {
+        setBankNotificationHistory((prev) =>
+          [...result.historyEntries, ...prev].slice(0, MAX_BANK_HISTORY_ITEMS)
+        );
       }
 
       if (result.removedPendingIds.size > 0) {
@@ -662,7 +701,11 @@ export function useBankNotificationQueue({
   );
 
   const approvePendingBankNotification = useCallback(
-    (id: string, overrides?: Partial<Omit<Transaction, 'id'>>) => {
+    (
+      id: string,
+      overrides?: Partial<Omit<Transaction, 'id'>>,
+      explicitDecision?: BankNotificationDecision
+    ) => {
       const target = pendingNotificationsRef.current.find((item) => item.id === id);
       if (!target) return;
 
@@ -681,6 +724,13 @@ export function useBankNotificationQueue({
       appliedDecisionIdsRef.current.add(id);
       saveAppliedDecisionIds(appliedDecisionIdsRef.current);
 
+      const historyEntry = buildBankNotificationHistoryEntry(
+        target,
+        explicitDecision || (overrides ? 'edited' : 'approved'),
+        overrides
+      );
+      setBankNotificationHistory((prev) => [historyEntry, ...prev].slice(0, MAX_BANK_HISTORY_ITEMS));
+
       hapticSuccess();
       onApproveTransactions([newTx]);
       setPendingBankNotifications((prev) => prev.filter((item) => item.id !== id));
@@ -697,6 +747,11 @@ export function useBankNotificationQueue({
     );
     if (transactions.length === 0) return;
 
+    const historyEntries = immediateItems.map((item) =>
+      buildBankNotificationHistoryEntry(item, 'approved')
+    );
+    setBankNotificationHistory((prev) => [...historyEntries, ...prev].slice(0, MAX_BANK_HISTORY_ITEMS));
+
     immediateItems.forEach((item) => {
       appliedDecisionIdsRef.current.add(item.id);
       if (bankListenerSupported) {
@@ -712,6 +767,11 @@ export function useBankNotificationQueue({
 
   const dismissPendingBankNotification = useCallback(
     (id: string) => {
+      const target = pendingNotificationsRef.current.find((item) => item.id === id);
+      if (target) {
+        const entry = buildBankNotificationHistoryEntry(target, 'dismissed');
+        setBankNotificationHistory((prev) => [entry, ...prev].slice(0, MAX_BANK_HISTORY_ITEMS));
+      }
       appliedDecisionIdsRef.current.add(id);
       saveAppliedDecisionIds(appliedDecisionIdsRef.current);
       hapticImpactLight();
@@ -725,6 +785,10 @@ export function useBankNotificationQueue({
 
   const clearPendingBankNotifications = useCallback(() => {
     const current = pendingNotificationsRef.current;
+    if (current.length > 0) {
+      const entries = current.map((item) => buildBankNotificationHistoryEntry(item, 'dismissed'));
+      setBankNotificationHistory((prev) => [...entries, ...prev].slice(0, MAX_BANK_HISTORY_ITEMS));
+    }
     current.forEach((item) => {
       appliedDecisionIdsRef.current.add(item.id);
       if (bankListenerSupported) {
@@ -736,9 +800,21 @@ export function useBankNotificationQueue({
     setPendingBankNotifications([]);
   }, [bankListenerSupported]);
 
+  const removeBankHistoryEntry = useCallback((id: string) => {
+    setBankNotificationHistory((prev) => prev.filter((entry) => entry.id !== id));
+  }, []);
+
+  const clearBankHistory = useCallback(() => {
+    setBankNotificationHistory([]);
+  }, []);
+
   return {
     pendingBankNotifications,
     setPendingBankNotifications,
+    bankNotificationHistory,
+    setBankNotificationHistory,
+    removeBankHistoryEntry,
+    clearBankHistory,
     bankListenerSupported,
     bankListenerPermission,
     refreshBankListenerPermission,

@@ -61,6 +61,7 @@ interface UseNotificationsEngineOptions {
   calendarEvents: LocalCalendarEvent[];
   transactions: Transaction[];
   budgetLimits: BudgetLimit[];
+  enableBudgetAlerts?: boolean;
   refreshAndroidPermissions: () => Promise<unknown>;
 }
 
@@ -73,6 +74,7 @@ export function useNotificationsEngine({
   calendarEvents,
   transactions,
   budgetLimits,
+  enableBudgetAlerts = true,
   refreshAndroidPermissions,
 }: UseNotificationsEngineOptions) {
   const [notificationPermission, setNotificationPermission] = useState<NotificationPermission>(() =>
@@ -168,6 +170,7 @@ export function useNotificationsEngine({
 
   // Monitora limites mensais de orçamento (80% atenção e 100% excedido) sem repetir no mesmo mês
   useEffect(() => {
+    if (!enableBudgetAlerts) return;
     const alerts = evaluateMonthlyBudgetAlerts(transactions, budgetLimits, new Date());
     if (alerts.length === 0) return;
 
@@ -206,7 +209,7 @@ export function useNotificationsEngine({
     if (addedAny) {
       saveSentBudgetKeys(sentBudgetAlertKeysRef.current);
     }
-  }, [transactions, budgetLimits, pushAppNotification]);
+  }, [transactions, budgetLimits, enableBudgetAlerts, pushAppNotification]);
 
   // Verifica lembretes próximos enquanto o app está aberto
   useEffect(() => {

@@ -2,7 +2,11 @@ import {
   AppDataPayload,
   BankCaptureSettings,
   BankCaptureSourceKind,
+  BankNotificationDecision,
+  BankNotificationHistoryEntry,
   BudgetLimit,
+  CreditCardAccount,
+  CustomFinanceCategory,
   DraftAudioAttachment,
   DraftChecklistItem,
   DraftImageAttachment,
@@ -17,7 +21,9 @@ import {
   TaskItem,
   Transaction,
 } from '../types';
+import { normalizeEnabledModules } from './appModulesConfig';
 import { formatLocalDateIso } from './dateUtils';
+import { CARD_COLOR_PALETTE, CATEGORY_COLOR_PALETTE } from './financeCategoryUtils';
 
 export const CURRENT_DATA_VERSION = 4;
 
@@ -136,23 +142,33 @@ function normalizeTransaction(raw: unknown): Transaction | null {
   const amount = Number(r.amount);
   if (!Number.isFinite(amount)) return null;
 
+  const rawCategory = typeof r.category === 'string' ? r.category.trim() : '';
+  const category: FinanceCategory = rawCategory || 'outros';
+
+  const status = r.status === 'pending' ? 'pending' : r.status === 'paid' ? 'paid' : undefined;
+  const dueDate =
+    typeof r.dueDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.dueDate)
+      ? r.dueDate
+      : undefined;
+  const paidAt =
+    typeof r.paidAt === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.paidAt)
+      ? r.paidAt
+      : undefined;
+  const cardId = typeof r.cardId === 'string' && r.cardId.trim() ? r.cardId.trim() : undefined;
+  const installmentGroupId =
+    typeof r.installmentGroupId === 'string' && r.installmentGroupId.trim()
+      ? r.installmentGroupId.trim()
+      : undefined;
+  const instNum = Number(r.installmentNumber);
+  const instTotal = Number(r.installmentTotal);
+  const totalPurchase = Number(r.totalPurchaseAmount);
+
   return {
     id: r.id.trim(),
     type: r.type === 'receita' ? 'receita' : 'despesa',
     title: r.title,
     amount,
-    category:
-      r.category === 'salario' ||
-      r.category === 'investimentos' ||
-      r.category === 'freelance' ||
-      r.category === 'moradia' ||
-      r.category === 'alimentacao' ||
-      r.category === 'transporte' ||
-      r.category === 'saude' ||
-      r.category === 'educacao' ||
-      r.category === 'lazer'
-        ? r.category
-        : 'outros',
+    category,
     date: typeof r.date === 'string' ? r.date : formatLocalDateIso(),
     paymentMethod:
       r.paymentMethod === 'pix' ||
@@ -165,7 +181,62 @@ function normalizeTransaction(raw: unknown): Transaction | null {
     notes: typeof r.notes === 'string' ? r.notes : undefined,
     recurring: typeof r.recurring === 'boolean' ? r.recurring : undefined,
     ignoreInBalance: typeof r.ignoreInBalance === 'boolean' ? r.ignoreInBalance : undefined,
+    status,
+    dueDate,
+    paidAt,
+    cardId,
+    installmentGroupId,
+    installmentNumber: Number.isFinite(instNum) && instNum >= 1 ? Math.round(instNum) : undefined,
+    installmentTotal: Number.isFinite(instTotal) && instTotal >= 1 ? Math.round(instTotal) : undefined,
+    totalPurchaseAmount:
+      Number.isFinite(totalPurchase) && totalPurchase > 0 ? totalPurchase : undefined,
   };
+}
+
+function normalizeCreditCards(raw: unknown): CreditCardAccount[] {
+  if (!Array.isArray(raw)) return [];
+  return deduplicateById(
+    raw
+      .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === 'object'))
+      .filter((item) => typeof item.id === 'string' && item.id.trim() && typeof item.name === 'string' && item.name.trim())
+      .map((item, idx) => {
+        const closingRaw = Number(item.closingDay);
+        const dueRaw = Number(item.dueDay);
+        const limitRaw = Number(item.limit);
+        return {
+          id: String(item.id).trim(),
+          name: String(item.name).trim().slice(0, 60),
+          closingDay: Number.isFinite(closingRaw) ? Math.min(31, Math.max(1, Math.round(closingRaw))) : 10,
+          dueDay: Number.isFinite(dueRaw) ? Math.min(31, Math.max(1, Math.round(dueRaw))) : 17,
+          limit: Number.isFinite(limitRaw) && limitRaw > 0 ? Math.round(limitRaw * 100) / 100 : undefined,
+          color:
+            typeof item.color === 'string' && item.color.trim()
+              ? item.color.trim()
+              : CARD_COLOR_PALETTE[idx % CARD_COLOR_PALETTE.length],
+          createdAt: typeof item.createdAt === 'string' ? item.createdAt : undefined,
+        };
+      })
+  );
+}
+
+function normalizeCustomCategories(raw: unknown): CustomFinanceCategory[] {
+  if (!Array.isArray(raw)) return [];
+  return deduplicateById(
+    raw
+      .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === 'object'))
+      .filter((item) => typeof item.id === 'string' && item.id.trim() && typeof item.name === 'string' && item.name.trim())
+      .map((item, idx) => ({
+        id: String(item.id).trim(),
+        name: String(item.name).trim().slice(0, 48),
+        type:
+          item.type === 'receita' || item.type === 'ambos' ? item.type : ('despesa' as const),
+        color:
+          typeof item.color === 'string' && item.color.trim()
+            ? item.color.trim()
+            : CATEGORY_COLOR_PALETTE[idx % CATEGORY_COLOR_PALETTE.length],
+        createdAt: typeof item.createdAt === 'string' ? item.createdAt : undefined,
+      }))
+  );
 }
 
 function normalizeGoal(raw: unknown): FinancialGoal | null {
@@ -505,6 +576,55 @@ function normalizePendingBankNotification(raw: unknown): PendingBankNotification
   };
 }
 
+function normalizeBankNotificationHistoryEntry(raw: unknown): BankNotificationHistoryEntry | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const h = raw as Record<string, unknown>;
+  if (typeof h.id !== 'string' || !h.id.trim()) return null;
+  const amount = Number(h.amount);
+  if (!Number.isFinite(amount) || amount < 0) return null;
+  const category =
+    typeof h.category === 'string' && VALID_CAPTURE_CATEGORIES.has(h.category as FinanceCategory)
+      ? (h.category as FinanceCategory)
+      : 'outros';
+  const decision: BankNotificationDecision =
+    h.decision === 'edited' || h.decision === 'dismissed' ? h.decision : 'approved';
+
+  return {
+    id: h.id.trim(),
+    pendingId: typeof h.pendingId === 'string' && h.pendingId.trim() ? h.pendingId.trim() : h.id.trim(),
+    bankName: typeof h.bankName === 'string' && h.bankName.trim() ? h.bankName.trim() : 'Banco',
+    packageName:
+      typeof h.packageName === 'string' && h.packageName.trim()
+        ? h.packageName.trim().slice(0, 160)
+        : undefined,
+    title: typeof h.title === 'string' && h.title.trim() ? h.title.trim() : 'Notificação bancária',
+    rawText: typeof h.rawText === 'string' ? h.rawText.slice(0, 400) : '',
+    amount: Math.round(amount * 100) / 100,
+    type: h.type === 'receita' ? 'receita' : 'despesa',
+    category,
+    paymentMethod:
+      h.paymentMethod === 'pix' ||
+      h.paymentMethod === 'cartao_credito' ||
+      h.paymentMethod === 'cartao_debito' ||
+      h.paymentMethod === 'dinheiro' ||
+      h.paymentMethod === 'transferencia'
+        ? h.paymentMethod
+        : 'transferencia',
+    date:
+      typeof h.date === 'string' && /^\d{4}-\d{2}-\d{2}/.test(h.date)
+        ? h.date.slice(0, 10)
+        : formatLocalDateIso(),
+    receivedAt: typeof h.receivedAt === 'string' ? h.receivedAt : new Date().toISOString(),
+    decidedAt: typeof h.decidedAt === 'string' ? h.decidedAt : new Date().toISOString(),
+    decision,
+    source: h.source === 'manual' ? 'manual' : 'android',
+    sourceKind:
+      typeof h.sourceKind === 'string' && VALID_SOURCE_KINDS.has(h.sourceKind as BankCaptureSourceKind)
+        ? (h.sourceKind as BankCaptureSourceKind)
+        : undefined,
+  };
+}
+
 /**
  * Deterministic 32-bit FNV-1a checksum hex string for quick payload integrity detection
  */
@@ -564,6 +684,8 @@ export function sanitizeLegacyPayload(parsed: unknown): Partial<AppDataPayload> 
         (b) => b && typeof b === 'object' && typeof b.category === 'string' && Number.isFinite(b.monthlyLimit)
       )
     : [];
+  const creditCards = normalizeCreditCards(record.creditCards);
+  const customCategories = normalizeCustomCategories(record.customCategories);
   const rawDrafts = deduplicateById(
     Array.isArray(record.draftNotes)
       ? record.draftNotes.map(normalizeDraftNote).filter((d): d is DraftNote => d !== null)
@@ -584,6 +706,13 @@ export function sanitizeLegacyPayload(parsed: unknown): Partial<AppDataPayload> 
           .filter((item): item is PendingBankNotification => item !== null)
       )
     : [];
+  const bankNotificationHistory = Array.isArray(record.bankNotificationHistory)
+    ? deduplicateById(
+        record.bankNotificationHistory
+          .map(normalizeBankNotificationHistoryEntry)
+          .filter((item): item is BankNotificationHistoryEntry => item !== null)
+      ).slice(0, 200)
+    : undefined;
   const bankCaptureSettings =
     record.bankCaptureSettings !== undefined
       ? normalizeBankCaptureSettings(record.bankCaptureSettings)
@@ -591,6 +720,10 @@ export function sanitizeLegacyPayload(parsed: unknown): Partial<AppDataPayload> 
   const scheduledValueMessages = Array.isArray(record.scheduledValueMessages)
     ? deduplicateById(normalizeScheduledValueMessages(record.scheduledValueMessages))
     : undefined;
+  const enabledModules =
+    record.enabledModules && typeof record.enabledModules === 'object' && !Array.isArray(record.enabledModules)
+      ? normalizeEnabledModules(record.enabledModules)
+      : undefined;
 
   if (!isPreSanitizedSeedVersion) {
     return {
@@ -603,11 +736,15 @@ export function sanitizeLegacyPayload(parsed: unknown): Partial<AppDataPayload> 
       transactions: rawTxs,
       financialGoals: rawGoals,
       budgetLimits: rawBudgets,
+      creditCards,
+      customCategories,
       draftNotes: rawDrafts,
       specialDates,
       pendingBankNotifications,
+      ...(bankNotificationHistory ? { bankNotificationHistory } : {}),
       bankCaptureSettings,
       scheduledValueMessages,
+      ...(enabledModules ? { enabledModules } : {}),
     };
   }
 
@@ -640,10 +777,14 @@ export function sanitizeLegacyPayload(parsed: unknown): Partial<AppDataPayload> 
     transactions,
     financialGoals,
     budgetLimits,
+    creditCards,
+    customCategories,
     draftNotes,
     specialDates,
     pendingBankNotifications,
+    ...(bankNotificationHistory ? { bankNotificationHistory } : {}),
     bankCaptureSettings,
     scheduledValueMessages,
+    ...(enabledModules ? { enabledModules } : {}),
   };
 }

@@ -417,7 +417,7 @@ export const RichDraftModal: React.FC<RichDraftModalProps> = ({
           <div className="space-y-2 pt-1 border-t border-zinc-100 dark:border-zinc-800">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold text-zinc-600 dark:text-zinc-300 inline-flex items-center gap-1.5">
-                <ListChecks className="w-4 h-4 text-indigo-500" />
+                <ListChecks className="w-4 h-4 text-[#A9442E] dark:text-[#E07A5F]" />
                 Lista de itens
               </span>
               {checklistItems.length > 0 && (
@@ -503,7 +503,7 @@ export const RichDraftModal: React.FC<RichDraftModalProps> = ({
                 type="button"
                 onClick={handleAddChecklistItem}
                 disabled={!newItemText.trim()}
-                className="pressable h-10 px-3.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 text-zinc-700 dark:text-zinc-200 text-xs font-semibold inline-flex items-center gap-1 disabled:opacity-40 cursor-pointer"
+                className="pressable h-10 px-3.5 rounded-xl bg-[#EFE9DF] dark:bg-[#241E1B] hover:bg-[#F4E6DF] dark:hover:bg-[#2B1F1B] text-[#1D1816] dark:text-[#F5EFE6] text-xs font-semibold inline-flex items-center gap-1 disabled:opacity-40 cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 <span>Item</span>
@@ -543,7 +543,7 @@ export const RichDraftModal: React.FC<RichDraftModalProps> = ({
                 disabled={isProcessingImage}
                 className="pressable min-h-[40px] px-3 rounded-xl border border-zinc-200 dark:border-zinc-700 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-zinc-800 inline-flex items-center gap-1.5 cursor-pointer"
               >
-                <ImageIcon className="w-4 h-4 text-indigo-500" />
+                <ImageIcon className="w-4 h-4 text-[#A9442E] dark:text-[#E07A5F]" />
                 <span>{isProcessingImage ? 'Processando...' : 'Galeria'}</span>
               </button>
 
@@ -662,7 +662,7 @@ export const RichDraftModal: React.FC<RichDraftModalProps> = ({
             <button
               type="submit"
               disabled={isRecording || isProcessingImage}
-              className="pressable min-h-[44px] px-5 py-2 rounded-xl text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 cursor-pointer"
+              className="pressable min-h-[44px] px-5 py-2 rounded-xl text-xs font-semibold text-white dark:text-[#191513] bg-[#A9442E] hover:bg-[#8E3624] dark:bg-[#E07A5F] dark:hover:bg-[#C9674D] disabled:opacity-50 cursor-pointer"
             >
               {editingDraft ? 'Salvar Alterações' : 'Salvar Rascunho'}
             </button>

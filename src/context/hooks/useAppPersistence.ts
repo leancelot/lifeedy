@@ -198,7 +198,7 @@ export function useAppPersistence({
 
       let monthBalance = 0;
       for (const tx of transactions) {
-        if (!tx.date || !tx.date.startsWith(monthKey)) continue;
+        if (tx.ignoreInBalance || !tx.date || !tx.date.startsWith(monthKey)) continue;
         monthBalance += tx.type === 'receita' ? tx.amount : -tx.amount;
       }
 

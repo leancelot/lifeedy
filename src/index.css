@@ -2,37 +2,38 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
+  --font-display: "Fraunces", Georgia, serif;
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  /* Warm Sand & Cocoa Neutral Scale */
-  --color-zinc-50: #FAF6F1;
-  --color-zinc-100: #F4EDE4;
-  --color-zinc-200: #E7DBD0;
-  --color-zinc-300: #D6C6B8;
-  --color-zinc-400: #9E8E84;
-  --color-zinc-500: #75675F;
-  --color-zinc-600: #574B44;
-  --color-zinc-700: #3D342F;
+  /* Editorial Warm Paper & Espresso Ink Neutral Scale */
+  --color-zinc-50: #FAF7F2;
+  --color-zinc-100: #F2ECE3;
+  --color-zinc-200: #E6DDD1;
+  --color-zinc-300: #D5C8B8;
+  --color-zinc-400: #9B8D82;
+  --color-zinc-500: #72655C;
+  --color-zinc-600: #554942;
+  --color-zinc-700: #3B322D;
   --color-zinc-800: #29221F;
   --color-zinc-850: #221C19;
-  --color-zinc-900: #1C1715;
+  --color-zinc-900: #1D1816;
   --color-zinc-950: #141110;
 
-  /* Pastel Peach Primary Scale (replaces Indigo) */
+  /* Editorial Terracotta Accent Scale */
   --color-indigo-50: #FDF1EB;
-  --color-indigo-100: #FCE1D5;
-  --color-indigo-200: #F8C5B0;
-  --color-indigo-300: #F4B098;
-  --color-indigo-400: #F09D82;
-  --color-indigo-500: #E28065;
-  --color-indigo-600: #B6543C;
-  --color-indigo-700: #9C432E;
-  --color-indigo-800: #8B3F2D;
-  --color-indigo-900: #5C2B20;
-  --color-indigo-950: #331913;
+  --color-indigo-100: #FBE0D3;
+  --color-indigo-200: #F5C2AC;
+  --color-indigo-300: #EEAA90;
+  --color-indigo-400: #E78A70;
+  --color-indigo-500: #C85C42;
+  --color-indigo-600: #A9442E;
+  --color-indigo-700: #8E3724;
+  --color-indigo-800: #752E1E;
+  --color-indigo-900: #522116;
+  --color-indigo-950: #331610;
 
-  /* Dusty Tea Rose Secondary Scale (replaces Violet & Purple) */
+  /* Dusty Tea Rose Secondary Scale */
   --color-violet-50: #FBF0F2;
   --color-violet-100: #F6DCE1;
   --color-violet-200: #EDC0C9;
@@ -57,44 +58,44 @@
   --color-purple-900: #4F252F;
   --color-purple-950: #31171D;
 
-  /* Soft Sage Mint (Positive / Income / Completed) */
-  --color-emerald-50: #EDF6F1;
-  --color-emerald-100: #D9EDE1;
-  --color-emerald-200: #B8DEC8;
-  --color-emerald-300: #97CEAF;
-  --color-emerald-400: #7DC49D;
-  --color-emerald-500: #4CA376;
-  --color-emerald-600: #317D57;
-  --color-emerald-700: #276446;
-  --color-emerald-800: #1F4E37;
-  --color-emerald-900: #183B2A;
-  --color-emerald-950: #12261C;
+  /* Editorial Sage (Positive / Income / Completed) */
+  --color-emerald-50: #EEF6F1;
+  --color-emerald-100: #D9ECE0;
+  --color-emerald-200: #B5D9C3;
+  --color-emerald-300: #8FC4A4;
+  --color-emerald-400: #6FB58C;
+  --color-emerald-500: #3F8F67;
+  --color-emerald-600: #246A49;
+  --color-emerald-700: #1D553A;
+  --color-emerald-800: #17432E;
+  --color-emerald-900: #123323;
+  --color-emerald-950: #0E2218;
 
-  /* Soft Pastel Coral Rose (Expense / Destructive) */
-  --color-rose-50: #FDF0F0;
-  --color-rose-100: #FADADA;
-  --color-rose-200: #F4B9BA;
-  --color-rose-300: #EE9B9E;
-  --color-rose-400: #E9868A;
-  --color-rose-500: #D76368;
-  --color-rose-600: #B9484E;
-  --color-rose-700: #9A393E;
-  --color-rose-800: #782D31;
-  --color-rose-900: #522124;
-  --color-rose-950: #331517;
+  /* Editorial Crimson Rose (Expense / Overdue) */
+  --color-rose-50: #FDF0F1;
+  --color-rose-100: #FAD9DC;
+  --color-rose-200: #F3B6BC;
+  --color-rose-300: #EA939C;
+  --color-rose-400: #E37883;
+  --color-rose-500: #CE535E;
+  --color-rose-600: #B93842;
+  --color-rose-700: #972C35;
+  --color-rose-800: #77242B;
+  --color-rose-900: #531B20;
+  --color-rose-950: #341215;
 
-  /* Soft Honey Amber (Warnings / Goals) */
-  --color-amber-50: #FEF6E6;
-  --color-amber-100: #FCEAC6;
-  --color-amber-200: #F7D696;
-  --color-amber-300: #F2C36E;
-  --color-amber-400: #EBB554;
-  --color-amber-500: #D5942C;
-  --color-amber-600: #A56C17;
-  --color-amber-700: #855513;
-  --color-amber-800: #664212;
-  --color-amber-900: #472E0E;
-  --color-amber-950: #2D1E0B;
+  /* Editorial Honey Amber (Due Soon / Warnings) */
+  --color-amber-50: #FEF6E7;
+  --color-amber-100: #FCE9C4;
+  --color-amber-200: #F7D493;
+  --color-amber-300: #F0BF6A;
+  --color-amber-400: #E8AD4D;
+  --color-amber-500: #CF8B26;
+  --color-amber-600: #B46914;
+  --color-amber-700: #8F5110;
+  --color-amber-800: #6D3E0E;
+  --color-amber-900: #4C2C0C;
+  --color-amber-950: #2F1C09;
 }
 
 @layer base {
@@ -102,7 +103,7 @@
     -webkit-tap-highlight-color: transparent;
     -webkit-touch-callout: none;
     touch-action: manipulation;
-    background-color: #FAF6F1;
+    background-color: #FAF7F2;
     color-scheme: light;
   }
 
@@ -112,7 +113,7 @@
   }
 
   body {
-    background-color: #FAF6F1;
+    background-color: #FAF7F2;
     padding-left: max(env(safe-area-inset-left, 0px), var(--safe-area-inset-left, 0px));
     padding-right: max(env(safe-area-inset-right, 0px), var(--safe-area-inset-right, 0px));
     overflow-x: hidden;
@@ -142,8 +143,19 @@
   }
 }
 
-/* Shared crisp form field styling across modals and views */
+/* Shared crisp form field & editorial typography utilities */
 @layer components {
+  .font-display {
+    font-family: var(--font-display);
+    font-variation-settings: "opsz" 32;
+  }
+
+  .font-editorial-num {
+    font-family: var(--font-display);
+    font-variant-numeric: lining-nums tabular-nums;
+    font-variation-settings: "opsz" 48;
+  }
+
   .lifeedy-field {
     width: 100%;
     min-width: 0;
@@ -153,36 +165,36 @@
     font-size: 0.875rem;
     line-height: 1.25rem;
     border-radius: 0.75rem;
-    background-color: #FAF6F1;
-    border: 1px solid #D6C6B8;
-    color: #1C1715;
+    background-color: #FAF7F2;
+    border: 1px solid #D5C8B8;
+    color: #1D1816;
     transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
   }
 
   .lifeedy-field::placeholder {
-    color: #9E8E84;
+    color: #9B8D82;
   }
 
   .lifeedy-field:focus {
     outline: none;
-    border-color: #B6543C;
-    box-shadow: 0 0 0 3px rgba(182, 84, 60, 0.16);
+    border-color: #A9442E;
+    box-shadow: 0 0 0 3px rgba(169, 68, 46, 0.14);
     background-color: #FFFFFF;
   }
 
   .dark .lifeedy-field {
     background-color: rgba(41, 34, 31, 0.85);
-    border-color: #3D342F;
-    color: #FAF6F1;
+    border-color: #3B322D;
+    color: #FAF7F2;
   }
 
   .dark .lifeedy-field::placeholder {
-    color: #75675F;
+    color: #72655C;
   }
 
   .dark .lifeedy-field:focus {
-    border-color: #E28065;
-    box-shadow: 0 0 0 3px rgba(226, 128, 101, 0.2);
+    border-color: #E78A70;
+    box-shadow: 0 0 0 3px rgba(231, 138, 112, 0.2);
     background-color: #29221F;
   }
 }

@@ -1,5 +1,7 @@
 import {
   AppDataPayload,
+  CreditCardAccount,
+  CustomFinanceCategory,
   DraftNote,
   FinancialGoal,
   LocalCalendarEvent,
@@ -62,6 +64,8 @@ export function hasMeaningfulLocalData(state: {
   draftNotes: DraftNote[];
   pendingBankNotifications?: PendingBankNotification[];
   specialDates?: LocalSpecialDate[];
+  creditCards?: CreditCardAccount[];
+  customCategories?: CustomFinanceCategory[];
 }): boolean {
   return (
     state.tasks.length > 0 ||
@@ -70,6 +74,8 @@ export function hasMeaningfulLocalData(state: {
     state.financialGoals.length > 0 ||
     state.draftNotes.length > 0 ||
     (state.pendingBankNotifications?.length ?? 0) > 0 ||
-    (state.specialDates?.length ?? 0) > 0
+    (state.specialDates?.length ?? 0) > 0 ||
+    (state.creditCards?.length ?? 0) > 0 ||
+    (state.customCategories?.length ?? 0) > 0
   );
 }

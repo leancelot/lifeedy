@@ -40,24 +40,27 @@ export const MobileNav: React.FC<MobileNavProps> = ({
   };
 
   return (
-    <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 px-2.5 pb-[max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px),10px)] pointer-events-none keyboard-hide-when-open">
+    <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 pointer-events-none keyboard-hide-when-open">
       <nav
         data-tour="nav-bar"
         aria-label="Navegação principal"
-        className="pointer-events-auto mx-auto max-w-md bg-white/92 dark:bg-zinc-900/92 backdrop-blur-xl border border-zinc-200/90 dark:border-zinc-800 rounded-3xl shadow-xl shadow-black/10 dark:shadow-black/45 px-1.5 py-1"
+        className="pointer-events-auto w-full bg-[#FAF7F2]/95 dark:bg-[#13100E]/95 backdrop-blur-xl border-t border-[#E5DEC9] dark:border-[#2C2522] px-2 pb-[max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px),4px)]"
       >
-        <div className="grid grid-cols-4 items-center gap-1">
+        <div className="mx-auto max-w-lg grid grid-cols-4 items-center gap-1 h-[58px]">
           {/* 1. Início */}
           <button
             type="button"
             onClick={() => handleTabClick('dashboard')}
             aria-current={currentTab === 'dashboard' ? 'page' : undefined}
-            className={`relative flex flex-col items-center justify-center h-12 rounded-2xl select-none transition-all duration-150 active:scale-95 cursor-pointer ${
+            className={`relative flex flex-col items-center justify-center min-h-[44px] h-full select-none transition-colors active:scale-95 cursor-pointer ${
               currentTab === 'dashboard'
-                ? 'bg-indigo-100/85 dark:bg-indigo-950/65 text-indigo-700 dark:text-indigo-300'
-                : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200'
+                ? 'text-[#A9442E] dark:text-[#E07A5F]'
+                : 'text-[#5C534E] dark:text-[#AFA69F] hover:text-[#1D1816] dark:hover:text-[#F5EFE6]'
             }`}
           >
+            {currentTab === 'dashboard' && (
+              <span className="absolute top-0 w-8 h-0.5 rounded-b-full bg-[#A9442E] dark:bg-[#E07A5F]" />
+            )}
             <LayoutGrid className="w-[18px] h-[18px]" />
             <span
               className={`text-[10px] mt-1 leading-none tracking-tight whitespace-nowrap ${
@@ -66,9 +69,6 @@ export const MobileNav: React.FC<MobileNavProps> = ({
             >
               Início
             </span>
-            {currentTab === 'dashboard' && (
-              <span className="absolute bottom-1 w-4 h-0.5 rounded-full bg-indigo-500 dark:bg-indigo-300" />
-            )}
           </button>
 
           {/* 2. Agenda */}
@@ -76,16 +76,19 @@ export const MobileNav: React.FC<MobileNavProps> = ({
             type="button"
             onClick={() => handleTabClick('agenda')}
             aria-current={currentTab === 'agenda' ? 'page' : undefined}
-            className={`relative flex flex-col items-center justify-center h-12 rounded-2xl select-none transition-all duration-150 active:scale-95 cursor-pointer ${
+            className={`relative flex flex-col items-center justify-center min-h-[44px] h-full select-none transition-colors active:scale-95 cursor-pointer ${
               currentTab === 'agenda'
-                ? 'bg-indigo-100/85 dark:bg-indigo-950/65 text-indigo-700 dark:text-indigo-300'
-                : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200'
+                ? 'text-[#A9442E] dark:text-[#E07A5F]'
+                : 'text-[#5C534E] dark:text-[#AFA69F] hover:text-[#1D1816] dark:hover:text-[#F5EFE6]'
             }`}
           >
+            {currentTab === 'agenda' && (
+              <span className="absolute top-0 w-8 h-0.5 rounded-b-full bg-[#A9442E] dark:bg-[#E07A5F]" />
+            )}
             <div className="relative">
               <CalendarDays className="w-[18px] h-[18px]" />
               {pendingToday > 0 && (
-                <span className="absolute -top-1.5 -right-2.5 bg-indigo-600 dark:bg-indigo-400 text-white dark:text-zinc-950 text-[9px] font-bold font-mono tabular-nums min-w-[15px] h-[15px] px-1 rounded-full flex items-center justify-center shadow-xs">
+                <span className="absolute -top-1.5 -right-2.5 bg-[#A9442E] dark:bg-[#E07A5F] text-white dark:text-[#13100E] text-[9px] font-bold font-mono tabular-nums min-w-[15px] h-[15px] px-1 rounded-full flex items-center justify-center">
                   {pendingToday}
                 </span>
               )}
@@ -97,9 +100,6 @@ export const MobileNav: React.FC<MobileNavProps> = ({
             >
               Agenda
             </span>
-            {currentTab === 'agenda' && (
-              <span className="absolute bottom-1 w-4 h-0.5 rounded-full bg-indigo-500 dark:bg-indigo-300" />
-            )}
           </button>
 
           {/* 3. Finanças */}
@@ -107,12 +107,15 @@ export const MobileNav: React.FC<MobileNavProps> = ({
             type="button"
             onClick={() => handleTabClick('financas')}
             aria-current={currentTab === 'financas' ? 'page' : undefined}
-            className={`relative flex flex-col items-center justify-center h-12 rounded-2xl select-none transition-all duration-150 active:scale-95 cursor-pointer ${
+            className={`relative flex flex-col items-center justify-center min-h-[44px] h-full select-none transition-colors active:scale-95 cursor-pointer ${
               currentTab === 'financas'
-                ? 'bg-indigo-100/85 dark:bg-indigo-950/65 text-indigo-700 dark:text-indigo-300'
-                : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200'
+                ? 'text-[#A9442E] dark:text-[#E07A5F]'
+                : 'text-[#5C534E] dark:text-[#AFA69F] hover:text-[#1D1816] dark:hover:text-[#F5EFE6]'
             }`}
           >
+            {currentTab === 'financas' && (
+              <span className="absolute top-0 w-8 h-0.5 rounded-b-full bg-[#A9442E] dark:bg-[#E07A5F]" />
+            )}
             <CircleDollarSign className="w-[18px] h-[18px]" />
             <span
               className={`text-[10px] mt-1 leading-none tracking-tight whitespace-nowrap ${
@@ -121,26 +124,23 @@ export const MobileNav: React.FC<MobileNavProps> = ({
             >
               Finanças
             </span>
-            {currentTab === 'financas' && (
-              <span className="absolute bottom-1 w-4 h-0.5 rounded-full bg-indigo-500 dark:bg-indigo-300" />
-            )}
           </button>
 
           {/* 4. Ação Rápida (+) */}
-          <div className="flex items-center justify-center h-12">
+          <div className="flex items-center justify-center min-h-[44px] h-full">
             <button
               type="button"
               data-tour="quick-add"
               onClick={handleQuickButtonClick}
-              aria-label={isQuickMenuOpen ? 'Fechar ações rápidas' : 'Abrir ações rápidas'}
+              aria-label={isQuickMenuOpen ? 'Fechar novo registro' : 'Novo registro'}
               aria-expanded={isQuickMenuOpen}
-              className={`w-12 h-10 rounded-2xl flex items-center justify-center shadow-md transition-all duration-150 active:scale-95 cursor-pointer ${
+              className={`w-11 h-10 rounded-xl flex items-center justify-center transition-all duration-150 active:scale-95 cursor-pointer ${
                 isQuickMenuOpen
-                  ? 'bg-zinc-800 dark:bg-zinc-100 text-white dark:text-zinc-950 rotate-45'
-                  : 'bg-gradient-to-br from-[#DC7B62] to-[#BE6272] dark:from-[#F2A68E] dark:to-[#E69BA7] text-white dark:text-[#24120E] shadow-indigo-600/25'
+                  ? 'bg-[#1D1816] dark:bg-[#F5EFE6] text-[#FAF7F2] dark:text-[#13100E] rotate-45'
+                  : 'bg-[#A9442E] hover:bg-[#933824] dark:bg-[#E07A5F] dark:hover:bg-[#E88B72] text-white dark:text-[#13100E]'
               }`}
             >
-              <Plus className="w-5 h-5 stroke-[2.5]" />
+              <Plus className="w-5 h-5 stroke-[2.25]" />
             </button>
           </div>
         </div>

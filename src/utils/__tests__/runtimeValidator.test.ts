@@ -152,5 +152,12 @@ describe('validateAndParseBackupJson', () => {
       tasks: new Array(MAX_IMPORT_COLLECTION_ITEMS + 1).fill({ id: 't', title: 'x' }),
     });
     expect(validateAndParseBackupJson(hugeCollection)).toMatchObject({ ok: false });
+
+    expect(
+      validateAndParseBackupJson(JSON.stringify({ enabledModules: ['creditCards'] }))
+    ).toMatchObject({ ok: false });
+    expect(
+      validateAndParseBackupJson(JSON.stringify({ enabledModules: 'invalid' }))
+    ).toMatchObject({ ok: false });
   });
 });

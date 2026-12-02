@@ -1,31 +1,31 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   ArrowRight,
   Bell,
   BellOff,
-  BellRing,
-  Cake,
   Calendar,
   Check,
   CheckCircle2,
   Clock,
   HardDrive,
   Lock,
-  Sparkles,
+  Smartphone,
   Trash2,
-  Wallet,
   X,
 } from 'lucide-react';
 import { useFinance, usePlanner, useWorkspace } from '../../context/AppContext';
 import { useBackHandler } from '../../context/BackNavigationContext';
 import { hapticSelection, hapticSuccess } from '../../services/hapticsService';
-import { LocalCalendarEvent } from '../../types';
+import { AppNotification, BankNotificationHistoryEntry, LocalCalendarEvent } from '../../types';
+import { getFinanceCategoryLabel } from '../../utils/financeCategoryUtils';
+import { ModalPortal } from '../Common/ModalPortal';
 
 interface NotificationCenterModalProps {
   isOpen: boolean;
   onClose: () => void;
   onOpenAgenda?: () => void;
   onOpenFinance?: () => void;
+  onReviewPendingBank?: (pendingId: string) => void;
   onOpenBackupSettings?: () => void;
   isFinanceLocked?: boolean;
 }
@@ -42,17 +42,50 @@ const getEventDateKey = (ev: LocalCalendarEvent): string => {
   return '';
 };
 
+const formatNotificationTimestamp = (iso: string): string => {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '';
+  const todayStr = toLocalDateStr(new Date());
+  const dateStr = toLocalDateStr(date);
+  const timeStr = date.toLocaleTimeString('pt-BR', {
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+  if (dateStr === todayStr) return `Hoje · ${timeStr}`;
+  return `${date.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })} · ${timeStr}`;
+};
+
+type CombinedHistoryItem =
+  | {
+      kind: 'bank';
+      sortKey: string;
+      entry: BankNotificationHistoryEntry;
+    }
+  | {
+      kind: 'app';
+      sortKey: string;
+      notif: AppNotification;
+    };
+
 export const NotificationCenterModal: React.FC<NotificationCenterModalProps> = ({
   isOpen,
   onClose,
   onOpenAgenda,
   onOpenFinance,
+  onReviewPendingBank,
   onOpenBackupSettings,
   isFinanceLocked = false,
 }) => {
-  const { backupHealth } = useWorkspace();
+  const { backupHealth, enabledModules } = useWorkspace();
   const {
     pendingBankNotifications,
+    bankNotificationHistory,
+    approvePendingBankNotification,
+    approveAllPendingBankNotifications,
+    dismissPendingBankNotification,
+    removeBankHistoryEntry,
+    clearBankHistory,
+    customCategories,
     hideValues,
     formatMoney,
     financeLockEnabled,
@@ -65,360 +98,619 @@ export const NotificationCenterModal: React.FC<NotificationCenterModalProps> = (
     dismissNotification,
     clearAllNotifications,
     tasks,
-    toggleTaskCompletion,
     calendarEvents,
   } = usePlanner();
+
+  const [activeTab, setActiveTab] = useState<'review' | 'history'>('review');
+  const [historyFilter, setHistoryFilter] = useState<'all' | 'bank' | 'app'>('all');
 
   useBackHandler(isOpen, () => {
     onClose();
     return true;
   });
 
+  const todayStr = toLocalDateStr(new Date());
+  const dueTodayCount = useMemo(
+    () => tasks.filter((t) => !t.completed && t.dueDate === todayStr).length,
+    [tasks, todayStr]
+  );
+  const todayEventsCount = useMemo(
+    () => calendarEvents.filter((ev) => getEventDateKey(ev) === todayStr).length,
+    [calendarEvents, todayStr]
+  );
+
+  const visiblePendingBank = enabledModules.bankAutoCapture ? pendingBankNotifications : [];
+  const shouldMaskFinance = Boolean(isFinanceLocked || financeLockEnabled || hideValues);
+
+  const reviewCount =
+    visiblePendingBank.length +
+    dueTodayCount +
+    todayEventsCount +
+    (backupHealth.shouldRemind ? 1 : 0);
+
+  const combinedHistory = useMemo<CombinedHistoryItem[]>(() => {
+    const bankItems: CombinedHistoryItem[] = bankNotificationHistory.map((entry) => ({
+      kind: 'bank',
+      sortKey: entry.decidedAt || entry.receivedAt,
+      entry,
+    }));
+    const appItems: CombinedHistoryItem[] = notificationsList.map((notif) => ({
+      kind: 'app',
+      sortKey: notif.timestamp,
+      notif,
+    }));
+
+    const merged =
+      historyFilter === 'bank'
+        ? bankItems
+        : historyFilter === 'app'
+          ? appItems
+          : [...bankItems, ...appItems];
+
+    return merged.sort((a, b) => (b.sortKey || '').localeCompare(a.sortKey || ''));
+  }, [bankNotificationHistory, notificationsList, historyFilter]);
+
+  const totalHistoryCount = bankNotificationHistory.length + notificationsList.length;
+
   if (!isOpen) return null;
 
-  const todayStr = toLocalDateStr(new Date());
-  const dueTodayTasks = tasks.filter((t) => !t.completed && t.dueDate === todayStr);
-  const todayEvents = calendarEvents.filter((ev) => getEventDateKey(ev) === todayStr);
-  const shouldMaskFinance = Boolean(isFinanceLocked || financeLockEnabled || hideValues);
-  const pendingTotal = pendingBankNotifications.reduce((acc, item) => acc + (item.amount || 0), 0);
+  const handleClearVisibleHistory = () => {
+    hapticSelection();
+    if (historyFilter === 'bank') {
+      clearBankHistory();
+    } else if (historyFilter === 'app') {
+      clearAllNotifications();
+    } else {
+      clearBankHistory();
+      clearAllNotifications();
+    }
+  };
 
   return (
-    <div
-      onClick={(e) => {
-        if (e.target === e.currentTarget) {
-          hapticSelection();
-          onClose();
-        }
-      }}
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-xs animate-backdrop-in keyboard-modal-backdrop"
-    >
-      <div className="w-full sm:max-w-lg max-h-[90dvh] bg-white dark:bg-zinc-900 border-t sm:border border-zinc-200 dark:border-zinc-800 rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 sm:p-7 pb-[max(1.25rem,env(safe-area-inset-bottom,0px))] sm:pb-7 keyboard-modal-sheet flex flex-col relative animate-bottom-sheet">
-        <div className="sm:hidden w-10 h-1 rounded-full bg-zinc-300 dark:bg-zinc-700 mx-auto mb-3 shrink-0" />
-
-        <button
-          type="button"
-          onClick={() => {
+    <ModalPortal>
+      <div
+        onClick={(e) => {
+          if (e.target === e.currentTarget) {
             hapticSelection();
             onClose();
-          }}
-          className="pressable absolute top-4 right-4 w-10 h-10 rounded-full text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-center cursor-pointer"
-          aria-label="Fechar"
+          }
+        }}
+        className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-xs animate-backdrop-in keyboard-modal-backdrop"
+      >
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Notificações e Lembretes"
+          className="w-full sm:max-w-lg max-h-[90dvh] bg-[#FAF7F2] dark:bg-[#191513] border-t sm:border border-[#E5DEC9] dark:border-[#2C2522] rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 sm:p-6 pb-[max(1.25rem,env(safe-area-inset-bottom,0px))] sm:pb-6 keyboard-modal-sheet flex flex-col relative overflow-hidden animate-bottom-sheet"
         >
-          <X className="w-5 h-5" />
-        </button>
+          <div className="sm:hidden w-10 h-1 rounded-full bg-[#D8CFC0] dark:bg-[#3A322D] mx-auto mb-3 shrink-0" />
 
-        {/* Header */}
-        <div className="flex items-center gap-3 mb-5 pr-10">
-          <div className="w-11 h-11 rounded-2xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
-            <BellRing className="w-5 h-5" />
-          </div>
-          <div>
-            <h3 className="text-lg font-bold text-zinc-900 dark:text-zinc-100">
-              Notificações & Lembretes
-            </h3>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Central única de alertas, prazos e lembretes de hoje
-            </p>
-          </div>
-        </div>
-
-        {/* Permission / Controls (Único lugar no app para gerenciar alertas) */}
-        <div className="p-3.5 mb-4 rounded-2xl border transition-colors flex items-center justify-between gap-3 bg-zinc-50 dark:bg-zinc-800/40 border-zinc-200 dark:border-zinc-700/60">
-          <div className="flex items-center gap-2.5 min-w-0">
-            {notificationPermission === 'granted' ? (
-              <div className="w-8 h-8 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 flex items-center justify-center shrink-0">
-                <CheckCircle2 className="w-4 h-4" />
-              </div>
-            ) : (
-              <div className="w-8 h-8 rounded-xl bg-amber-100 dark:bg-amber-950/60 text-amber-600 flex items-center justify-center shrink-0">
-                <BellOff className="w-4 h-4" />
-              </div>
-            )}
+          {/* Header */}
+          <div className="flex items-start justify-between gap-3 pb-3 border-b border-[#E5DEC9] dark:border-[#2C2522] shrink-0">
             <div className="min-w-0">
-              <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100 block truncate">
-                {notificationPermission === 'granted'
-                  ? 'Notificações Ativas'
-                  : 'Notificações Desativadas'}
-              </span>
-              <span className="text-[11px] text-zinc-500 dark:text-zinc-400 block truncate">
-                {notificationPermission === 'granted'
-                  ? 'Alertas visuais para tarefas e agenda'
-                  : 'Ative para receber avisos de horários'}
-              </span>
+              <h3 className="font-display text-lg sm:text-xl font-semibold tracking-tight text-[#1D1816] dark:text-[#F5EFE6]">
+                Notificações
+              </h3>
+              <p className="text-xs text-[#5C534E] dark:text-[#AFA69F]">
+                Resumo de push bancário, alertas do dia e histórico
+              </p>
             </div>
+            <button
+              type="button"
+              onClick={() => {
+                hapticSelection();
+                onClose();
+              }}
+              className="pressable w-10 h-10 rounded-full text-[#8D827A] hover:text-[#1D1816] dark:hover:text-[#F5EFE6] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] flex items-center justify-center cursor-pointer shrink-0"
+              aria-label="Fechar"
+            >
+              <X className="w-5 h-5" />
+            </button>
           </div>
 
-          <div className="flex items-center gap-1.5 shrink-0">
-            {notificationPermission === 'granted' ? (
-              <button
-                type="button"
-                onClick={triggerTestNotification}
-                className="pressable min-h-[40px] px-3 py-1.5 rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-700 text-xs font-semibold text-zinc-700 dark:text-zinc-300 cursor-pointer"
-              >
-                Testar Alerta
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={enableNotifications}
-                className="pressable min-h-[40px] px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-xs cursor-pointer"
-              >
-                Ativar Agora
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* Scrollable Content */}
-        <div className="flex-1 overflow-y-auto space-y-4 pr-1">
-          {/* Pendências Financeiras & Lembrete de Backup */}
-          {(pendingBankNotifications.length > 0 || backupHealth.shouldRemind) && (
-            <div className="space-y-2">
-              {pendingBankNotifications.length > 0 && (
-                <div className="p-3.5 rounded-2xl bg-indigo-50/55 dark:bg-indigo-950/20 border border-indigo-200/70 dark:border-indigo-900/50 flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-9 h-9 rounded-xl bg-white dark:bg-zinc-800 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
-                      {isFinanceLocked ? (
-                        <Lock className="w-4 h-4" />
-                      ) : (
-                        <Wallet className="w-4 h-4" />
-                      )}
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-xs font-bold text-zinc-900 dark:text-zinc-100 truncate">
-                        {pendingBankNotifications.length} lançamento(s) bancário(s) pendente(s)
-                      </p>
-                      <p className="text-[11px] text-zinc-600 dark:text-zinc-400 truncate">
-                        {shouldMaskFinance
-                          ? 'Valores ocultos pela privacidade · revise na aba Finanças'
-                          : `Total aguardando confirmação: ${formatMoney(pendingTotal)}`}
-                      </p>
-                    </div>
-                  </div>
-                  {onOpenFinance && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        hapticSelection();
-                        onClose();
-                        onOpenFinance();
-                      }}
-                      className="pressable min-h-[40px] px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer shrink-0 whitespace-nowrap"
-                    >
-                      <span>Revisar em Finanças</span>
-                      <ArrowRight className="w-3 h-3" />
-                    </button>
-                  )}
+          {/* Permission Strip */}
+          <div className="mt-3 p-3 rounded-2xl border border-[#E5DEC9] dark:border-[#2C2522] bg-[#FFFFFF] dark:bg-[#13100E] flex items-center justify-between gap-3 shrink-0">
+            <div className="flex items-center gap-2.5 min-w-0">
+              {notificationPermission === 'granted' ? (
+                <div className="w-8 h-8 rounded-xl bg-[#E8F3EC] dark:bg-[#182B21] text-[#246A49] dark:text-[#4AA878] flex items-center justify-center shrink-0">
+                  <CheckCircle2 className="w-4 h-4" />
+                </div>
+              ) : (
+                <div className="w-8 h-8 rounded-xl bg-[#FDF4E6] dark:bg-[#2C2214] text-[#B46914] dark:text-[#E0A148] flex items-center justify-center shrink-0">
+                  <BellOff className="w-4 h-4" />
                 </div>
               )}
-
-              {backupHealth.shouldRemind && (
-                <div className="p-3.5 rounded-2xl bg-amber-50/70 dark:bg-amber-950/25 border border-amber-200/80 dark:border-amber-900/50 flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-8 h-8 rounded-xl bg-white dark:bg-zinc-800 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
-                      <HardDrive className="w-4 h-4" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-xs font-bold text-zinc-900 dark:text-zinc-100 truncate">
-                        Backup portátil recomendado
-                      </p>
-                      <p className="text-[11px] text-zinc-600 dark:text-zinc-400 line-clamp-2">
-                        {backupHealth.daysSinceLastBackup !== null
-                          ? `Último backup há ${backupHealth.daysSinceLastBackup} dia(s). Exporte uma cópia cifrada recente.`
-                          : 'Nenhum backup portátil exportado ainda. Proteja seus dados locais.'}
-                      </p>
-                    </div>
-                  </div>
-                  {onOpenBackupSettings && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        hapticSelection();
-                        onClose();
-                        onOpenBackupSettings();
-                      }}
-                      className="pressable min-h-[36px] px-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer shrink-0 whitespace-nowrap"
-                    >
-                      <span>Fazer backup</span>
-                      <ArrowRight className="w-3 h-3" />
-                    </button>
-                  )}
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* Lembretes de Hoje (Tarefas + Eventos/Aniversários) */}
-          {(dueTodayTasks.length > 0 || todayEvents.length > 0) && (
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 flex items-center gap-1">
-                  <Clock className="w-3.5 h-3.5" />
-                  <span>Para Hoje ({dueTodayTasks.length + todayEvents.length})</span>
+              <div className="min-w-0">
+                <span className="text-xs font-bold text-[#1D1816] dark:text-[#F5EFE6] block truncate">
+                  {notificationPermission === 'granted'
+                    ? 'Alertas ativos'
+                    : 'Alertas desativados'}
                 </span>
-                {onOpenAgenda && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onClose();
-                      onOpenAgenda();
-                    }}
-                    className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline inline-flex items-center gap-1 cursor-pointer"
-                  >
-                    <span>Ver na Agenda</span>
-                    <ArrowRight className="w-3 h-3" />
-                  </button>
-                )}
-              </div>
-
-              <div className="space-y-1.5">
-                {todayEvents.map((ev) => (
-                  <div
-                    key={`notif-ev-${ev.id}`}
-                    className="p-3 rounded-2xl bg-violet-50/50 dark:bg-violet-950/20 border border-violet-100 dark:border-violet-900/40 flex items-center justify-between gap-2.5"
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="w-7 h-7 rounded-lg bg-white dark:bg-zinc-800 flex items-center justify-center shrink-0">
-                        {ev.eventCategory === 'birthday' ? (
-                          <Cake className="w-3.5 h-3.5 text-violet-600 dark:text-violet-400" />
-                        ) : ev.eventCategory === 'holiday' || ev.eventCategory === 'commemorative' ? (
-                          <Sparkles className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-                        ) : (
-                          <Calendar className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
-                        )}
-                      </div>
-                      <div className="min-w-0">
-                        <p className="text-xs font-semibold text-zinc-800 dark:text-zinc-200 truncate">
-                          {ev.summary || 'Compromisso'}
-                        </p>
-                        <p className="text-[10px] font-mono tabular-nums text-violet-700 dark:text-violet-300 font-medium">
-                          {ev.start?.dateTime
-                            ? new Date(ev.start.dateTime).toLocaleTimeString('pt-BR', {
-                                hour: '2-digit',
-                                minute: '2-digit',
-                              })
-                            : 'Dia todo'}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-
-                {dueTodayTasks.map((t) => (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => {
-                      hapticSuccess();
-                      toggleTaskCompletion(t.id);
-                    }}
-                    className="w-full text-left p-3 rounded-2xl bg-indigo-50/50 dark:bg-indigo-950/20 border border-indigo-100 dark:border-indigo-900/40 hover:bg-indigo-50 dark:hover:bg-indigo-950/35 flex items-center justify-between gap-2.5 cursor-pointer transition-colors"
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <span className="w-5 h-5 rounded-md border-2 border-indigo-300 dark:border-indigo-600 flex items-center justify-center shrink-0 text-transparent hover:border-indigo-500">
-                        <Check className="w-3 h-3" />
-                      </span>
-                      <div className="min-w-0">
-                        <p className="text-xs font-semibold text-zinc-800 dark:text-zinc-200 truncate">
-                          {t.title}
-                        </p>
-                        {t.dueTime && (
-                          <p className="text-[10px] font-mono tabular-nums text-indigo-600 dark:text-indigo-400 font-medium">
-                            Horário limite: {t.dueTime}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                    <span className="text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 shrink-0">
-                      Concluir
-                    </span>
-                  </button>
-                ))}
+                <span className="text-[11px] text-[#5C534E] dark:text-[#AFA69F] block truncate">
+                  {notificationPermission === 'granted'
+                    ? 'Avisos locais para horários e tarefas'
+                    : 'Ative para receber lembretes no aparelho'}
+                </span>
               </div>
             </div>
-          )}
 
-          {/* Histórico de Notificações */}
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">
-                Histórico Recente ({notificationsList.length})
-              </span>
-              {notificationsList.length > 0 && (
+            <div className="flex items-center gap-1.5 shrink-0">
+              {notificationPermission === 'granted' ? (
                 <button
                   type="button"
-                  onClick={clearAllNotifications}
-                  className="text-[11px] text-zinc-400 hover:text-rose-500 transition-colors flex items-center gap-1 cursor-pointer"
+                  onClick={triggerTestNotification}
+                  className="pressable min-h-[38px] px-3 rounded-xl border border-[#E5DEC9] dark:border-[#2C2522] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] text-xs font-semibold text-[#1D1816] dark:text-[#F5EFE6] cursor-pointer whitespace-nowrap"
                 >
-                  <Trash2 className="w-3 h-3" />
-                  <span>Limpar tudo</span>
+                  Testar alerta
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={enableNotifications}
+                  className="pressable min-h-[38px] px-3.5 rounded-xl bg-[#A9442E] hover:bg-[#933824] dark:bg-[#E07A5F] dark:text-[#13100E] text-white text-xs font-semibold cursor-pointer whitespace-nowrap"
+                >
+                  Ativar agora
                 </button>
               )}
             </div>
+          </div>
 
-            {notificationsList.length === 0 ? (
-              <div className="py-8 text-center space-y-2">
-                <div className="w-11 h-11 rounded-2xl bg-zinc-100 dark:bg-zinc-800 text-zinc-400 mx-auto flex items-center justify-center">
-                  <Bell className="w-5 h-5" />
+          {/* Underline Tab Bar */}
+          <div
+            role="tablist"
+            aria-label="Seções de notificações"
+            className="grid grid-cols-2 border-b border-[#E5DEC9] dark:border-[#2C2522] mt-3 shrink-0"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'review'}
+              onClick={() => {
+                hapticSelection();
+                setActiveTab('review');
+              }}
+              className={`min-h-[42px] border-b-2 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors ${
+                activeTab === 'review'
+                  ? 'border-[#A9442E] dark:border-[#E07A5F] text-[#A9442E] dark:text-[#E07A5F]'
+                  : 'border-transparent text-[#5C534E] dark:text-[#AFA69F] hover:text-[#1D1816] dark:hover:text-[#F5EFE6]'
+              }`}
+            >
+              <span>Para revisar</span>
+              {reviewCount > 0 && (
+                <span className="font-mono tabular-nums text-[11px] text-[#5C534E] dark:text-[#AFA69F]">
+                  · {reviewCount}
+                </span>
+              )}
+            </button>
+
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'history'}
+              onClick={() => {
+                hapticSelection();
+                setActiveTab('history');
+              }}
+              className={`min-h-[42px] border-b-2 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors ${
+                activeTab === 'history'
+                  ? 'border-[#A9442E] dark:border-[#E07A5F] text-[#A9442E] dark:text-[#E07A5F]'
+                  : 'border-transparent text-[#5C534E] dark:text-[#AFA69F] hover:text-[#1D1816] dark:hover:text-[#F5EFE6]'
+              }`}
+            >
+              <span>Histórico</span>
+              {totalHistoryCount > 0 && (
+                <span className="font-mono tabular-nums text-[11px] text-[#5C534E] dark:text-[#AFA69F]">
+                  · {totalHistoryCount}
+                </span>
+              )}
+            </button>
+          </div>
+
+          {/* Scrollable Body */}
+          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain pt-4 space-y-4 pr-0.5">
+            {activeTab === 'review' ? (
+              reviewCount === 0 ? (
+                <div className="py-10 text-center space-y-2">
+                  <div className="w-11 h-11 rounded-2xl bg-[#EFE9DF] dark:bg-[#241E1B] text-[#8D827A] mx-auto flex items-center justify-center">
+                    <Bell className="w-5 h-5" />
+                  </div>
+                  <p className="text-sm font-semibold text-[#1D1816] dark:text-[#F5EFE6]">
+                    Tudo revisado por aqui
+                  </p>
+                  <p className="text-xs text-[#5C534E] dark:text-[#AFA69F] max-w-xs mx-auto leading-relaxed">
+                    Notificações push de bancos capturadas no Android e lembretes pendentes aparecerão aqui para aprovação.
+                  </p>
                 </div>
-                <p className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-                  Nenhum alerta recente
-                </p>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400 max-w-xs mx-auto leading-relaxed">
-                  Você será avisado quando houver prazos ou novidades.
-                </p>
-              </div>
-            ) : (
-              <div className="space-y-2">
-                {notificationsList.map((notif) => (
-                  <div
-                    key={notif.id}
-                    className="p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200/70 dark:border-zinc-800 flex items-start justify-between gap-3 group"
-                  >
-                    <div className="min-w-0 space-y-0.5">
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
-                          {notif.title}
-                        </span>
-                        <span className="text-[10px] font-mono tabular-nums text-zinc-400">
-                          {new Date(notif.timestamp).toLocaleTimeString('pt-BR', {
-                            hour: '2-digit',
-                            minute: '2-digit',
-                          })}
-                        </span>
-                      </div>
-                      <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                        {notif.body}
-                      </p>
-                    </div>
+              ) : (
+                <>
+                  {/* Resumo de Push Bancário Android */}
+                  {visiblePendingBank.length > 0 && (
+                    <section className="space-y-2.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#A9442E] dark:text-[#E07A5F]">
+                          <Smartphone className="w-3.5 h-3.5" />
+                          <span>Push Android ({visiblePendingBank.length})</span>
+                        </div>
 
+                        <div className="flex items-center gap-2">
+                          {visiblePendingBank.length > 1 && !isFinanceLocked && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                hapticSuccess();
+                                approveAllPendingBankNotifications();
+                              }}
+                              className="pressable min-h-[32px] px-2.5 rounded-lg bg-[#246A49] hover:bg-[#1D573B] text-white text-[11px] font-semibold cursor-pointer whitespace-nowrap"
+                            >
+                              Aprovar todas
+                            </button>
+                          )}
+                          {onOpenFinance && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                hapticSelection();
+                                onClose();
+                                onOpenFinance();
+                              }}
+                              className="text-[11px] font-semibold text-[#A9442E] dark:text-[#E07A5F] hover:underline inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                            >
+                              <span>Fila completa em Finanças</span>
+                              <ArrowRight className="w-3 h-3" />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+
+                      {isFinanceLocked && (
+                        <div className="px-3 py-2 rounded-xl bg-[#FFFFFF] dark:bg-[#13100E] border border-[#E5DEC9] dark:border-[#2C2522] flex items-center gap-2 text-[11px] text-[#5C534E] dark:text-[#AFA69F]">
+                          <Lock className="w-3.5 h-3.5 text-[#A9442E] dark:text-[#E07A5F] shrink-0" />
+                          <span>Valores ocultos pela biometria. Toque em Revisar para abrir em Finanças.</span>
+                        </div>
+                      )}
+
+                      <div className="space-y-2.5">
+                        {visiblePendingBank.slice(0, 3).map((item) => {
+                          const categoryLabel = getFinanceCategoryLabel(item.category, customCategories);
+                          const isCredit = item.type === 'receita';
+                          return (
+                            <article
+                              key={item.id}
+                              className="p-3.5 rounded-2xl border border-[#E5DEC9] dark:border-[#2C2522] bg-[#FFFFFF] dark:bg-[#13100E] space-y-2.5"
+                            >
+                              <div className="flex items-start justify-between gap-3">
+                                <div className="min-w-0 flex-1 space-y-0.5">
+                                  <p className="text-[11px] font-medium text-[#5C534E] dark:text-[#AFA69F] truncate">
+                                    {item.bankName} · {formatNotificationTimestamp(item.receivedAt)} · {categoryLabel}
+                                  </p>
+                                  <p className="text-xs sm:text-sm font-bold text-[#1D1816] dark:text-[#F5EFE6] truncate">
+                                    {item.title}
+                                  </p>
+                                </div>
+                                <span
+                                  className={`text-xs sm:text-sm font-bold font-mono tabular-nums shrink-0 ${
+                                    shouldMaskFinance
+                                      ? 'text-[#5C534E] dark:text-[#AFA69F]'
+                                      : isCredit
+                                        ? 'text-[#246A49] dark:text-[#4AA878]'
+                                        : 'text-[#B93842] dark:text-[#E06A72]'
+                                  }`}
+                                >
+                                  {shouldMaskFinance
+                                    ? 'R$ •••'
+                                    : `${isCredit ? '+' : '-'}${formatMoney(item.amount)}`}
+                                </span>
+                              </div>
+
+                              <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#EFE9DF] dark:border-[#241E1B]">
+                                {!isFinanceLocked && (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      hapticSuccess();
+                                      approvePendingBankNotification(item.id);
+                                    }}
+                                    className="pressable min-h-[38px] px-3 rounded-xl bg-[#246A49] hover:bg-[#1D573B] text-white text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                                  >
+                                    <Check className="w-3.5 h-3.5" />
+                                    <span>Aprovar</span>
+                                  </button>
+                                )}
+
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    hapticSelection();
+                                    onClose();
+                                    if (onReviewPendingBank) {
+                                      onReviewPendingBank(item.id);
+                                    } else {
+                                      onOpenFinance?.();
+                                    }
+                                  }}
+                                  className="pressable min-h-[38px] px-3 rounded-xl border border-[#E5DEC9] dark:border-[#2C2522] bg-[#FAF7F2] dark:bg-[#191513] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] text-[#1D1816] dark:text-[#F5EFE6] text-[11px] font-semibold cursor-pointer whitespace-nowrap"
+                                >
+                                  Revisar
+                                </button>
+
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    hapticSelection();
+                                    dismissPendingBankNotification(item.id);
+                                  }}
+                                  className="pressable min-h-[38px] px-2.5 rounded-xl text-[11px] font-medium text-[#5C534E] dark:text-[#AFA69F] hover:text-[#B93842] dark:hover:text-[#E06A72] hover:bg-[#F9EBEC] dark:hover:bg-[#2D181B] ml-auto cursor-pointer whitespace-nowrap"
+                                >
+                                  Descartar
+                                </button>
+                              </div>
+                            </article>
+                          );
+                        })}
+
+                        {visiblePendingBank.length > 3 && onOpenFinance && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              hapticSelection();
+                              onClose();
+                              onOpenFinance();
+                            }}
+                            className="pressable w-full min-h-[40px] px-3 rounded-xl border border-[#E5DEC9] dark:border-[#2C2522] bg-[#FFFFFF] dark:bg-[#13100E] text-xs font-semibold text-[#A9442E] dark:text-[#E07A5F] flex items-center justify-center gap-1.5 cursor-pointer"
+                          >
+                            <span>+{visiblePendingBank.length - 3} na fila completa em Finanças</span>
+                            <ArrowRight className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                      </div>
+                    </section>
+                  )}
+
+                  {/* Resumo compacto da Agenda de Hoje */}
+                  {(dueTodayCount > 0 || todayEventsCount > 0) && (
                     <button
                       type="button"
-                      onClick={() => dismissNotification(notif.id)}
-                      aria-label="Excluir notificação"
-                      title="Excluir notificação"
-                      className="pressable w-8 h-8 rounded-lg flex items-center justify-center text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-200/60 dark:hover:bg-zinc-700/60 cursor-pointer shrink-0"
+                      onClick={() => {
+                        hapticSelection();
+                        onClose();
+                        onOpenAgenda?.();
+                      }}
+                      className="pressable w-full p-3.5 rounded-2xl bg-[#FFFFFF] dark:bg-[#13100E] border border-[#E5DEC9] dark:border-[#2C2522] hover:bg-[#EFE9DF]/60 dark:hover:bg-[#241E1B] flex items-center justify-between gap-3 text-left cursor-pointer"
                     >
-                      <X className="w-3.5 h-3.5" />
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="w-8 h-8 rounded-xl bg-[#F4E6DF] dark:bg-[#2B1F1B] text-[#A9442E] dark:text-[#E07A5F] flex items-center justify-center shrink-0">
+                          <Calendar className="w-4 h-4" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-[#1D1816] dark:text-[#F5EFE6] truncate">
+                            Agenda de hoje
+                          </p>
+                          <p className="text-[11px] font-mono tabular-nums text-[#5C534E] dark:text-[#AFA69F] truncate">
+                            {[
+                              dueTodayCount > 0 ? `${dueTodayCount} tarefa(s) pendente(s)` : null,
+                              todayEventsCount > 0 ? `${todayEventsCount} compromisso(s)` : null,
+                            ]
+                              .filter(Boolean)
+                              .join(' · ')}
+                          </p>
+                        </div>
+                      </div>
+                      <span className="text-[11px] font-semibold text-[#A9442E] dark:text-[#E07A5F] inline-flex items-center gap-1 shrink-0 whitespace-nowrap">
+                        <span>Abrir Agenda</span>
+                        <ArrowRight className="w-3 h-3" />
+                      </span>
                     </button>
+                  )}
+
+                  {/* Lembrete compacto de Backup */}
+                  {backupHealth.shouldRemind && (
+                    <div className="p-3.5 rounded-2xl bg-[#FDF4E6] dark:bg-[#2C2214] border border-[#E6CBA0] dark:border-[#4D391C] flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="w-8 h-8 rounded-xl bg-[#FFFFFF] dark:bg-[#191513] text-[#B46914] dark:text-[#E0A148] flex items-center justify-center shrink-0">
+                          <HardDrive className="w-4 h-4" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-[#1D1816] dark:text-[#F5EFE6] truncate">
+                            Backup portátil recomendado
+                          </p>
+                          <p className="text-[11px] text-[#5C534E] dark:text-[#AFA69F] line-clamp-2">
+                            {backupHealth.daysSinceLastBackup !== null
+                              ? `Último backup há ${backupHealth.daysSinceLastBackup} dia(s).`
+                              : 'Nenhum backup portátil exportado ainda.'}
+                          </p>
+                        </div>
+                      </div>
+                      {onOpenBackupSettings && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            hapticSelection();
+                            onClose();
+                            onOpenBackupSettings();
+                          }}
+                          className="pressable min-h-[38px] px-3 rounded-xl bg-[#B46914] hover:bg-[#99570E] text-white text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer shrink-0 whitespace-nowrap"
+                        >
+                          <span>Cofre</span>
+                          <ArrowRight className="w-3 h-3" />
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </>
+              )
+            ) : (
+              /* Aba Histórico: Push Android decididos + Alertas do app */
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="inline-flex items-center gap-3 border-b border-[#E5DEC9] dark:border-[#2C2522] text-[11px]">
+                    {(
+                      [
+                        { id: 'all', label: 'Tudo' },
+                        { id: 'bank', label: 'Push Android' },
+                        { id: 'app', label: 'Alertas do app' },
+                      ] as const
+                    ).map((flt) => (
+                      <button
+                        key={flt.id}
+                        type="button"
+                        onClick={() => {
+                          hapticSelection();
+                          setHistoryFilter(flt.id);
+                        }}
+                        className={`h-7 px-0.5 border-b-2 -mb-px cursor-pointer whitespace-nowrap transition-colors ${
+                          historyFilter === flt.id
+                            ? 'border-[#A9442E] dark:border-[#E07A5F] text-[#1D1816] dark:text-[#F5EFE6] font-semibold'
+                            : 'border-transparent text-[#5C534E] dark:text-[#AFA69F] font-medium'
+                        }`}
+                      >
+                        {flt.label}
+                      </button>
+                    ))}
                   </div>
-                ))}
+
+                  {combinedHistory.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={handleClearVisibleHistory}
+                      className="text-[11px] text-[#5C534E] hover:text-[#B93842] dark:text-[#AFA69F] dark:hover:text-[#E06A72] transition-colors inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                      <span>Limpar</span>
+                    </button>
+                  )}
+                </div>
+
+                {combinedHistory.length === 0 ? (
+                  <div className="py-10 text-center space-y-2">
+                    <div className="w-11 h-11 rounded-2xl bg-[#EFE9DF] dark:bg-[#241E1B] text-[#8D827A] mx-auto flex items-center justify-center">
+                      <Clock className="w-5 h-5" />
+                    </div>
+                    <p className="text-xs font-semibold text-[#1D1816] dark:text-[#F5EFE6]">
+                      Nenhum registro neste histórico
+                    </p>
+                    <p className="text-xs text-[#5C534E] dark:text-[#AFA69F] max-w-xs mx-auto leading-relaxed">
+                      As aprovações ou descartes de push bancário e os alertas recebidos ficam salvos aqui.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="divide-y divide-[#EFE9DF] dark:divide-[#241E1B] border border-[#E5DEC9] dark:border-[#2C2522] rounded-2xl overflow-hidden bg-[#FFFFFF] dark:bg-[#13100E]">
+                    {combinedHistory.map((item) => {
+                      if (item.kind === 'bank') {
+                        const { entry } = item;
+                        const statusLabel =
+                          entry.decision === 'approved'
+                            ? 'Aprovada'
+                            : entry.decision === 'edited'
+                              ? 'Revisada'
+                              : 'Descartada';
+                        const statusColor =
+                          entry.decision === 'approved'
+                            ? 'text-[#246A49] dark:text-[#4AA878]'
+                            : entry.decision === 'edited'
+                              ? 'text-[#A9442E] dark:text-[#E07A5F]'
+                              : 'text-[#8D827A]';
+
+                        return (
+                          <div
+                            key={`bank-hist-${entry.id}`}
+                            className="p-3.5 flex items-start justify-between gap-3"
+                          >
+                            <div className="min-w-0 flex-1 space-y-0.5">
+                              <p className="text-[11px] font-medium text-[#5C534E] dark:text-[#AFA69F] truncate">
+                                <span className={`font-semibold ${statusColor}`}>{statusLabel}</span>
+                                {' · '}
+                                <span>{entry.bankName}</span>
+                                {' · '}
+                                <span className="font-mono tabular-nums">
+                                  {formatNotificationTimestamp(entry.decidedAt)}
+                                </span>
+                              </p>
+                              <div className="flex items-baseline justify-between gap-2">
+                                <p className="text-xs font-bold text-[#1D1816] dark:text-[#F5EFE6] truncate">
+                                  {entry.title}
+                                </p>
+                                <span
+                                  className={`text-xs font-bold font-mono tabular-nums shrink-0 ${
+                                    shouldMaskFinance
+                                      ? 'text-[#5C534E] dark:text-[#AFA69F]'
+                                      : entry.type === 'receita'
+                                        ? 'text-[#246A49] dark:text-[#4AA878]'
+                                        : 'text-[#1D1816] dark:text-[#F5EFE6]'
+                                  }`}
+                                >
+                                  {shouldMaskFinance
+                                    ? 'R$ •••'
+                                    : `${entry.type === 'receita' ? '+' : '-'}${formatMoney(entry.amount)}`}
+                                </span>
+                              </div>
+                              {entry.rawText && entry.rawText !== entry.title && (
+                                <p className="text-[11px] text-[#5C534E] dark:text-[#AFA69F] line-clamp-2 leading-relaxed">
+                                  “{entry.rawText}”
+                                </p>
+                              )}
+                            </div>
+
+                            <button
+                              type="button"
+                              onClick={() => removeBankHistoryEntry(entry.id)}
+                              aria-label="Remover item do histórico"
+                              title="Remover item do histórico"
+                              className="pressable w-8 h-8 rounded-lg flex items-center justify-center text-[#8D827A] hover:text-[#B93842] dark:hover:text-[#E06A72] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] cursor-pointer shrink-0"
+                            >
+                              <X className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        );
+                      }
+
+                      const { notif } = item;
+                      return (
+                        <div
+                          key={`app-hist-${notif.id}`}
+                          className="p-3.5 flex items-start justify-between gap-3"
+                        >
+                          <div className="min-w-0 flex-1 space-y-0.5">
+                            <p className="text-[11px] text-[#5C534E] dark:text-[#AFA69F] font-mono tabular-nums truncate">
+                              Alerta · {formatNotificationTimestamp(notif.timestamp)}
+                            </p>
+                            <p className="text-xs font-bold text-[#1D1816] dark:text-[#F5EFE6] truncate">
+                              {notif.title}
+                            </p>
+                            <p className="text-xs text-[#5C534E] dark:text-[#AFA69F] leading-relaxed">
+                              {notif.body}
+                            </p>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => dismissNotification(notif.id)}
+                            aria-label="Excluir notificação"
+                            title="Excluir notificação"
+                            className="pressable w-8 h-8 rounded-lg flex items-center justify-center text-[#8D827A] hover:text-[#B93842] dark:hover:text-[#E06A72] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] cursor-pointer shrink-0"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             )}
           </div>
-        </div>
 
-        {/* Footer */}
-        <div className="mt-4 pt-3 border-t border-zinc-100 dark:border-zinc-800 flex justify-end">
-          <button
-            type="button"
-            onClick={onClose}
-            className="pressable min-h-[44px] px-5 py-2 rounded-xl text-xs font-semibold bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 transition-colors cursor-pointer"
-          >
-            Fechar
-          </button>
+          {/* Footer */}
+          <div className="mt-4 pt-3 border-t border-[#E5DEC9] dark:border-[#2C2522] flex justify-end shrink-0">
+            <button
+              type="button"
+              onClick={onClose}
+              className="pressable min-h-[44px] px-5 py-2 rounded-xl text-xs font-semibold bg-[#EFE9DF] hover:bg-[#E5DEC9] dark:bg-[#241E1B] dark:hover:bg-[#2C2522] text-[#1D1816] dark:text-[#F5EFE6] transition-colors cursor-pointer"
+            >
+              Fechar
+            </button>
+          </div>
         </div>
       </div>
-    </div>
+    </ModalPortal>
   );
 };

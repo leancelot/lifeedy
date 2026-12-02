@@ -296,7 +296,7 @@ export const QrReceiptScannerView: React.FC<QrReceiptScannerViewProps> = ({
               <button
                 type="button"
                 onClick={() => void openAndroidPermissionSettings('appDetails')}
-                className="pressable min-h-[38px] px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold cursor-pointer"
+                className="pressable min-h-[38px] px-3.5 py-1.5 rounded-xl bg-[#A9442E] hover:bg-[#8E3624] dark:bg-[#E07A5F] dark:hover:bg-[#C9674D] text-white dark:text-[#191513] text-[11px] font-semibold cursor-pointer"
               >
                 Abrir ajustes de câmera
               </button>
@@ -314,9 +314,9 @@ export const QrReceiptScannerView: React.FC<QrReceiptScannerViewProps> = ({
           className="pressable flex-1 flex items-center justify-center gap-2 py-2.5 px-3 min-h-[44px] rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/70 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 text-xs font-semibold cursor-pointer disabled:opacity-60"
         >
           {isReadingFileQr ? (
-            <Loader2 className="w-4 h-4 animate-spin text-indigo-600 dark:text-indigo-400" />
+            <Loader2 className="w-4 h-4 animate-spin text-[#A9442E] dark:text-[#E07A5F]" />
           ) : (
-            <ImageIcon className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+            <ImageIcon className="w-4 h-4 text-[#A9442E] dark:text-[#E07A5F]" />
           )}
           <span>{isReadingFileQr ? 'Lendo QR da imagem...' : 'Ler QR Code de uma Foto'}</span>
         </button>
@@ -351,7 +351,7 @@ export const QrReceiptScannerView: React.FC<QrReceiptScannerViewProps> = ({
         className="p-3.5 rounded-2xl bg-zinc-50/70 dark:bg-zinc-800/40 border border-zinc-200/80 dark:border-zinc-700/80 space-y-2.5"
       >
         <label className="flex items-center gap-1.5 text-xs font-semibold text-zinc-700 dark:text-zinc-200">
-          <KeyRound className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+          <KeyRound className="w-3.5 h-3.5 text-[#A9442E] dark:text-[#E07A5F]" />
           <span>Ou cole a URL da NFC-e / chave de 44 dígitos</span>
         </label>
         <div className="flex gap-2">
@@ -367,7 +367,7 @@ export const QrReceiptScannerView: React.FC<QrReceiptScannerViewProps> = ({
           />
           <button
             type="submit"
-            className="pressable px-4 py-2 min-h-[40px] rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+            className="pressable px-4 py-2 min-h-[40px] rounded-xl bg-[#A9442E] hover:bg-[#8E3624] dark:bg-[#E07A5F] dark:hover:bg-[#C9674D] text-white dark:text-[#191513] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shrink-0"
           >
             <Search className="w-3.5 h-3.5" />
             <span>Consultar</span>

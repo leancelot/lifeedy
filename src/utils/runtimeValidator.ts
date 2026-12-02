@@ -171,8 +171,11 @@ export function validateAndParseBackupJson(rawText: string): ValidationResult<{
     'transactions',
     'financialGoals',
     'budgetLimits',
+    'creditCards',
+    'customCategories',
     'draftNotes',
     'pendingBankNotifications',
+    'bankNotificationHistory',
     'scheduledValueMessages',
   ];
 
@@ -192,6 +195,18 @@ export function validateAndParseBackupJson(rawText: string): ValidationResult<{
         };
       }
     }
+  }
+
+  if (
+    rawRecord.enabledModules !== undefined &&
+    (typeof rawRecord.enabledModules !== 'object' ||
+      rawRecord.enabledModules === null ||
+      Array.isArray(rawRecord.enabledModules))
+  ) {
+    return {
+      ok: false,
+      error: 'Estrutura de backup inválida no campo "enabledModules".',
+    };
   }
 
   const cleanObject = stripDangerousKeys(rawRecord) as Record<string, unknown>;

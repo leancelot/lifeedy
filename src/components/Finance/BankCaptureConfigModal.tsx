@@ -21,6 +21,7 @@ import { extractBRLAmount } from '../../services/bankNotificationParser';
 import { hapticImpactLight, hapticSelection, hapticSuccess } from '../../services/hapticsService';
 import { FinanceCategory, Transaction, TransactionType } from '../../types';
 import { formatLocalDateIso } from '../../utils/dateUtils';
+import { getAllFinanceCategories } from '../../utils/financeCategoryUtils';
 import { ModalPortal } from '../Common/ModalPortal';
 
 type ConfigTab = 'sources' | 'manual_apps' | 'scheduled';
@@ -38,19 +39,6 @@ const SUGGESTED_MANUAL_APPS: Array<{ packageName: string; label: string }> = [
   { packageName: 'com.microsoft.office.outlook', label: 'Outlook' },
   { packageName: 'org.telegram.messenger', label: 'Telegram' },
   { packageName: 'com.google.android.apps.walletnfcrel', label: 'Google Wallet' },
-];
-
-const CATEGORY_OPTIONS: Array<{ value: FinanceCategory; label: string }> = [
-  { value: 'moradia', label: 'Moradia & Contas' },
-  { value: 'alimentacao', label: 'Alimentação' },
-  { value: 'transporte', label: 'Transporte' },
-  { value: 'saude', label: 'Saúde' },
-  { value: 'educacao', label: 'Educação' },
-  { value: 'lazer', label: 'Lazer & Cultura' },
-  { value: 'salario', label: 'Salário' },
-  { value: 'freelance', label: 'Freelance' },
-  { value: 'investimentos', label: 'Investimentos' },
-  { value: 'outros', label: 'Outros' },
 ];
 
 export const BankCaptureConfigModal: React.FC<BankCaptureConfigModalProps> = ({
@@ -75,6 +63,7 @@ export const BankCaptureConfigModal: React.FC<BankCaptureConfigModalProps> = ({
     toggleScheduledValueMessage,
     deleteScheduledValueMessage,
     triggerScheduledValueMessageNow,
+    customCategories,
     formatMoney,
   } = useFinance();
 
@@ -337,7 +326,7 @@ export const BankCaptureConfigModal: React.FC<BankCaptureConfigModalProps> = ({
                     <button
                       type="button"
                       onClick={() => void openBankListenerSettings()}
-                      className="pressable px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer whitespace-nowrap"
+                      className="pressable px-3 py-2 rounded-xl bg-[#A9442E] hover:bg-[#8E3624] dark:bg-[#E07A5F] dark:hover:bg-[#C9674D] text-white dark:text-[#191513] text-xs font-semibold cursor-pointer whitespace-nowrap"
                     >
                       {bankListenerPermission ? 'Ajustar no Android' : 'Ativar no Android'}
                     </button>
@@ -360,7 +349,7 @@ export const BankCaptureConfigModal: React.FC<BankCaptureConfigModalProps> = ({
               {/* Source Toggle Cards */}
               <div className="space-y-2.5">
                 <ToggleRow
-                  icon={<Landmark className="w-4 h-4 text-indigo-600" />}
+                  icon={<Landmark className="w-4 h-4 text-[#A9442E] dark:text-[#E07A5F]" />}
                   title="Bancos e Fintechs (Push)"
                   description="Nubank, InfinitePay, Itaú, Bradesco, Santander, BB, Caixa, Inter, C6, Mercado Pago, PicPay, BTG, PagBank, iti, Banrisul e mais."
                   checked={bankCaptureSettings.captureBanksEnabled}
@@ -492,8 +481,8 @@ export const BankCaptureConfigModal: React.FC<BankCaptureConfigModalProps> = ({
                         }}
                         className={`pressable px-3 py-2 rounded-xl border text-left flex items-center justify-between gap-2 text-xs cursor-pointer transition-colors ${
                           isEnabled
-                            ? 'bg-indigo-50 dark:bg-indigo-950/40 border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300 font-semibold'
-                            : 'bg-zinc-50 dark:bg-zinc-800/60 border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300'
+                            ? 'bg-[#F4E6DF] dark:bg-[#2B1F1B] border-[#E5CBBF] dark:border-[#4A3229] text-[#A9442E] dark:text-[#E07A5F] font-semibold'
+                            : 'bg-[#FAF7F2] dark:bg-[#241E1B]/70 border-[#E5DEC9] dark:border-[#2C2522] text-[#1D1816] dark:text-[#F5EFE6]'
                         }`}
                       >
                         <span className="truncate">{sug.label}</span>
@@ -518,7 +507,7 @@ export const BankCaptureConfigModal: React.FC<BankCaptureConfigModalProps> = ({
                     <button
                       type="button"
                       onClick={() => void handleRefreshApps()}
-                      className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 inline-flex items-center gap-1 cursor-pointer"
+                      className="text-xs font-semibold text-[#A9442E] dark:text-[#E07A5F] inline-flex items-center gap-1 cursor-pointer"
                     >
                       <RefreshCw className={`w-3 h-3 ${loadingApps ? 'animate-spin' : ''}`} />
                       <span>Atualizar lista</span>
@@ -626,7 +615,7 @@ export const BankCaptureConfigModal: React.FC<BankCaptureConfigModalProps> = ({
                 )}
                 <button
                   type="submit"
-                  className="pressable min-h-[40px] px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                  className="pressable min-h-[40px] px-4 py-2 rounded-xl bg-[#A9442E] hover:bg-[#8E3624] dark:bg-[#E07A5F] dark:hover:bg-[#C9674D] text-white dark:text-[#191513] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Adicionar app manual</span>
@@ -713,9 +702,9 @@ export const BankCaptureConfigModal: React.FC<BankCaptureConfigModalProps> = ({
                       onChange={(e) => setSchedCategory(e.target.value as FinanceCategory)}
                       className="lifeedy-field min-h-0 h-10 px-2.5 text-xs bg-white dark:bg-zinc-900"
                     >
-                      {CATEGORY_OPTIONS.map((c) => (
-                        <option key={c.value} value={c.value}>
-                          {c.label}
+                      {getAllFinanceCategories(customCategories).map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.name}
                         </option>
                       ))}
                     </select>
@@ -800,14 +789,14 @@ export const BankCaptureConfigModal: React.FC<BankCaptureConfigModalProps> = ({
                 </div>
 
                 {schedFeedback && (
-                  <p className="text-xs font-medium text-indigo-600 dark:text-indigo-400">
+                  <p className="text-xs font-medium text-[#A9442E] dark:text-[#E07A5F]">
                     {schedFeedback}
                   </p>
                 )}
 
                 <button
                   type="submit"
-                  className="pressable w-full sm:w-auto min-h-[40px] px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="pressable w-full sm:w-auto min-h-[40px] px-4 py-2 rounded-xl bg-[#A9442E] hover:bg-[#8E3624] dark:bg-[#E07A5F] dark:hover:bg-[#C9674D] text-white dark:text-[#191513] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <BellRing className="w-3.5 h-3.5" />
                   <span>Salvar mensagem programada</span>
@@ -862,7 +851,7 @@ export const BankCaptureConfigModal: React.FC<BankCaptureConfigModalProps> = ({
                               setTimeout(() => setSchedFeedback(null), 3000);
                             }}
                             title="Enviar agora para fila de revisão"
-                            className="pressable px-2.5 py-1.5 rounded-lg border border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300 text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                            className="pressable px-2.5 py-1.5 rounded-lg border border-[#E5CBBF] dark:border-[#4A3229] text-[#A9442E] dark:text-[#E07A5F] text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
                           >
                             <Play className="w-3 h-3" />
                             <span>Enviar</span>
@@ -936,7 +925,7 @@ const ToggleRow: React.FC<ToggleRowProps> = ({
       aria-checked={checked}
       onClick={onToggle}
       className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${
-        checked ? 'bg-indigo-600' : 'bg-zinc-300 dark:bg-zinc-700'
+        checked ? 'bg-[#A9442E] dark:bg-[#E07A5F]' : 'bg-[#D8CFC0] dark:bg-[#3A322D]'
       }`}
     >
       <span

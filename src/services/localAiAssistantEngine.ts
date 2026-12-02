@@ -156,7 +156,7 @@ export function analyzeUserAssistantMessage(
       category: txCategory,
       date: formatLocalDateIso(new Date()),
       paymentMethod: /\bpix\b/i.test(lower) ? 'pix' : /\bcart[aã]o\b/i.test(lower) ? 'cartao_credito' : 'dinheiro',
-      notes: 'Criado pelo Assistente IA Lifeedy',
+      notes: 'Criado pelo Assistente IA Livedia',
       recurring: false,
     };
 
@@ -175,7 +175,7 @@ export function analyzeUserAssistantMessage(
   // 6. Saudação ou Ajuda Geral
   if (/\b(?:ol[aá]|oi|tudo\s*bem|bom\s*dia|boa\s*tarde|boa\s*noite|ajuda|help)\b/i.test(lower)) {
     return {
-      replyText: `Olá! Sou seu assistente virtual Lifeedy. Posso ajudar você a:\n\n• Registrar despesas ou receitas (ex.: "Gastei R$ 45 de almoço")\n• Criar tarefas na agenda (ex.: "Lembrar de pagar a conta amanhã")\n• Consultar seu saldo e extrato do mês\n• Dar dicas de economia para o seu orçamento\n\nComo posso ajudar hoje?`,
+      replyText: `Olá! Sou seu assistente virtual Livedia. Posso ajudar você a:\n\n• Registrar despesas ou receitas (ex.: "Gastei R$ 45 de almoço")\n• Criar tarefas na agenda (ex.: "Lembrar de pagar a conta amanhã")\n• Consultar seu saldo e extrato do mês\n• Dar dicas de economia para o seu orçamento\n\nComo posso ajudar hoje?`,
     };
   }
 

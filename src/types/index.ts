@@ -14,7 +14,7 @@ export interface TaskItem {
 
 export type TransactionType = 'receita' | 'despesa';
 
-export type FinanceCategory =
+export type BuiltinFinanceCategory =
   | 'salario'
   | 'investimentos'
   | 'freelance'
@@ -25,6 +25,28 @@ export type FinanceCategory =
   | 'educacao'
   | 'lazer'
   | 'outros';
+
+export type FinanceCategory = BuiltinFinanceCategory | (string & {});
+
+export type TransactionStatus = 'paid' | 'pending';
+
+export interface CreditCardAccount {
+  id: string;
+  name: string;
+  closingDay: number; // 1..31
+  dueDay: number; // 1..31
+  limit?: number;
+  color?: string;
+  createdAt?: string;
+}
+
+export interface CustomFinanceCategory {
+  id: string;
+  name: string;
+  type: 'despesa' | 'receita' | 'ambos';
+  color: string;
+  createdAt?: string;
+}
 
 export interface Transaction {
   id: string;
@@ -37,6 +59,14 @@ export interface Transaction {
   notes?: string;
   recurring?: boolean;
   ignoreInBalance?: boolean;
+  status?: TransactionStatus;
+  dueDate?: string; // YYYY-MM-DD
+  paidAt?: string; // YYYY-MM-DD
+  cardId?: string;
+  installmentGroupId?: string;
+  installmentNumber?: number;
+  installmentTotal?: number;
+  totalPurchaseAmount?: number;
 }
 
 export interface FinancialGoal {
@@ -195,6 +225,40 @@ export interface PendingBankNotification {
   scheduledLabel?: string;
 }
 
+export type BankNotificationDecision = 'approved' | 'edited' | 'dismissed';
+
+export interface BankNotificationHistoryEntry {
+  id: string;
+  pendingId: string;
+  bankName: string;
+  packageName?: string;
+  title: string;
+  rawText: string;
+  amount: number;
+  type: TransactionType;
+  category: FinanceCategory;
+  paymentMethod?: Transaction['paymentMethod'];
+  date: string; // YYYY-MM-DD
+  receivedAt: string; // ISO string
+  decidedAt: string; // ISO string
+  decision: BankNotificationDecision;
+  source: PendingBankNotification['source'];
+  sourceKind?: BankCaptureSourceKind;
+}
+
+export type AppModuleKey =
+  | 'creditCards'
+  | 'payables'
+  | 'budgetsAndGoals'
+  | 'receiptAndStatementImport'
+  | 'bankAutoCapture'
+  | 'monthlyComparisonChart'
+  | 'dashboardWeather'
+  | 'dashboardDrafts'
+  | 'aiAssistant';
+
+export type AppModulesConfig = Record<AppModuleKey, boolean>;
+
 export interface AppDataPayload {
   version: number;
   lastUpdated: string;
@@ -205,10 +269,14 @@ export interface AppDataPayload {
   transactions: Transaction[];
   financialGoals: FinancialGoal[];
   budgetLimits: BudgetLimit[];
+  creditCards?: CreditCardAccount[];
+  customCategories?: CustomFinanceCategory[];
   draftNotes: DraftNote[];
   specialDates?: LocalSpecialDate[];
   pendingBankNotifications?: PendingBankNotification[];
+  bankNotificationHistory?: BankNotificationHistoryEntry[];
   bankCaptureSettings?: BankCaptureSettings;
   scheduledValueMessages?: ScheduledValueMessage[];
+  enabledModules?: AppModulesConfig;
   habits?: any[]; // Kept for backwards compatibility with existing backups
 }

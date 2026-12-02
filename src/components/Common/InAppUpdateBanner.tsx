@@ -77,23 +77,23 @@ export const InAppUpdateBanner: React.FC<InAppUpdateBannerProps> = ({ onOpenBack
   const sizeLabel = target?.size ? formatBytes(target.size) : '';
 
   return (
-    <div className="mb-4 p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-zinc-900 border border-indigo-200 dark:border-indigo-800/80 shadow-xs space-y-3 animate-tab-enter">
+    <div className="mb-4 p-3.5 sm:p-4 rounded-2xl bg-[#FFFFFF] dark:bg-[#191513] border border-[#E5CBBF] dark:border-[#4A3229] shadow-xs space-y-3 animate-tab-enter">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-2.5 min-w-0">
-          <div className="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+          <div className="w-9 h-9 rounded-xl bg-[#F4E6DF] dark:bg-[#2B1F1B] text-[#A9442E] dark:text-[#E07A5F] flex items-center justify-center shrink-0">
             <Sparkles className="w-4 h-4" />
           </div>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-              <h3 className="text-xs sm:text-sm font-bold text-zinc-900 dark:text-zinc-100">
+              <h3 className="text-xs sm:text-sm font-bold text-[#1D1816] dark:text-[#F5EFE6]">
                 Nova versão disponível: {appUpdateResult?.latestVersion || 'Atualização'}
               </h3>
-              <span className="text-[11px] font-mono tabular-nums text-zinc-400">
+              <span className="text-[11px] font-mono tabular-nums text-[#847870] dark:text-[#AFA69F]">
                 Atual: {installedAppVersion}
                 {installedBuildNumber > 0 ? ` · #${installedBuildNumber}` : ''}
               </span>
             </div>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 line-clamp-2">
+            <p className="text-xs text-[#5C534E] dark:text-[#AFA69F] mt-0.5 line-clamp-2">
               {latestSummary}
             </p>
           </div>
@@ -109,7 +109,7 @@ export const InAppUpdateBanner: React.FC<InAppUpdateBannerProps> = ({ onOpenBack
               dismissUpdateBanner();
             }}
             aria-label="Dispensar aviso de atualização"
-            className="pressable w-8 h-8 rounded-lg text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-center shrink-0 cursor-pointer"
+            className="pressable w-9 h-9 rounded-lg text-[#847870] hover:text-[#1D1816] dark:hover:text-[#F5EFE6] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] flex items-center justify-center shrink-0 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -138,9 +138,9 @@ export const InAppUpdateBanner: React.FC<InAppUpdateBannerProps> = ({ onOpenBack
                 : ''}
             </span>
           </div>
-          <div className="w-full h-2 rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
+          <div className="w-full h-2 rounded-full bg-[#EFE9DF] dark:bg-[#241E1B] overflow-hidden">
             <div
-              className="h-full bg-indigo-600 rounded-full transition-all duration-150"
+              className="h-full bg-[#A9442E] dark:bg-[#E07A5F] rounded-full transition-all duration-150"
               style={{ width: `${Math.max(4, Math.min(100, updateDownloadState.progress))}%` }}
             />
           </div>
@@ -153,7 +153,7 @@ export const InAppUpdateBanner: React.FC<InAppUpdateBannerProps> = ({ onOpenBack
           <div className="flex items-start gap-2 text-xs text-amber-800 dark:text-amber-200">
             <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5" />
             <span>
-              Para instalar atualizações sem sair do app, autorize o Lifeedy a instalar pacotes no Android. Ao voltar, a instalação abrirá automaticamente.
+              Para instalar atualizações sem sair do app, autorize o Livedia a instalar pacotes no Android. Ao voltar, a instalação abrirá automaticamente.
             </span>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -251,7 +251,7 @@ export const InAppUpdateBanner: React.FC<InAppUpdateBannerProps> = ({ onOpenBack
               <button
                 type="button"
                 onClick={() => void startInAppUpdate()}
-                className="pressable min-h-[40px] px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                className="pressable min-h-[40px] px-4 rounded-xl bg-[#A9442E] hover:bg-[#933824] dark:bg-[#E07A5F] dark:text-[#13100E] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>
@@ -262,7 +262,7 @@ export const InAppUpdateBanner: React.FC<InAppUpdateBannerProps> = ({ onOpenBack
               <button
                 type="button"
                 onClick={() => void startInAppUpdate()}
-                className="pressable min-h-[40px] px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                className="pressable min-h-[40px] px-4 rounded-xl bg-[#A9442E] hover:bg-[#933824] dark:bg-[#E07A5F] dark:text-[#13100E] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Abrir página do APK</span>
@@ -272,7 +272,7 @@ export const InAppUpdateBanner: React.FC<InAppUpdateBannerProps> = ({ onOpenBack
                 <button
                   type="button"
                   onClick={() => void refreshAppCache()}
-                  className="pressable min-h-[40px] px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                  className="pressable min-h-[40px] px-4 rounded-xl bg-[#A9442E] hover:bg-[#933824] dark:bg-[#E07A5F] dark:text-[#13100E] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
                   <span>Recarregar nova versão</span>
@@ -281,7 +281,7 @@ export const InAppUpdateBanner: React.FC<InAppUpdateBannerProps> = ({ onOpenBack
                   <button
                     type="button"
                     onClick={() => void startInAppUpdate()}
-                    className="pressable min-h-[40px] px-3.5 rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                    className="pressable min-h-[40px] px-3.5 rounded-xl border border-[#E5DEC9] dark:border-[#2C2522] text-[#1D1816] dark:text-[#F5EFE6] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                   >
                     <Download className="w-3.5 h-3.5" />
                     <span>Baixar APK{sizeLabel ? ` (${sizeLabel})` : ''}</span>

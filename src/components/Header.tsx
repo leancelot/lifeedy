@@ -25,6 +25,7 @@ export const Header: React.FC<HeaderProps> = ({
     userName,
     appUpdateResult,
     backupHealth,
+    enabledModules,
   } = useWorkspace();
   const { notificationsList } = usePlanner();
   const { pendingBankNotifications } = useFinance();
@@ -36,73 +37,89 @@ export const Header: React.FC<HeaderProps> = ({
   }).format(new Date());
 
   const capitalizedToday = todayStr.charAt(0).toUpperCase() + todayStr.slice(1);
+  const unreadBankCount = enabledModules.bankAutoCapture ? pendingBankNotifications.length : 0;
   const unreadCount =
     notificationsList.filter((n) => !n.read).length +
-    pendingBankNotifications.length +
+    unreadBankCount +
     (backupHealth.shouldRemind ? 1 : 0);
   const hasAppUpdate = Capacitor.isNativePlatform() && Boolean(appUpdateResult?.hasUpdate);
 
   return (
-    <header className="sticky top-0 z-30 pt-[max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px))] bg-white/90 dark:bg-zinc-900/90 backdrop-blur-md border-b border-zinc-200/80 dark:border-zinc-800 transition-colors">
+    <header className="sticky top-0 z-30 pt-[max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px))] bg-[#FAF7F2]/92 dark:bg-[#13100E]/92 backdrop-blur-md border-b border-[#E5DEC9]/90 dark:border-[#2C2522] transition-colors">
       <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-14 gap-3 sm:gap-8">
-          {/* Zone 1: Brand + compact date */}
+          {/* Zone 1: Editorial Monogram + Livedia + Date */}
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#DC7B62] to-[#BE6272] dark:from-[#F2A68E] dark:to-[#E69BA7] flex items-center justify-center text-white dark:text-[#24120E] shrink-0 shadow-2xs">
-              <Sparkles className="w-4 h-4" />
-            </div>
-            <div className="flex items-baseline gap-2 min-w-0">
-              <span className="font-bold text-base text-zinc-900 dark:text-zinc-100 tracking-tight whitespace-nowrap shrink-0">
-                Lifeedy
+            <button
+              type="button"
+              onClick={() => {
+                hapticSelection();
+                setCurrentTab('dashboard');
+              }}
+              className="flex items-center gap-2.5 min-w-0 cursor-pointer group"
+              aria-label="Livedia — Ir para Início"
+            >
+              <span className="w-8 h-8 rounded-lg border border-[#D8CFC0] dark:border-[#3A322D] bg-[#FFFFFF] dark:bg-[#191513] flex items-center justify-center font-display font-semibold text-base text-[#A9442E] dark:text-[#E07A5F] shrink-0 transition-colors group-hover:border-[#A9442E] dark:group-hover:border-[#E07A5F]">
+                L
               </span>
-              <span className="text-xs text-zinc-500 dark:text-zinc-400 hidden sm:inline whitespace-nowrap">
-                · {capitalizedToday}
+              <span className="font-display font-semibold text-[19px] leading-none text-[#1D1816] dark:text-[#F5EFE6] tracking-tight whitespace-nowrap shrink-0">
+                Livedia
               </span>
-            </div>
+            </button>
+            <span className="text-xs text-[#5C534E] dark:text-[#AFA69F] hidden sm:inline whitespace-nowrap">
+              · {capitalizedToday}
+            </span>
           </div>
 
-          {/* Zone 2: Desktop Tabs (3 primary areas) */}
+          {/* Zone 2: Editorial Underline Tabs */}
           <nav
             data-tour="nav-bar"
-            className="hidden md:flex items-center gap-1 bg-zinc-100/90 dark:bg-zinc-800/70 p-1 rounded-xl border border-zinc-200/70 dark:border-zinc-800"
+            aria-label="Navegação principal"
+            className="hidden md:flex items-center gap-7 h-14"
           >
             {[
               { id: 'dashboard', label: 'Início' },
               { id: 'agenda', label: 'Agenda' },
               { id: 'financas', label: 'Finanças' },
-            ].map((tab) => (
+            ].map((tab) => {
+              const isActive = currentTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => {
+                    hapticSelection();
+                    setCurrentTab(tab.id);
+                  }}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`relative h-full px-1 flex items-center text-[13px] tracking-tight cursor-pointer whitespace-nowrap shrink-0 border-b-2 transition-colors ${
+                    isActive
+                      ? 'border-[#A9442E] dark:border-[#E07A5F] text-[#1D1816] dark:text-[#F5EFE6] font-semibold'
+                      : 'border-transparent text-[#5C534E] dark:text-[#AFA69F] hover:text-[#1D1816] dark:hover:text-[#F5EFE6] font-medium'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </nav>
+
+          {/* Zone 3: Minimal Right Controls (40x40 touch targets) */}
+          <div className="flex items-center gap-1.5 shrink-0">
+            {enabledModules.aiAssistant && (
               <button
-                key={tab.id}
                 type="button"
                 onClick={() => {
                   hapticSelection();
-                  setCurrentTab(tab.id);
+                  openAssistantModal?.();
                 }}
-                className={`pressable px-4 py-1.5 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0 ${
-                  currentTab === tab.id
-                    ? 'bg-white dark:bg-zinc-700 text-indigo-700 dark:text-indigo-300 shadow-2xs'
-                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
-                }`}
+                title="Assistente IA (Livedia)"
+                aria-label="Assistente IA"
+                className="pressable w-10 h-10 flex items-center justify-center rounded-xl bg-[#F4E6DF] dark:bg-[#2B1F1B] text-[#A9442E] dark:text-[#E07A5F] border border-[#E5CBBF] dark:border-[#4A3229] hover:bg-[#ECD7CD] dark:hover:bg-[#362722] cursor-pointer shrink-0"
               >
-                {tab.label}
+                <Sparkles className="w-4 h-4" />
               </button>
-            ))}
-          </nav>
-
-          {/* Zone 3: Minimal Right Controls (3 buttons, clean 40px touch targets) */}
-          <div className="flex items-center gap-1.5 shrink-0">
-            <button
-              type="button"
-              onClick={() => {
-                hapticSelection();
-                openAssistantModal?.();
-              }}
-              title="Assistente IA (Lifeedy Copilot)"
-              aria-label="Assistente IA"
-              className="pressable w-10 h-10 flex items-center justify-center rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 border border-indigo-200/80 dark:border-indigo-800/80 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 cursor-pointer shrink-0 shadow-2xs"
-            >
-              <Sparkles className="w-4 h-4" />
-            </button>
+            )}
 
             <button
               type="button"
@@ -112,7 +129,7 @@ export const Header: React.FC<HeaderProps> = ({
               }}
               title="Busca global (Ctrl+K)"
               aria-label="Busca global"
-              className="pressable w-10 h-10 flex items-center justify-center rounded-xl bg-zinc-100/80 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 border border-zinc-200/80 dark:border-zinc-700/80 hover:bg-zinc-200/70 dark:hover:bg-zinc-700 cursor-pointer shrink-0"
+              className="pressable w-10 h-10 flex items-center justify-center rounded-xl bg-[#FFFFFF] dark:bg-[#191513] text-[#1D1816] dark:text-[#F5EFE6] border border-[#E5DEC9] dark:border-[#2C2522] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] cursor-pointer shrink-0"
             >
               <Search className="w-4 h-4" />
             </button>
@@ -126,11 +143,11 @@ export const Header: React.FC<HeaderProps> = ({
               }}
               title="Notificações e Lembretes"
               aria-label="Notificações e Lembretes"
-              className="pressable relative w-10 h-10 flex items-center justify-center rounded-xl bg-zinc-100/80 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 border border-zinc-200/80 dark:border-zinc-700/80 hover:bg-zinc-200/70 dark:hover:bg-zinc-700 cursor-pointer shrink-0"
+              className="pressable relative w-10 h-10 flex items-center justify-center rounded-xl bg-[#FFFFFF] dark:bg-[#191513] text-[#1D1816] dark:text-[#F5EFE6] border border-[#E5DEC9] dark:border-[#2C2522] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] cursor-pointer shrink-0"
             >
               <Bell className="w-4 h-4" />
               {unreadCount > 0 && (
-                <span className="absolute -top-1 -right-1 bg-indigo-600 text-white text-[10px] font-bold font-mono tabular-nums min-w-[17px] h-[17px] px-1 rounded-full flex items-center justify-center ring-2 ring-white dark:ring-zinc-900">
+                <span className="absolute -top-1 -right-1 bg-[#A9442E] dark:bg-[#E07A5F] text-white dark:text-[#13100E] text-[10px] font-bold font-mono tabular-nums min-w-[17px] h-[17px] px-1 rounded-full flex items-center justify-center ring-2 ring-[#FAF7F2] dark:ring-[#13100E]">
                   {unreadCount}
                 </span>
               )}
@@ -143,21 +160,17 @@ export const Header: React.FC<HeaderProps> = ({
                 hapticSelection();
                 openAccountModal();
               }}
-              title={
-                userName
-                  ? `${userName} · Backup e Configurações`
-                  : 'Backup e Configurações'
-              }
-              aria-label="Backup e Configurações"
+              title={userName ? `${userName} · Ajustes` : 'Ajustes'}
+              aria-label="Ajustes"
               className={`pressable relative w-10 h-10 rounded-xl border flex items-center justify-center cursor-pointer shrink-0 overflow-visible ${
                 hasAppUpdate
-                  ? 'border-amber-400 dark:border-amber-500 bg-amber-50 dark:bg-amber-950/40'
-                  : 'border-zinc-200/80 dark:border-zinc-700/80 bg-zinc-100/80 dark:bg-zinc-800 hover:bg-zinc-200/70 dark:hover:bg-zinc-700'
+                  ? 'border-[#B46914] dark:border-[#E0A148] bg-[#FDF4E6] dark:bg-[#2C2214]'
+                  : 'border-[#E5DEC9] dark:border-[#2C2522] bg-[#FFFFFF] dark:bg-[#191513] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B]'
               }`}
             >
-              <Settings className="w-4 h-4 text-zinc-700 dark:text-zinc-200" />
+              <Settings className="w-4 h-4 text-[#1D1816] dark:text-[#F5EFE6]" />
               {hasAppUpdate && (
-                <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-500 border-2 border-white dark:border-zinc-900" />
+                <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[#B46914] border-2 border-[#FAF7F2] dark:border-[#13100E]" />
               )}
             </button>
           </div>

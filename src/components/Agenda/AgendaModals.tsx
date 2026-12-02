@@ -4,252 +4,24 @@ import { hapticSelection } from '../../services/hapticsService';
 import { CalendarEventCategory, LocalCalendarEvent } from '../../types';
 import { ModalPortal } from '../Common/ModalPortal';
 
-interface AgendaEventCreateModalProps {
-  isOpen: boolean;
-  eventSummary: string;
-  setEventSummary: (v: string) => void;
-  eventDescription: string;
-  setEventDescription: (v: string) => void;
-  eventLocation: string;
-  setEventLocation: (v: string) => void;
-  eventAllDay: boolean;
-  setEventAllDay: (v: boolean) => void;
-  eventDate: string;
-  setEventDate: (v: string) => void;
-  eventStartTime: string;
-  setEventStartTime: (v: string) => void;
-  eventEndTime: string;
-  setEventEndTime: (v: string) => void;
-  onClose: () => void;
-  onSubmit: (e: React.FormEvent) => void;
-}
-
-export const AgendaEventCreateModal: React.FC<AgendaEventCreateModalProps> = ({
-  isOpen,
-  eventSummary,
-  setEventSummary,
-  eventDescription,
-  setEventDescription,
-  eventLocation,
-  setEventLocation,
-  eventAllDay,
-  setEventAllDay,
-  eventDate,
-  setEventDate,
-  eventStartTime,
-  setEventStartTime,
-  eventEndTime,
-  setEventEndTime,
-  onClose,
-  onSubmit,
-}) => {
-  if (!isOpen) return null;
-
-  return (
-    <ModalPortal>
-      <div
-        onClick={(e) => {
-          if (e.target === e.currentTarget) {
-            hapticSelection();
-            onClose();
-          }
-        }}
-        className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-xs animate-backdrop-in keyboard-modal-backdrop"
-      >
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="w-full sm:max-w-lg bg-white dark:bg-zinc-900 border-t sm:border border-zinc-200 dark:border-zinc-800 rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 sm:p-6 pb-[max(1.25rem,env(safe-area-inset-bottom,0px))] sm:pb-6 keyboard-modal-sheet overflow-y-auto animate-bottom-sheet"
-        >
-        <div className="sm:hidden w-10 h-1 rounded-full bg-zinc-300 dark:bg-zinc-700 mx-auto mb-3 shrink-0" />
-        <div className="flex items-center justify-between pb-4 border-b border-zinc-100 dark:border-zinc-800">
-          <h3 className="text-lg font-bold text-zinc-900 dark:text-zinc-100">Novo Compromisso</h3>
-          <button
-            type="button"
-            onClick={() => {
-              hapticSelection();
-              onClose();
-            }}
-            className="pressable w-10 h-10 rounded-full text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-center cursor-pointer"
-            aria-label="Fechar"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        <form onSubmit={onSubmit} className="mt-4 space-y-4">
-          <div>
-            <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
-              Título do Compromisso *
-            </label>
-            <input
-              type="text"
-              required
-              placeholder="Título do compromisso"
-              value={eventSummary}
-              onChange={(e) => setEventSummary(e.target.value)}
-              className="lifeedy-field"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
-              Descrição
-            </label>
-            <textarea
-              rows={2}
-              placeholder="Detalhes do compromisso"
-              value={eventDescription}
-              onChange={(e) => setEventDescription(e.target.value)}
-              className="lifeedy-field min-h-[72px] resize-none"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
-              Localização ou Link
-            </label>
-            <input
-              type="text"
-              placeholder="Local ou link"
-              value={eventLocation}
-              onChange={(e) => setEventLocation(e.target.value)}
-              className="lifeedy-field"
-            />
-          </div>
-
-          <div className="flex items-center gap-2 min-h-[36px]">
-            <input
-              type="checkbox"
-              id="unifiedAllDayCheckbox"
-              checked={eventAllDay}
-              onChange={(e) => setEventAllDay(e.target.checked)}
-              className="w-4 h-4 rounded text-indigo-600 cursor-pointer"
-            />
-            <label
-              htmlFor="unifiedAllDayCheckbox"
-              className="text-xs font-medium text-zinc-700 dark:text-zinc-300 cursor-pointer"
-            >
-              Evento de dia inteiro
-            </label>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className={eventAllDay ? 'sm:col-span-3' : 'sm:col-span-1'}>
-              <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
-                Data *
-              </label>
-              <input
-                type="date"
-                required
-                value={eventDate}
-                onChange={(e) => setEventDate(e.target.value)}
-                className="lifeedy-field font-mono tabular-nums text-xs"
-              />
-            </div>
-
-            {!eventAllDay && (
-              <>
-                <div>
-                  <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
-                    Início *
-                  </label>
-                  <input
-                    type="time"
-                    required
-                    value={eventStartTime}
-                    onChange={(e) => setEventStartTime(e.target.value)}
-                    className="lifeedy-field font-mono tabular-nums text-xs"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
-                    Fim *
-                  </label>
-                  <input
-                    type="time"
-                    required
-                    value={eventEndTime}
-                    onChange={(e) => setEventEndTime(e.target.value)}
-                    className="lifeedy-field font-mono tabular-nums text-xs"
-                  />
-                </div>
-              </>
-            )}
-          </div>
-
-          <div className="pt-4 flex items-center justify-end gap-3 border-t border-zinc-100 dark:border-zinc-800">
-            <button
-              type="button"
-              onClick={() => {
-                hapticSelection();
-                onClose();
-              }}
-              className="pressable min-h-[44px] px-4 py-2 rounded-xl text-sm font-medium text-zinc-700 dark:text-zinc-300 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 cursor-pointer"
-            >
-              Cancelar
-            </button>
-            <button
-              type="submit"
-              className="pressable min-h-[44px] px-5 py-2 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 cursor-pointer"
-            >
-              Salvar Compromisso
-            </button>
-          </div>
-        </form>
-        </div>
-      </div>
-    </ModalPortal>
-  );
-};
-
 interface AgendaEventDetailModalProps {
   selectedEvent: LocalCalendarEvent | null;
-  isEditingEvent: boolean;
-  setIsEditingEvent: (v: boolean) => void;
-  editEventSummary: string;
-  setEditEventSummary: (v: string) => void;
-  editEventDate: string;
-  setEditEventDate: (v: string) => void;
-  editEventAllDay: boolean;
-  setEditEventAllDay: (v: boolean) => void;
-  editEventStartTime: string;
-  setEditEventStartTime: (v: string) => void;
-  editEventEndTime: string;
-  setEditEventEndTime: (v: string) => void;
-  editEventLocation: string;
-  setEditEventLocation: (v: string) => void;
   renderCategoryIcon: (category?: CalendarEventCategory) => React.ReactNode;
   getEventDateStr: (ev: LocalCalendarEvent) => string;
   getEventTimeStr: (ev: LocalCalendarEvent) => string;
   onClose: () => void;
-  onSaveEdit: (e: React.FormEvent) => void;
+  onEditEvent: (ev: LocalCalendarEvent) => void;
   onCreateTaskFromEvent: (ev: LocalCalendarEvent) => void;
   onDeleteEvent: (id: string) => void;
 }
 
 export const AgendaEventDetailModal: React.FC<AgendaEventDetailModalProps> = ({
   selectedEvent,
-  isEditingEvent,
-  setIsEditingEvent,
-  editEventSummary,
-  setEditEventSummary,
-  editEventDate,
-  setEditEventDate,
-  editEventAllDay,
-  setEditEventAllDay,
-  editEventStartTime,
-  setEditEventStartTime,
-  editEventEndTime,
-  setEditEventEndTime,
-  editEventLocation,
-  setEditEventLocation,
   renderCategoryIcon,
   getEventDateStr,
   getEventTimeStr,
   onClose,
-  onSaveEdit,
+  onEditEvent,
   onCreateTaskFromEvent,
   onDeleteEvent,
 }) => {
@@ -268,132 +40,67 @@ export const AgendaEventDetailModal: React.FC<AgendaEventDetailModalProps> = ({
         <div
           role="dialog"
           aria-modal="true"
-          className="w-full sm:max-w-md bg-white dark:bg-zinc-900 border-t sm:border border-zinc-200 dark:border-zinc-800 rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 sm:p-6 pb-[max(1.25rem,env(safe-area-inset-bottom,0px))] sm:pb-6 keyboard-modal-sheet overflow-y-auto animate-bottom-sheet"
+          className="w-full sm:max-w-md max-h-[90dvh] flex flex-col overflow-hidden bg-[#FFFFFF] dark:bg-[#191513] border-t sm:border border-[#E5DEC9] dark:border-[#2C2522] rounded-t-3xl sm:rounded-3xl shadow-2xl animate-bottom-sheet"
         >
-        <div className="sm:hidden w-10 h-1 rounded-full bg-zinc-300 dark:bg-zinc-700 mx-auto mb-3 shrink-0" />
-
-        <div className="flex items-start justify-between gap-3 pb-3 border-b border-zinc-100 dark:border-zinc-800">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 flex items-center justify-center shrink-0">
-              {renderCategoryIcon(selectedEvent.eventCategory)}
-            </div>
-            <div className="min-w-0">
-              <h3 className="text-base font-bold text-zinc-900 dark:text-zinc-100 truncate">
-                {selectedEvent.summary || 'Compromisso'}
-              </h3>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                {selectedEvent.eventCategory === 'birthday'
-                  ? 'Aniversário'
-                  : selectedEvent.eventCategory === 'holiday'
-                  ? 'Feriado'
-                  : selectedEvent.eventCategory === 'commemorative'
-                  ? 'Data comemorativa'
-                  : selectedEvent.calendarSummary || 'Agenda'}
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Fechar"
-            className="pressable w-10 h-10 rounded-full text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-center cursor-pointer shrink-0"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        {isEditingEvent ? (
-          <form onSubmit={onSaveEdit} className="mt-4 space-y-3">
-            <input
-              type="text"
-              required
-              value={editEventSummary}
-              onChange={(e) => setEditEventSummary(e.target.value)}
-              placeholder="Título do evento"
-              className="lifeedy-field"
-            />
-            <input
-              type="date"
-              required
-              value={editEventDate}
-              onChange={(e) => setEditEventDate(e.target.value)}
-              className="lifeedy-field font-mono tabular-nums"
-            />
-            <label className="flex items-center gap-2 min-h-[32px] text-xs text-zinc-600 dark:text-zinc-300 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={editEventAllDay}
-                onChange={(e) => setEditEventAllDay(e.target.checked)}
-                className="w-4 h-4 rounded"
-              />
-              <span>Dia todo</span>
-            </label>
-            {!editEventAllDay && (
-              <div className="grid grid-cols-2 gap-2">
-                <input
-                  type="time"
-                  value={editEventStartTime}
-                  onChange={(e) => setEditEventStartTime(e.target.value)}
-                  className="lifeedy-field font-mono tabular-nums"
-                />
-                <input
-                  type="time"
-                  value={editEventEndTime}
-                  onChange={(e) => setEditEventEndTime(e.target.value)}
-                  className="lifeedy-field font-mono tabular-nums"
-                />
+          <div className="px-5 sm:px-6 pt-3 sm:pt-5 pb-3 border-b border-[#EFE9DF] dark:border-[#241E1B] shrink-0">
+            <div className="sm:hidden w-10 h-1 rounded-full bg-[#D8CFC0] dark:bg-[#3A322D] mx-auto mb-3" />
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-9 h-9 rounded-xl bg-[#F4E6DF] dark:bg-[#2B1F1B] flex items-center justify-center shrink-0">
+                  {renderCategoryIcon(selectedEvent.eventCategory)}
+                </div>
+                <div className="min-w-0">
+                  <h3 className="font-display text-base font-semibold text-[#1D1816] dark:text-[#F5EFE6] truncate">
+                    {selectedEvent.summary || 'Compromisso'}
+                  </h3>
+                  <p className="text-xs text-[#5C534E] dark:text-[#AFA69F]">
+                    {selectedEvent.eventCategory === 'birthday'
+                      ? 'Aniversário'
+                      : selectedEvent.eventCategory === 'holiday'
+                      ? 'Feriado'
+                      : selectedEvent.eventCategory === 'commemorative'
+                      ? 'Data comemorativa'
+                      : selectedEvent.calendarSummary || 'Agenda'}
+                  </p>
+                </div>
               </div>
-            )}
-            <input
-              type="text"
-              value={editEventLocation}
-              onChange={(e) => setEditEventLocation(e.target.value)}
-              placeholder="Local (opcional)"
-              className="lifeedy-field"
-            />
-            <div className="flex justify-end gap-2 pt-3 border-t border-zinc-100 dark:border-zinc-800">
               <button
                 type="button"
-                onClick={() => setIsEditingEvent(false)}
-                className="pressable min-h-[44px] px-4 rounded-xl text-xs font-medium text-zinc-600 dark:text-zinc-300 bg-zinc-100 dark:bg-zinc-800 cursor-pointer"
+                onClick={onClose}
+                aria-label="Fechar"
+                className="pressable w-10 h-10 rounded-full text-[#847870] hover:text-[#1D1816] dark:hover:text-[#F5EFE6] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] flex items-center justify-center cursor-pointer shrink-0"
               >
-                Voltar
-              </button>
-              <button
-                type="submit"
-                className="pressable min-h-[44px] px-5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer"
-              >
-                Salvar
+                <X className="w-5 h-5" />
               </button>
             </div>
-          </form>
-        ) : (
-          <div className="mt-4 space-y-4">
-            <div className="space-y-2 text-xs sm:text-sm text-zinc-600 dark:text-zinc-300">
-              <p className="font-mono tabular-nums text-zinc-800 dark:text-zinc-200">
+          </div>
+
+          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-5 sm:p-6 pb-[max(1.25rem,env(safe-area-inset-bottom,0px))] sm:pb-6 space-y-4 keyboard-modal-sheet">
+            <div className="space-y-2 text-xs sm:text-sm text-[#5C534E] dark:text-[#AFA69F]">
+              <p className="font-mono tabular-nums text-[#1D1816] dark:text-[#F5EFE6]">
                 Data: {getEventDateStr(selectedEvent)} · {getEventTimeStr(selectedEvent)}
               </p>
               {selectedEvent.location && (
                 <p className="flex items-center gap-1.5">
-                  <MapPin className="w-4 h-4 text-zinc-400 shrink-0" />
+                  <MapPin className="w-4 h-4 text-[#847870] shrink-0" />
                   <span>{selectedEvent.location}</span>
                 </p>
               )}
               {selectedEvent.description && (
-                <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed whitespace-pre-wrap">
+                <p className="text-xs text-[#5C534E] dark:text-[#AFA69F] leading-relaxed whitespace-pre-wrap">
                   {selectedEvent.description}
                 </p>
               )}
             </div>
 
-            <div className="grid grid-cols-1 gap-2 pt-2 border-t border-zinc-100 dark:border-zinc-800">
+            <div className="grid grid-cols-1 gap-2 pt-3 border-t border-[#EFE9DF] dark:border-[#241E1B]">
               <button
                 type="button"
                 onClick={() => {
                   onCreateTaskFromEvent(selectedEvent);
                   onClose();
                 }}
-                className="pressable min-h-[44px] w-full px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
+                className="pressable min-h-[44px] w-full px-4 rounded-xl bg-[#A9442E] hover:bg-[#933824] dark:bg-[#E07A5F] dark:text-[#13100E] text-white text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
               >
                 <CheckSquare className="w-4 h-4" />
                 <span>Criar tarefa para esta data</span>
@@ -404,8 +111,12 @@ export const AgendaEventDetailModal: React.FC<AgendaEventDetailModalProps> = ({
                   <div className="grid grid-cols-2 gap-2">
                     <button
                       type="button"
-                      onClick={() => setIsEditingEvent(true)}
-                      className="pressable min-h-[42px] px-3 rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+                      onClick={() => {
+                        hapticSelection();
+                        onClose();
+                        onEditEvent(selectedEvent);
+                      }}
+                      className="pressable min-h-[44px] px-3 rounded-xl border border-[#E5DEC9] dark:border-[#2C2522] text-[#1D1816] dark:text-[#F5EFE6] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       <Edit3 className="w-3.5 h-3.5" />
                       <span>Editar</span>
@@ -417,7 +128,7 @@ export const AgendaEventDetailModal: React.FC<AgendaEventDetailModalProps> = ({
                         onClose();
                         onDeleteEvent(id);
                       }}
-                      className="pressable min-h-[42px] px-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="pressable min-h-[44px] px-3 rounded-xl bg-[#F7E5E7] dark:bg-[#2B1719] text-[#B93842] dark:text-[#E06A72] text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       <span>Excluir</span>
@@ -433,7 +144,7 @@ export const AgendaEventDetailModal: React.FC<AgendaEventDetailModalProps> = ({
                     onClose();
                     onDeleteEvent(id);
                   }}
-                  className="pressable min-h-[42px] w-full px-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="pressable min-h-[44px] w-full px-3 rounded-xl bg-[#F7E5E7] dark:bg-[#2B1719] text-[#B93842] dark:text-[#E06A72] text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   <span>Remover data salva</span>
@@ -441,7 +152,6 @@ export const AgendaEventDetailModal: React.FC<AgendaEventDetailModalProps> = ({
               )}
             </div>
           </div>
-        )}
         </div>
       </div>
     </ModalPortal>
@@ -492,106 +202,111 @@ export const AgendaSpecialDateModal: React.FC<AgendaSpecialDateModalProps> = ({
         <div
           role="dialog"
           aria-modal="true"
-          className="w-full sm:max-w-md bg-white dark:bg-zinc-900 border-t sm:border border-zinc-200 dark:border-zinc-800 rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 sm:p-6 pb-[max(1.25rem,env(safe-area-inset-bottom,0px))] sm:pb-6 keyboard-modal-sheet overflow-y-auto animate-bottom-sheet"
+          className="w-full sm:max-w-md max-h-[90dvh] flex flex-col overflow-hidden bg-[#FFFFFF] dark:bg-[#191513] border-t sm:border border-[#E5DEC9] dark:border-[#2C2522] rounded-t-3xl sm:rounded-3xl shadow-2xl animate-bottom-sheet"
         >
-        <div className="sm:hidden w-10 h-1 rounded-full bg-zinc-300 dark:bg-zinc-700 mx-auto mb-3 shrink-0" />
-        <div className="flex items-center justify-between pb-3 border-b border-zinc-100 dark:border-zinc-800">
-          <div className="flex items-center gap-2">
-            <Cake className="w-5 h-5 text-violet-500" />
-            <h3 className="text-base font-bold text-zinc-900 dark:text-zinc-100">
-              Novo Aniversário ou Data
-            </h3>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Fechar"
-            className="pressable w-10 h-10 rounded-full text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-center cursor-pointer"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        <form onSubmit={onSubmit} className="mt-4 space-y-3">
-          <input
-            type="text"
-            required
-            autoFocus
-            value={specialTitle}
-            onChange={(e) => setSpecialTitle(e.target.value)}
-            placeholder="Nome (ex: Aniversário da Maria)"
-            className="lifeedy-field"
-          />
-
-          <div className="grid grid-cols-3 gap-1.5">
-            {(
-              [
-                { id: 'birthday', label: 'Aniversário' },
-                { id: 'commemorative', label: 'Comemorativa' },
-                { id: 'holiday', label: 'Feriado local' },
-              ] as const
-            ).map((cat) => (
+          <div className="px-5 sm:px-6 pt-3 sm:pt-5 pb-3 border-b border-[#EFE9DF] dark:border-[#241E1B] shrink-0">
+            <div className="sm:hidden w-10 h-1 rounded-full bg-[#D8CFC0] dark:bg-[#3A322D] mx-auto mb-3" />
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Cake className="w-5 h-5 text-[#A9442E] dark:text-[#E07A5F]" />
+                <h3 className="font-display text-base font-semibold text-[#1D1816] dark:text-[#F5EFE6]">
+                  Novo Aniversário ou Data
+                </h3>
+              </div>
               <button
-                key={cat.id}
                 type="button"
-                onClick={() => {
-                  hapticSelection();
-                  setSpecialCategory(cat.id);
-                }}
-                className={`pressable min-h-[40px] px-2 rounded-xl text-xs font-semibold border cursor-pointer ${
-                  specialCategory === cat.id
-                    ? 'bg-indigo-600 border-indigo-600 text-white'
-                    : 'border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300'
-                }`}
+                onClick={onClose}
+                aria-label="Fechar"
+                className="pressable w-10 h-10 rounded-full text-[#847870] hover:text-[#1D1816] dark:hover:text-[#F5EFE6] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] flex items-center justify-center cursor-pointer"
               >
-                {cat.label}
+                <X className="w-5 h-5" />
               </button>
-            ))}
+            </div>
           </div>
 
-          <input
-            type="date"
-            required
-            value={specialDate}
-            onChange={(e) => setSpecialDate(e.target.value)}
-            className="lifeedy-field font-mono tabular-nums"
-          />
-
-          <label className="flex items-center gap-2 min-h-[32px] text-xs text-zinc-600 dark:text-zinc-300 cursor-pointer">
+          <form
+            onSubmit={onSubmit}
+            className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-5 sm:p-6 pb-[max(1.25rem,env(safe-area-inset-bottom,0px))] sm:pb-6 space-y-3 keyboard-modal-sheet"
+          >
             <input
-              type="checkbox"
-              checked={specialRecurring}
-              onChange={(e) => setSpecialRecurring(e.target.checked)}
-              className="w-4 h-4 rounded"
+              type="text"
+              required
+              autoFocus
+              value={specialTitle}
+              onChange={(e) => setSpecialTitle(e.target.value)}
+              placeholder="Nome (ex: Aniversário da Maria)"
+              className="lifeedy-field"
             />
-            <span>Repetir todos os anos</span>
-          </label>
 
-          <input
-            type="text"
-            value={specialNotes}
-            onChange={(e) => setSpecialNotes(e.target.value)}
-            placeholder="Observação ou ideia de presente (opcional)"
-            className="lifeedy-field"
-          />
+            <div className="grid grid-cols-3 gap-1.5">
+              {(
+                [
+                  { id: 'birthday', label: 'Aniversário' },
+                  { id: 'commemorative', label: 'Comemorativa' },
+                  { id: 'holiday', label: 'Feriado local' },
+                ] as const
+              ).map((cat) => (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => {
+                    hapticSelection();
+                    setSpecialCategory(cat.id);
+                  }}
+                  className={`pressable min-h-[40px] px-2 rounded-xl text-xs font-semibold border cursor-pointer ${
+                    specialCategory === cat.id
+                      ? 'bg-[#A9442E] dark:bg-[#E07A5F] border-[#A9442E] dark:border-[#E07A5F] text-white dark:text-[#13100E]'
+                      : 'border-[#E5DEC9] dark:border-[#2C2522] text-[#5C534E] dark:text-[#AFA69F]'
+                  }`}
+                >
+                  {cat.label}
+                </button>
+              ))}
+            </div>
 
-          <div className="pt-3 flex justify-end gap-2 border-t border-zinc-100 dark:border-zinc-800">
-            <button
-              type="button"
-              onClick={onClose}
-              className="pressable min-h-[44px] px-4 rounded-xl text-xs font-medium text-zinc-600 dark:text-zinc-300 bg-zinc-100 dark:bg-zinc-800 cursor-pointer"
-            >
-              Cancelar
-            </button>
-            <button
-              type="submit"
-              disabled={!specialTitle.trim()}
-              className="pressable min-h-[44px] px-5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold disabled:opacity-50 cursor-pointer"
-            >
-              Salvar Data
-            </button>
-          </div>
-        </form>
+            <input
+              type="date"
+              required
+              value={specialDate}
+              onChange={(e) => setSpecialDate(e.target.value)}
+              className="lifeedy-field font-mono tabular-nums"
+            />
+
+            <label className="flex items-center gap-2 min-h-[36px] text-xs text-[#5C534E] dark:text-[#AFA69F] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={specialRecurring}
+                onChange={(e) => setSpecialRecurring(e.target.checked)}
+                className="w-4 h-4 rounded accent-[#A9442E] dark:accent-[#E07A5F]"
+              />
+              <span>Repetir todos os anos</span>
+            </label>
+
+            <input
+              type="text"
+              value={specialNotes}
+              onChange={(e) => setSpecialNotes(e.target.value)}
+              placeholder="Observação ou ideia de presente (opcional)"
+              className="lifeedy-field"
+            />
+
+            <div className="pt-3 flex justify-end gap-2 border-t border-[#EFE9DF] dark:border-[#241E1B]">
+              <button
+                type="button"
+                onClick={onClose}
+                className="pressable min-h-[44px] px-4 rounded-xl text-xs font-medium text-[#5C534E] dark:text-[#AFA69F] bg-[#EFE9DF] dark:bg-[#241E1B] cursor-pointer"
+              >
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                disabled={!specialTitle.trim()}
+                className="pressable min-h-[44px] px-5 rounded-xl bg-[#A9442E] hover:bg-[#933824] dark:bg-[#E07A5F] dark:text-[#13100E] text-white text-xs font-semibold disabled:opacity-50 cursor-pointer"
+              >
+                Salvar Data
+              </button>
+            </div>
+          </form>
         </div>
       </div>
     </ModalPortal>

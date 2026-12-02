@@ -20,13 +20,13 @@ export const QuickActionFab: React.FC<QuickActionFabProps> = ({
           hapticImpactLight();
           onToggle();
         }}
-        title="Criar Rápido (+)"
-        aria-label="Criar Rápido"
+        title="Novo registro (+)"
+        aria-label="Novo registro"
         aria-expanded={isOpen}
         className={`pressable w-14 h-14 rounded-2xl flex items-center justify-center shadow-xl transition-transform duration-150 cursor-pointer ${
           isOpen
-            ? 'bg-zinc-800 dark:bg-zinc-100 text-white dark:text-zinc-950 rotate-45 scale-95'
-            : 'bg-gradient-to-br from-[#DC7B62] to-[#BE6272] dark:from-[#F2A68E] dark:to-[#E69BA7] text-white dark:text-[#24120E] shadow-indigo-600/25 hover:scale-105'
+            ? 'bg-[#1D1816] dark:bg-[#F5EFE6] text-[#FAF7F2] dark:text-[#13100E] rotate-45 scale-95'
+            : 'bg-[#A9442E] hover:bg-[#933824] dark:bg-[#E07A5F] dark:hover:bg-[#E88B72] text-white dark:text-[#13100E] shadow-black/20 hover:scale-105'
         }`}
       >
         <Plus className="w-7 h-7 stroke-[2.5]" />

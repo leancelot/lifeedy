@@ -5,7 +5,7 @@ import {
 } from '../services/appHealthBridge';
 import { PortableBackupHealth } from '../services/backupShareAndAudit';
 import { UpdateCheckResult } from '../services/githubUpdateService';
-import { AppDataPayload } from '../types';
+import { AppDataPayload, AppModuleKey, AppModulesConfig } from '../types';
 import { BackupCountsSummary } from '../utils/backupSummary';
 import {
   DriveBackupFileMeta,
@@ -45,6 +45,11 @@ export interface WorkspaceContextType {
   setUserName: (name: string) => void;
   onboardingCompleted: boolean;
   completeOnboarding: (name: string) => void;
+
+  enabledModules: AppModulesConfig;
+  toggleAppModule: (key: AppModuleKey) => void;
+  updateEnabledModules: (partial: Partial<AppModulesConfig>) => void;
+  applyModulePreset: (preset: 'full' | 'essential') => void;
 
   isStartFromScratchOpen: boolean;
   openStartFromScratchModal: () => void;

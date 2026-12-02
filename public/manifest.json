@@ -1,11 +1,11 @@
 {
-  "name": "Lifeedy - Gestor Pessoal",
-  "short_name": "Lifeedy",
+  "name": "Livedia - Gestor Pessoal",
+  "short_name": "Livedia",
   "description": "Aplicativo de organização pessoal com tarefas, finanças, agenda e sincronização no Google Drive.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#141110",
-  "theme_color": "#E28065",
+  "background_color": "#FAF7F2",
+  "theme_color": "#A9442E",
   "icons": [
     {
       "src": "/favicon.ico",

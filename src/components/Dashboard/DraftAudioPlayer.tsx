@@ -66,25 +66,25 @@ export const DraftAudioPlayer: React.FC<DraftAudioPlayerProps> = ({ audio, onRem
   return (
     <div
       onClick={(e) => e.stopPropagation()}
-      className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl bg-zinc-100/80 dark:bg-zinc-800/80"
+      className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl bg-[#EFE9DF]/85 dark:bg-[#241E1B]"
     >
       <button
         type="button"
         onClick={togglePlay}
         aria-label={isPlaying ? 'Pausar áudio' : 'Reproduzir áudio'}
-        className="pressable w-9 h-9 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center shrink-0 cursor-pointer"
+        className="pressable w-9 h-9 rounded-xl bg-[#A9442E] hover:bg-[#933824] dark:bg-[#E07A5F] dark:text-[#13100E] text-white flex items-center justify-center shrink-0 cursor-pointer"
       >
         {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 ml-0.5" />}
       </button>
 
       <div className="flex-1 min-w-0 space-y-1">
-        <div className="w-full h-1.5 rounded-full bg-zinc-200 dark:bg-zinc-700 overflow-hidden">
+        <div className="w-full h-1.5 rounded-full bg-[#D8CFC0] dark:bg-[#3A322D] overflow-hidden">
           <div
-            className="h-full bg-indigo-600 dark:bg-indigo-400 transition-[width] duration-150"
+            className="h-full bg-[#A9442E] dark:bg-[#E07A5F] transition-[width] duration-150"
             style={{ width: `${progressPct}%` }}
           />
         </div>
-        <div className="flex items-center justify-between text-[11px] font-mono tabular-nums text-zinc-500 dark:text-zinc-400">
+        <div className="flex items-center justify-between text-[11px] font-mono tabular-nums text-[#5C534E] dark:text-[#AFA69F]">
           <span>{formatAudioDuration(currentTime)}</span>
           <span>{formatAudioDuration(duration)}</span>
         </div>
@@ -98,7 +98,7 @@ export const DraftAudioPlayer: React.FC<DraftAudioPlayerProps> = ({ audio, onRem
             onRemove();
           }}
           aria-label="Remover áudio"
-          className="pressable w-8 h-8 rounded-lg text-zinc-400 hover:text-rose-600 dark:hover:text-rose-400 flex items-center justify-center cursor-pointer shrink-0"
+          className="pressable w-8 h-8 rounded-lg text-[#847870] hover:text-[#B93842] dark:hover:text-[#E06A72] flex items-center justify-center cursor-pointer shrink-0"
         >
           <Trash2 className="w-3.5 h-3.5" />
         </button>

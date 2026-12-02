@@ -1,11 +1,42 @@
 import { NativeBankDecision } from '../services/bankNotificationBridge';
 import { parseBankNotificationText } from '../services/bankNotificationParser';
-import { PendingBankNotification, Transaction } from '../types';
+import {
+  BankNotificationDecision,
+  BankNotificationHistoryEntry,
+  PendingBankNotification,
+  Transaction,
+} from '../types';
 
 export interface BatchApprovePartition {
   immediateItems: PendingBankNotification[];
   remainingItems: PendingBankNotification[];
   transactions: Transaction[];
+}
+
+export function buildBankNotificationHistoryEntry(
+  item: PendingBankNotification,
+  decision: BankNotificationDecision,
+  overrides?: Partial<Omit<Transaction, 'id'>>,
+  decidedAtIso = new Date().toISOString()
+): BankNotificationHistoryEntry {
+  return {
+    id: `bnh-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    pendingId: item.id,
+    bankName: item.bankName,
+    packageName: item.packageName,
+    title: overrides?.title ?? item.title,
+    rawText: item.rawText,
+    amount: overrides?.amount ?? item.amount,
+    type: overrides?.type ?? item.type,
+    category: overrides?.category ?? item.category,
+    paymentMethod: overrides?.paymentMethod ?? item.paymentMethod,
+    date: overrides?.date ?? item.date,
+    receivedAt: item.receivedAt,
+    decidedAt: decidedAtIso,
+    decision,
+    source: item.source,
+    sourceKind: item.sourceKind,
+  };
 }
 
 export function partitionImmediateBankNotifications(
@@ -32,6 +63,7 @@ export function partitionImmediateBankNotifications(
 
 export interface BankDecisionBatchResult {
   approvedTransactions: Transaction[];
+  historyEntries: BankNotificationHistoryEntry[];
   removedPendingIds: Set<string>;
   acknowledgedDecisionIds: string[];
   updatedProcessedIds: Set<string>;
@@ -53,9 +85,11 @@ export function resolveNativeBankDecisionsBatch(params: {
   } = params;
 
   const approvedTransactions: Transaction[] = [];
+  const historyEntries: BankNotificationHistoryEntry[] = [];
   const removedPendingIds = new Set<string>();
   const acknowledgedDecisionIds: string[] = [];
   const updatedProcessedIds = new Set<string>(processedDecisionIds);
+  const decidedAtIso = new Date(nowBase).toISOString();
 
   decisions.forEach((decision, idx) => {
     if (!decision?.id) return;
@@ -66,10 +100,6 @@ export function resolveNativeBankDecisionsBatch(params: {
       return;
     }
     updatedProcessedIds.add(decision.id);
-
-    if (decision.action !== 'approve') {
-      return;
-    }
 
     let target: PendingBankNotification | null =
       pendingItems.find((item) => item.id === decision.id) || null;
@@ -101,7 +131,20 @@ export function resolveNativeBankDecisionsBatch(params: {
       }
     }
 
+    if (decision.action !== 'approve') {
+      if (target) {
+        historyEntries.push(
+          buildBankNotificationHistoryEntry(target, 'dismissed', undefined, decidedAtIso)
+        );
+      }
+      return;
+    }
+
     if (!target) return;
+
+    historyEntries.push(
+      buildBankNotificationHistoryEntry(target, 'approved', undefined, decidedAtIso)
+    );
 
     approvedTransactions.push({
       id: `tx-notif-${nowBase}-${idx}-${Math.random().toString(36).substring(2, 6)}`,
@@ -118,6 +161,7 @@ export function resolveNativeBankDecisionsBatch(params: {
 
   return {
     approvedTransactions,
+    historyEntries,
     removedPendingIds,
     acknowledgedDecisionIds,
     updatedProcessedIds,

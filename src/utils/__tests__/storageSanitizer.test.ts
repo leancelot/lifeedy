@@ -279,4 +279,187 @@ describe('sanitizeLegacyPayload', () => {
     expect((validated.data?.payload.tasks?.[0] as unknown as Record<string, unknown>).reminderMinutesBefore).toBeUndefined();
     expect((validated.data?.payload as Record<string, unknown>).dashboardWidgets).toBeUndefined();
   });
+
+  it('preserva cartões de crédito, categorias próprias, parcelas e contas a pagar no backup', () => {
+    const payload = {
+      version: CURRENT_DATA_VERSION,
+      userName: 'Leandro',
+      onboardingCompleted: true,
+      tasks: [],
+      transactions: [
+        {
+          id: 'tx-inst-1',
+          type: 'despesa',
+          title: 'Notebook',
+          amount: 500,
+          category: 'cat-tech',
+          date: '2026-12-05',
+          paymentMethod: 'cartao_credito',
+          status: 'pending',
+          dueDate: '2026-12-05',
+          cardId: 'card-nubank',
+          installmentGroupId: 'inst-abc',
+          installmentNumber: 1,
+          installmentTotal: 6,
+          totalPurchaseAmount: 3000,
+        },
+      ],
+      creditCards: [
+        {
+          id: 'card-nubank',
+          name: 'Nubank',
+          closingDay: 25,
+          dueDay: 5,
+          limit: 6000,
+          color: '#8B3F2D',
+          createdAt: '2026-11-30T10:00:00.000Z',
+        },
+      ],
+      customCategories: [
+        {
+          id: 'cat-tech',
+          name: 'Tecnologia',
+          type: 'despesa',
+          color: '#B6543C',
+          createdAt: '2026-11-30T10:00:00.000Z',
+        },
+      ],
+      financialGoals: [],
+      budgetLimits: [{ category: 'cat-tech', monthlyLimit: 1200 }],
+      draftNotes: [],
+    };
+
+    const validated = validateAndParseBackupJson(JSON.stringify(payload));
+    expect(validated.ok).toBe(true);
+    expect(validated.data?.payload.creditCards).toHaveLength(1);
+    expect(validated.data?.payload.creditCards?.[0].name).toBe('Nubank');
+    expect(validated.data?.payload.customCategories).toHaveLength(1);
+    expect(validated.data?.payload.customCategories?.[0].name).toBe('Tecnologia');
+    expect(validated.data?.payload.transactions?.[0].status).toBe('pending');
+    expect(validated.data?.payload.transactions?.[0].cardId).toBe('card-nubank');
+    expect(validated.data?.payload.transactions?.[0].installmentGroupId).toBe('inst-abc');
+    expect(validated.data?.payload.transactions?.[0].installmentNumber).toBe(1);
+    expect(validated.data?.payload.transactions?.[0].installmentTotal).toBe(6);
+    expect(validated.data?.payload.budgetLimits?.[0].category).toBe('cat-tech');
+  });
+
+  it('preserva enabledModules no backup e mantém dados salvos mesmo com módulos desativados', () => {
+    const payload = {
+      version: CURRENT_DATA_VERSION,
+      userName: 'Leandro',
+      onboardingCompleted: true,
+      enabledModules: {
+        creditCards: false,
+        payables: false,
+        budgetsAndGoals: false,
+        receiptAndStatementImport: true,
+        bankAutoCapture: false,
+        monthlyComparisonChart: false,
+        dashboardWeather: true,
+        dashboardDrafts: false,
+        aiAssistant: false,
+      },
+      tasks: [],
+      transactions: [
+        {
+          id: 'tx-card-hidden',
+          type: 'despesa',
+          title: 'Compra parcelada salva',
+          amount: 250,
+          category: 'compras',
+          date: '2026-12-01',
+          paymentMethod: 'cartao_credito',
+          cardId: 'card-1',
+          status: 'pending',
+          dueDate: '2026-12-10',
+        },
+      ],
+      creditCards: [
+        {
+          id: 'card-1',
+          name: 'Inter',
+          closingDay: 20,
+          dueDay: 1,
+          createdAt: '2026-11-30T10:00:00.000Z',
+        },
+      ],
+      financialGoals: [
+        {
+          id: 'goal-1',
+          title: 'Reserva',
+          targetAmount: 10000,
+          currentAmount: 3500,
+          deadline: '2027-06-01',
+          color: '#2F6F4E',
+        },
+      ],
+      budgetLimits: [{ category: 'alimentacao', monthlyLimit: 1500 }],
+      draftNotes: [
+        {
+          id: 'draft-saved',
+          title: 'Rascunho preservado',
+          content: 'Conteúdo preservado com módulo desligado',
+          updatedAt: '2026-12-01T10:00:00.000Z',
+        },
+      ],
+    };
+
+    const sanitized = sanitizeLegacyPayload(payload);
+    expect(sanitized.enabledModules?.creditCards).toBe(false);
+    expect(sanitized.enabledModules?.dashboardWeather).toBe(true);
+    expect(sanitized.enabledModules?.receiptAndStatementImport).toBe(true);
+    expect(sanitized.creditCards).toHaveLength(1);
+    expect(sanitized.financialGoals).toHaveLength(1);
+    expect(sanitized.budgetLimits).toHaveLength(1);
+    expect(sanitized.draftNotes).toHaveLength(1);
+    expect(sanitized.transactions).toHaveLength(1);
+
+    const validated = validateAndParseBackupJson(JSON.stringify(payload));
+    expect(validated.ok).toBe(true);
+    expect(validated.data?.payload.enabledModules?.creditCards).toBe(false);
+    expect(validated.data?.payload.creditCards).toHaveLength(1);
+    expect(validated.data?.payload.financialGoals).toHaveLength(1);
+    expect(validated.data?.payload.draftNotes).toHaveLength(1);
+  });
+
+  it('sanitiza, deduplica e limita bankNotificationHistory a 200 registros válidos', () => {
+    const oversized = Array.from({ length: 210 }, (_, idx) => ({
+      id: `bh-${idx}`,
+      bankName: 'Nubank',
+      title: `Compra ${idx}`,
+      amount: 10 + idx,
+      type: 'despesa',
+      category: 'alimentacao',
+      date: '2026-12-01',
+      rawText: `Compra aprovada R$ ${10 + idx},00`,
+      receivedAt: '2026-12-01T10:00:00.000Z',
+      decidedAt: '2026-12-01T10:05:00.000Z',
+      decision: idx % 3 === 0 ? 'edited' : idx % 2 === 0 ? 'dismissed' : 'approved',
+    }));
+
+    const payload = {
+      version: CURRENT_DATA_VERSION,
+      userName: 'Leandro',
+      onboardingCompleted: true,
+      tasks: [],
+      transactions: [],
+      financialGoals: [],
+      budgetLimits: [],
+      draftNotes: [],
+      bankNotificationHistory: [
+        oversized[0],
+        oversized[0],
+        { id: 'bh-invalid', bankName: 'X', title: 'Sem valor', amount: -5 },
+        ...oversized.slice(1),
+      ],
+    };
+
+    const sanitized = sanitizeLegacyPayload(payload);
+    expect(sanitized.bankNotificationHistory).toHaveLength(200);
+    expect(sanitized.bankNotificationHistory?.[0].decision).toBe('edited');
+
+    const validated = validateAndParseBackupJson(JSON.stringify(payload));
+    expect(validated.ok).toBe(true);
+    expect(validated.data?.payload.bankNotificationHistory).toHaveLength(200);
+  });
 });

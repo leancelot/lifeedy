@@ -170,18 +170,18 @@ export const MobileGoogleAuthBridge: React.FC = () => {
     : 'com.vidaorganizada.app://google-auth';
 
   return (
-    <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 flex items-center justify-center p-4">
-      <div className="w-full max-w-md bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 sm:p-7 shadow-sm space-y-5">
+    <div className="min-h-screen bg-[#FAF7F2] dark:bg-[#13100E] text-[#1D1816] dark:text-[#F5EFE6] flex items-center justify-center p-4">
+      <div className="w-full max-w-md bg-[#FFFFFF] dark:bg-[#191513] border border-[#E5DEC9] dark:border-[#2C2522] rounded-3xl p-6 sm:p-7 shadow-sm space-y-5">
         <div className="flex items-center gap-2.5">
-          <div className="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center">
+          <div className="w-10 h-10 rounded-xl bg-[#A9442E] dark:bg-[#E07A5F] text-white dark:text-[#13100E] flex items-center justify-center">
             <Sparkles className="w-4 h-4" />
           </div>
           <div>
-            <h1 className="text-base font-bold text-zinc-900 dark:text-zinc-100">
+            <h1 className="font-display text-base font-semibold text-[#1D1816] dark:text-[#F5EFE6]">
               Conectar Conta Google
             </h1>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Retorno seguro para o aplicativo Lifeedy
+            <p className="text-xs text-[#5C534E] dark:text-[#AFA69F]">
+              Retorno seguro para o aplicativo Livedia
             </p>
           </div>
         </div>
@@ -194,9 +194,9 @@ export const MobileGoogleAuthBridge: React.FC = () => {
             </div>
             <a
               href={callbackUrl}
-              className="pressable w-full min-h-[46px] px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center justify-center gap-2"
+              className="pressable w-full min-h-[46px] px-4 rounded-xl bg-[#A9442E] hover:bg-[#8E3624] text-white text-xs font-semibold flex items-center justify-center gap-2"
             >
-              <span>Voltar ao Lifeedy</span>
+              <span>Voltar ao Livedia</span>
             </a>
           </div>
         ) : (
