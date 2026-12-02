@@ -275,7 +275,7 @@ export const AIAssistantModal: React.FC<AIAssistantModalProps> = ({ isOpen, onCl
         {/* Quick Suggestions */}
         <div className="px-4 py-2.5 bg-[#EFE9DF]/70 dark:bg-[#241E1B]/70 border-b border-[#E5DEC9] dark:border-[#2C2522] flex items-center gap-2 overflow-x-auto shrink-0 no-scrollbar">
           {[
-            'Qual meu saldo?',
+            'Quanto gastei no mês?',
             'Gastei R$ 40 em almoço',
             'Criar tarefa reunião amanhã',
             'Dica de economia',

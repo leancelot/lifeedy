@@ -1,5 +1,6 @@
 import {
   CreditCardAccount,
+  CustomFinanceCategory,
   Transaction,
   TransactionStatus,
 } from '../types';
@@ -41,13 +42,17 @@ export interface MonthlyComparisonPoint {
   fullLabel: string; // e.g. 'Jul/26'
   income: number;
   expense: number;
+  routineExpense: number;
+  invested: number;
   balance: number;
+  incomeCommitmentPct: number | null;
   isSelected: boolean;
 }
 
 export interface MonthlyComparisonSummary {
   points: MonthlyComparisonPoint[];
   expenseDeltaPct: number | null;
+  routineDeltaPct: number | null;
   incomeDeltaPct: number | null;
   previousMonthExpense: number;
   previousMonthIncome: number;
@@ -385,55 +390,155 @@ const SHORT_MONTHS_PT = [
   'Dez',
 ];
 
+function isInvestmentCategoryId(
+  category: string,
+  customCategories: CustomFinanceCategory[] = []
+): boolean {
+  if (category === 'investimentos') return true;
+  const custom = customCategories.find((c) => c.id === category);
+  if (!custom) return false;
+  return custom.name
+    .trim()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .includes('investiment');
+}
+
 export function computeMonthlyComparisonSeries(
   transactions: Transaction[],
   referenceYear: number,
   referenceMonthIndex: number,
-  monthsCount = 6
+  monthsCount = 6,
+  options?: {
+    annualYear?: number;
+    customCategories?: CustomFinanceCategory[];
+  }
 ): MonthlyComparisonSummary {
-  const buckets = new Map<string, { income: number; expense: number }>();
+  const customCategories = options?.customCategories || [];
+  const buckets = new Map<
+    string,
+    { income: number; expense: number; routineExpense: number; invested: number }
+  >();
   for (const tx of transactions) {
     if (tx.ignoreInBalance || !tx.date || tx.date.length < 7) continue;
     const ym = tx.date.slice(0, 7);
-    const entry = buckets.get(ym) || { income: 0, expense: 0 };
+    const entry = buckets.get(ym) || {
+      income: 0,
+      expense: 0,
+      routineExpense: 0,
+      invested: 0,
+    };
     if (tx.type === 'receita') {
       entry.income += tx.amount;
     } else if (tx.type === 'despesa') {
       entry.expense += tx.amount;
+      if (isInvestmentCategoryId(tx.category, customCategories)) {
+        entry.invested += tx.amount;
+      } else {
+        entry.routineExpense += tx.amount;
+      }
     }
     buckets.set(ym, entry);
   }
 
   const points: MonthlyComparisonPoint[] = [];
-  for (let offset = -(monthsCount - 1); offset <= 0; offset++) {
-    const { year, monthIndex } = addMonthsToYearMonth(referenceYear, referenceMonthIndex, offset);
-    const key = `${year}-${String(monthIndex + 1).padStart(2, '0')}`;
-    const totals = buckets.get(key) || { income: 0, expense: 0 };
-    const income = roundCurrency(totals.income);
-    const expense = roundCurrency(totals.expense);
-    const balance = roundCurrency(income - expense);
-    const shortLabel = SHORT_MONTHS_PT[monthIndex] || '';
-    const fullLabel = `${shortLabel}/${String(year).slice(-2)}`;
 
-    points.push({
-      key,
-      year,
-      monthIndex,
-      shortLabel,
-      fullLabel,
-      income,
-      expense,
-      balance,
-      isSelected: offset === 0,
-    });
+  if (options?.annualYear !== undefined) {
+    const year = options.annualYear;
+    for (let monthIndex = 0; monthIndex < 12; monthIndex++) {
+      const key = `${year}-${String(monthIndex + 1).padStart(2, '0')}`;
+      const totals = buckets.get(key) || {
+        income: 0,
+        expense: 0,
+        routineExpense: 0,
+        invested: 0,
+      };
+      const income = roundCurrency(totals.income);
+      const expense = roundCurrency(totals.expense);
+      const routineExpense = roundCurrency(totals.routineExpense);
+      const invested = roundCurrency(totals.invested);
+      const balance = roundCurrency(income - expense);
+      const incomeCommitmentPct =
+        income > 0 ? Math.round((expense / income) * 100) : null;
+      const shortLabel = SHORT_MONTHS_PT[monthIndex] || '';
+      const fullLabel = `${shortLabel}/${String(year).slice(-2)}`;
+
+      points.push({
+        key,
+        year,
+        monthIndex,
+        shortLabel,
+        fullLabel,
+        income,
+        expense,
+        routineExpense,
+        invested,
+        balance,
+        incomeCommitmentPct,
+        isSelected: year === referenceYear && monthIndex === referenceMonthIndex,
+      });
+    }
+  } else {
+    for (let offset = -(monthsCount - 1); offset <= 0; offset++) {
+      const { year, monthIndex } = addMonthsToYearMonth(
+        referenceYear,
+        referenceMonthIndex,
+        offset
+      );
+      const key = `${year}-${String(monthIndex + 1).padStart(2, '0')}`;
+      const totals = buckets.get(key) || {
+        income: 0,
+        expense: 0,
+        routineExpense: 0,
+        invested: 0,
+      };
+      const income = roundCurrency(totals.income);
+      const expense = roundCurrency(totals.expense);
+      const routineExpense = roundCurrency(totals.routineExpense);
+      const invested = roundCurrency(totals.invested);
+      const balance = roundCurrency(income - expense);
+      const incomeCommitmentPct =
+        income > 0 ? Math.round((expense / income) * 100) : null;
+      const shortLabel = SHORT_MONTHS_PT[monthIndex] || '';
+      const fullLabel = `${shortLabel}/${String(year).slice(-2)}`;
+
+      points.push({
+        key,
+        year,
+        monthIndex,
+        shortLabel,
+        fullLabel,
+        income,
+        expense,
+        routineExpense,
+        invested,
+        balance,
+        incomeCommitmentPct,
+        isSelected: offset === 0,
+      });
+    }
   }
 
-  const current = points[points.length - 1];
-  const previous = points.length >= 2 ? points[points.length - 2] : undefined;
+  const selectedIdx = points.findIndex((p) => p.isSelected);
+  const current = selectedIdx >= 0 ? points[selectedIdx] : points[points.length - 1];
+  const previous =
+    selectedIdx > 0
+      ? points[selectedIdx - 1]
+      : selectedIdx === -1 && points.length >= 2
+        ? points[points.length - 2]
+        : undefined;
 
   const expenseDeltaPct =
     previous && previous.expense > 0 && current
       ? Math.round(((current.expense - previous.expense) / previous.expense) * 100)
+      : null;
+
+  const routineDeltaPct =
+    previous && previous.routineExpense > 0 && current
+      ? Math.round(
+          ((current.routineExpense - previous.routineExpense) / previous.routineExpense) * 100
+        )
       : null;
 
   const incomeDeltaPct =
@@ -444,6 +549,7 @@ export function computeMonthlyComparisonSeries(
   return {
     points,
     expenseDeltaPct,
+    routineDeltaPct,
     incomeDeltaPct,
     previousMonthExpense: previous?.expense ?? 0,
     previousMonthIncome: previous?.income ?? 0,

@@ -31,9 +31,13 @@ import {
   getEffectiveTransactionStatus,
   MonthlyPayablesSummary,
 } from '../../utils/financeCardAndPayablesUtils';
+import { SpendingPeriodMode } from '../../utils/financeSpendingAnalytics';
 
 interface FinanceMovementsTabProps {
   enabledModules: AppModulesConfig;
+  periodMode?: SpendingPeriodMode;
+  periodLabel?: string;
+  onResetToMonthly?: () => void;
   todayStr: string;
   bankListenerSupported: boolean;
   bankListenerPermission: boolean;
@@ -72,6 +76,9 @@ interface FinanceMovementsTabProps {
 
 export const FinanceMovementsTab: React.FC<FinanceMovementsTabProps> = ({
   enabledModules,
+  periodMode = 'monthly',
+  periodLabel,
+  onResetToMonthly,
   todayStr,
   bankListenerSupported,
   bankListenerPermission,
@@ -452,6 +459,26 @@ export const FinanceMovementsTab: React.FC<FinanceMovementsTabProps> = ({
           </div>
         </div>
 
+        {periodMode !== 'monthly' && periodLabel && (
+          <div className="flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-[#EFE9DF]/70 dark:bg-[#241E1B] border border-[#E5DEC9] dark:border-[#2C2522] text-xs">
+            <span className="text-[#5C534E] dark:text-[#AFA69F]">
+              Período ativo:{' '}
+              <strong className="text-[#1D1816] dark:text-[#F5EFE6]">
+                {periodLabel}
+              </strong>
+            </span>
+            {onResetToMonthly && (
+              <button
+                type="button"
+                onClick={onResetToMonthly}
+                className="text-[#A9442E] dark:text-[#E07A5F] font-semibold hover:underline cursor-pointer whitespace-nowrap"
+              >
+                Voltar para mensal
+              </button>
+            )}
+          </div>
+        )}
+
         {categoryFilter && (
           <div className="flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-[#F4E6DF]/70 dark:bg-[#2B1F1B] border border-[#E5CBBF] dark:border-[#4A3229] text-xs">
             <span className="text-[#1D1816] dark:text-[#F5EFE6]">
@@ -480,7 +507,9 @@ export const FinanceMovementsTab: React.FC<FinanceMovementsTabProps> = ({
               <p className="text-sm font-bold text-[#1D1816] dark:text-[#F5EFE6]">
                 {categoryFilter
                   ? 'Nenhuma transação nesta categoria'
-                  : 'Nenhuma transação neste mês'}
+                  : periodMode === 'monthly'
+                    ? 'Nenhuma transação neste mês'
+                    : 'Nenhuma transação neste período'}
               </p>
               <p className="text-xs text-[#5C534E] dark:text-[#AFA69F]">
                 Lance uma compra, escaneie um QR Code ou importe avisos bancários.

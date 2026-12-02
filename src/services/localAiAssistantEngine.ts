@@ -29,11 +29,12 @@ export function analyzeUserAssistantMessage(
   const text = inputMessage.trim();
   const lower = text.toLowerCase();
 
-  // 1. Saldo / Resumo Financeiro
+  // 1. Resumo de Gastos / Entradas / Investimentos
   if (
-    /\b(?:saldo|quanto\s*tenho|resumo|extrato|balan[çc]o|como\s*est[aá]\s*meu\s*dinheiro)\b/i.test(
+    /\b(?:gastos?|gastei|quanto\s*gastei|investimentos?|saldo|quanto\s*tenho|resumo|extrato|balan[çc]o|como\s*est[aá]\s*meu\s*dinheiro)\b/i.test(
       lower
-    )
+    ) &&
+    !/\d+[.,]?\d*/.test(lower)
   ) {
     const currentMonth = new Date().getMonth();
     const currentYear = new Date().getFullYear();
@@ -43,16 +44,23 @@ export function analyzeUserAssistantMessage(
     });
 
     const income = monthly.filter((t) => t.type === 'receita').reduce((s, t) => s + t.amount, 0);
-    const expense = monthly.filter((t) => t.type === 'despesa').reduce((s, t) => s + t.amount, 0);
-    const balance = income - expense;
+    const invested = monthly
+      .filter((t) => t.type === 'despesa' && t.category === 'investimentos')
+      .reduce((s, t) => s + t.amount, 0);
+    const routineSpend = monthly
+      .filter((t) => t.type === 'despesa' && t.category !== 'investimentos')
+      .reduce((s, t) => s + t.amount, 0);
+    const pct = income > 0 ? Math.round(((routineSpend + invested) / income) * 100) : null;
 
     const fmt = (v: number) =>
       new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v);
 
     return {
-      replyText: `Neste mês, suas receitas somam ${fmt(income)}, suas despesas são ${fmt(
-        expense
-      )} e seu saldo atual é de ${fmt(balance)}. Posso ajudar a registrar mais algum lançamento?`,
+      replyText: `Neste mês, seus gastos do dia a dia somam ${fmt(routineSpend)}${
+        invested > 0 ? ` e você investiu ${fmt(invested)}` : ''
+      }. As entradas registradas totalizam ${fmt(income)}${
+        pct !== null ? ` (${pct}% comprometido)` : ''
+      }. Posso ajudar a registrar mais algum lançamento?`,
     };
   }
 
@@ -175,12 +183,12 @@ export function analyzeUserAssistantMessage(
   // 6. Saudação ou Ajuda Geral
   if (/\b(?:ol[aá]|oi|tudo\s*bem|bom\s*dia|boa\s*tarde|boa\s*noite|ajuda|help)\b/i.test(lower)) {
     return {
-      replyText: `Olá! Sou seu assistente virtual Livedia. Posso ajudar você a:\n\n• Registrar despesas ou receitas (ex.: "Gastei R$ 45 de almoço")\n• Criar tarefas na agenda (ex.: "Lembrar de pagar a conta amanhã")\n• Consultar seu saldo e extrato do mês\n• Dar dicas de economia para o seu orçamento\n\nComo posso ajudar hoje?`,
+      replyText: `Olá! Sou seu assistente virtual Livedia. Posso ajudar você a:\n\n• Registrar despesas ou receitas (ex.: "Gastei R$ 45 de almoço")\n• Criar tarefas na agenda (ex.: "Lembrar de pagar a conta amanhã")\n• Consultar seus gastos do mês, investimentos e entradas\n• Dar dicas de economia para o seu orçamento\n\nComo posso ajudar hoje?`,
     };
   }
 
   // Fallback conversacional útil
   return {
-    replyText: `Compreendi sua mensagem, mas para registrar um gasto tente dizer o valor (ex.: "Gastei R$ 30 em Uber") ou para criar uma tarefa diga "Criar tarefa...". Posso consultar seu saldo ou dar dicas de economia se preferir!`,
+    replyText: `Compreendi sua mensagem, mas para registrar um gasto tente dizer o valor (ex.: "Gastei R$ 30 em Uber") ou para criar uma tarefa diga "Criar tarefa...". Posso consultar seus gastos do mês ou dar dicas de economia se preferir!`,
   };
 }

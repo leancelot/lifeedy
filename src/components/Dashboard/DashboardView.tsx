@@ -25,6 +25,7 @@ import {
   computeMonthlyCardInvoices,
   computeMonthlyPayablesSummary,
 } from '../../utils/financeCardAndPayablesUtils';
+import { isInvestmentCategory } from '../../utils/financeSpendingAnalytics';
 import type { QuickCreateRequest } from '../Common/QuickCreateModal';
 import { DraftsSection } from './DraftsSection';
 import { WeatherGreetingWidget } from './WeatherGreetingWidget';
@@ -63,6 +64,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const {
     transactions,
     creditCards,
+    customCategories,
     financialGoals,
     formatMoney,
     hideValues,
@@ -79,24 +81,41 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
   const monthlyFlow = useMemo(() => {
     let income = 0;
-    let expense = 0;
+    let routineExpense = 0;
+    let invested = 0;
     let count = 0;
     for (const tx of transactions) {
       if (tx.ignoreInBalance) continue;
       const d = new Date(`${tx.date}T00:00:00`);
       if (d.getMonth() === currentMonth && d.getFullYear() === currentYear) {
         count += 1;
-        if (tx.type === 'receita') income += tx.amount;
-        else if (tx.type === 'despesa') expense += tx.amount;
+        if (tx.type === 'receita') {
+          income += tx.amount;
+        } else if (tx.type === 'despesa') {
+          if (isInvestmentCategory(tx.category, customCategories)) {
+            invested += tx.amount;
+          } else {
+            routineExpense += tx.amount;
+          }
+        }
       }
     }
+    const totalOutflows = routineExpense + invested;
+    const routineIncomePct =
+      income > 0 ? Math.round((routineExpense / income) * 100) : null;
+    const totalOutflowsIncomePct =
+      income > 0 ? Math.round((totalOutflows / income) * 100) : null;
+
     return {
       income,
-      expense,
-      balance: income - expense,
+      routineExpense,
+      invested,
+      totalOutflows,
+      routineIncomePct,
+      totalOutflowsIncomePct,
       count,
     };
-  }, [transactions, currentMonth, currentYear]);
+  }, [transactions, customCategories, currentMonth, currentYear]);
 
   const currentMonthLabel = useMemo(() => {
     const raw = now.toLocaleDateString('pt-BR', { month: 'long' });
@@ -322,7 +341,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   }
                   aria-label={
                     isFinanceLocked
-                      ? 'Desbloquear saldo em Finanças'
+                      ? 'Desbloquear gastos em Finanças'
                       : hideValues
                         ? 'Mostrar valores'
                         : 'Ocultar valores'
@@ -351,43 +370,97 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               </button>
             </div>
 
-            {/* Hero Saldo */}
-            <div className="flex flex-wrap items-baseline justify-between gap-3">
-              <button
-                type="button"
-                onClick={() => {
-                  hapticSelection();
-                  setCurrentTab('financas');
-                }}
-                title="Abrir Finanças"
-                className={`text-left cursor-pointer hover:opacity-85 transition-opacity min-w-0 ${
-                  isFinanceLocked
-                    ? 'text-[#1D1816] dark:text-[#F5EFE6]'
-                    : monthlyFlow.balance < 0
-                      ? 'text-[#B93842] dark:text-[#E06A72]'
-                      : 'text-[#1D1816] dark:text-[#F5EFE6]'
-                }`}
-              >
-                <span className="block text-[11px] font-medium text-[#5C534E] dark:text-[#AFA69F] mb-0.5">
-                  Saldo líquido do mês
-                </span>
-                <span className="block font-editorial-num text-3xl sm:text-4xl font-semibold tracking-tight truncate">
-                  {isFinanceLocked ? 'R$ •••••' : formatMoney(monthlyFlow.balance)}
-                </span>
-              </button>
-
-              {isFinanceLocked && (
+            {/* Hero Gastos do Mês */}
+            <div className="space-y-2.5">
+              <div className="flex flex-wrap items-baseline justify-between gap-3">
                 <button
                   type="button"
                   onClick={() => {
                     hapticSelection();
                     setCurrentTab('financas');
                   }}
-                  className="pressable min-h-[40px] px-3.5 rounded-xl border border-[#E5DEC9] dark:border-[#2C2522] bg-[#FAF7F2] dark:bg-[#13100E] text-xs font-semibold text-[#1D1816] dark:text-[#F5EFE6] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                  title="Abrir análise completa em Finanças"
+                  className="text-left cursor-pointer hover:opacity-85 transition-opacity min-w-0 text-[#1D1816] dark:text-[#F5EFE6]"
                 >
-                  <Lock className="w-3.5 h-3.5 text-[#A9442E] dark:text-[#E07A5F]" />
-                  <span>Desbloquear</span>
+                  <span className="block text-[11px] font-medium text-[#5C534E] dark:text-[#AFA69F] mb-0.5">
+                    Total gasto em {currentMonthLabel}
+                  </span>
+                  <span className="block font-editorial-num text-3xl sm:text-4xl font-semibold tracking-tight truncate">
+                    {isFinanceLocked ? 'R$ •••••' : formatMoney(monthlyFlow.routineExpense)}
+                  </span>
                 </button>
+
+                {isFinanceLocked ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      hapticSelection();
+                      setCurrentTab('financas');
+                    }}
+                    className="pressable min-h-[40px] px-3.5 rounded-xl border border-[#E5DEC9] dark:border-[#2C2522] bg-[#FAF7F2] dark:bg-[#13100E] text-xs font-semibold text-[#1D1816] dark:text-[#F5EFE6] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                  >
+                    <Lock className="w-3.5 h-3.5 text-[#A9442E] dark:text-[#E07A5F]" />
+                    <span>Desbloquear</span>
+                  </button>
+                ) : (
+                  <div className="text-left sm:text-right space-y-0.5 font-mono tabular-nums">
+                    {monthlyFlow.totalOutflowsIncomePct !== null ? (
+                      <p
+                        className={`text-xs font-bold ${
+                          monthlyFlow.totalOutflowsIncomePct > 95
+                            ? 'text-[#B93842] dark:text-[#E06A72]'
+                            : monthlyFlow.totalOutflowsIncomePct > 75
+                              ? 'text-[#B46914] dark:text-[#E0A148]'
+                              : 'text-[#246A49] dark:text-[#4AA878]'
+                        }`}
+                      >
+                        {monthlyFlow.routineIncomePct}% das entradas em gastos
+                      </p>
+                    ) : (
+                      <p className="text-xs font-medium text-[#5C534E] dark:text-[#AFA69F] font-sans">
+                        Sem entradas registradas no mês
+                      </p>
+                    )}
+                    {monthlyFlow.invested > 0 && (
+                      <p className="text-[11px] font-semibold text-[#246A49] dark:text-[#4AA878]">
+                        Investido no mês: {formatMoney(monthlyFlow.invested)}
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {!isFinanceLocked && monthlyFlow.income > 0 && (
+                <div className="space-y-1">
+                  <div className="w-full h-2 rounded-full bg-[#EFE9DF] dark:bg-[#241E1B] overflow-hidden flex">
+                    <div
+                      className={`h-full transition-all duration-300 ${
+                        (monthlyFlow.routineIncomePct ?? 0) > 95
+                          ? 'bg-[#B93842] dark:bg-[#E06A72]'
+                          : (monthlyFlow.routineIncomePct ?? 0) > 75
+                            ? 'bg-[#B46914] dark:bg-[#E0A148]'
+                            : 'bg-[#A9442E] dark:bg-[#E07A5F]'
+                      }`}
+                      style={{
+                        width: `${Math.min(100, monthlyFlow.routineIncomePct ?? 0)}%`,
+                      }}
+                    />
+                    {monthlyFlow.invested > 0 && (
+                      <div
+                        className="h-full bg-[#246A49] dark:bg-[#4AA878] transition-all duration-300"
+                        style={{
+                          width: `${Math.max(
+                            0,
+                            Math.min(
+                              100 - Math.min(100, monthlyFlow.routineIncomePct ?? 0),
+                              Math.round((monthlyFlow.invested / monthlyFlow.income) * 100)
+                            )
+                          )}%`,
+                        }}
+                      />
+                    )}
+                  </div>
+                </div>
               )}
             </div>
 
@@ -396,7 +469,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <div className="pr-3">
                 <span className="text-[11px] font-medium text-[#5C534E] dark:text-[#AFA69F] flex items-center gap-1">
                   <ArrowDownLeft className="w-3 h-3 text-[#246A49] dark:text-[#4AA878]" />
-                  <span>Entradas</span>
+                  <span>Entradas registradas</span>
                 </span>
                 <p className="mt-0.5 text-sm sm:text-base font-bold font-mono tabular-nums text-[#246A49] dark:text-[#4AA878] truncate">
                   {isFinanceLocked ? 'R$ •••' : formatMoney(monthlyFlow.income)}
@@ -406,10 +479,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <div className="pl-3 sm:px-4 border-l border-[#E5DEC9] dark:border-[#2C2522] sm:border-l-0">
                 <span className="text-[11px] font-medium text-[#5C534E] dark:text-[#AFA69F] flex items-center gap-1">
                   <ArrowUpRight className="w-3 h-3 text-[#B93842] dark:text-[#E06A72]" />
-                  <span>Saídas</span>
+                  <span>Total de saídas</span>
                 </span>
                 <p className="mt-0.5 text-sm sm:text-base font-bold font-mono tabular-nums text-[#B93842] dark:text-[#E06A72] truncate">
-                  {isFinanceLocked ? 'R$ •••' : formatMoney(monthlyFlow.expense)}
+                  {isFinanceLocked ? 'R$ •••' : formatMoney(monthlyFlow.totalOutflows)}
                 </p>
               </div>
 

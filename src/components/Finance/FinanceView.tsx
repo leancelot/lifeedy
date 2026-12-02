@@ -37,10 +37,14 @@ import { getFinanceCategoryLabel } from '../../utils/financeCategoryUtils';
 import { exportMonthlyFinanceCsv } from '../../utils/financeCsvExport';
 import {
   computeMonthlyRecurringSummary,
-  computeProjectedBalance,
   getRecurringMonthDismissStorageKey,
   PendingRecurringExpense,
 } from '../../utils/financeForecastUtils';
+import {
+  computePeriodSpendingAnalytics,
+  shiftPeriodReferenceDate,
+  SpendingPeriodMode,
+} from '../../utils/financeSpendingAnalytics';
 import { lazyWithRetry } from '../../utils/lazyWithRetry';
 import type { QuickCreateRequest } from '../Common/QuickCreateModal';
 import {
@@ -154,6 +158,7 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
   } = useFinance();
 
   const [activeSubTab, setActiveSubTab] = useState<FinanceSubTab>('visao_geral');
+  const [periodMode, setPeriodMode] = useState<SpendingPeriodMode>('monthly');
   const [currentDate, setCurrentDate] = useState(new Date());
   const [filterType, setFilterType] = useState<
     'all' | 'receita' | 'despesa' | 'pendentes' | 'registro'
@@ -354,25 +359,18 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
     onConsumeReviewPendingBankId,
   ]);
 
-  const prevMonth = () => {
+  const prevPeriod = () => {
     hapticSelection();
-    setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1));
+    setCurrentDate((prev) => shiftPeriodReferenceDate(prev, periodMode, -1));
   };
 
-  const nextMonth = () => {
+  const nextPeriod = () => {
     hapticSelection();
-    setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1));
+    setCurrentDate((prev) => shiftPeriodReferenceDate(prev, periodMode, 1));
   };
 
   const currentMonthIndex = currentDate.getMonth();
   const currentYear = currentDate.getFullYear();
-
-  const monthName = new Intl.DateTimeFormat('pt-BR', {
-    month: 'long',
-    year: 'numeric',
-  }).format(currentDate);
-
-  const capitalizedMonth = monthName.charAt(0).toUpperCase() + monthName.slice(1);
 
   const monthlyTransactions = useMemo(
     () =>
@@ -390,17 +388,8 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
     [monthlyTransactions]
   );
 
-  const recordOnlyCount = useMemo(
-    () => monthlyTransactions.filter((tx) => Boolean(tx.ignoreInBalance)).length,
-    [monthlyTransactions]
-  );
-
-  const incomeList = effectiveMonthlyTransactions.filter((tx) => tx.type === 'receita');
   const expenseList = effectiveMonthlyTransactions.filter((tx) => tx.type === 'despesa');
-
-  const totalIncome = incomeList.reduce((sum, tx) => sum + tx.amount, 0);
   const totalExpense = expenseList.reduce((sum, tx) => sum + tx.amount, 0);
-  const balance = totalIncome - totalExpense;
 
   const recurringMonthKey = getRecurringMonthDismissStorageKey(currentYear, currentMonthIndex);
   const recurringSummary = useMemo(
@@ -414,9 +403,41 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
     [transactions, currentYear, currentMonthIndex, dismissedRecurringByMonth, recurringMonthKey]
   );
 
-  const { projectedBalance } = useMemo(
-    () => computeProjectedBalance(totalIncome, totalExpense, recurringSummary.pendingTotal),
-    [totalIncome, totalExpense, recurringSummary.pendingTotal]
+  const todayStr = getLocalTodayStr();
+
+  const spendingAnalytics = useMemo(
+    () =>
+      computePeriodSpendingAnalytics({
+        transactions,
+        referenceDate: currentDate,
+        mode: periodMode,
+        customCategories,
+        pendingRecurringTotal: recurringSummary.pendingTotal,
+        todayStr,
+      }),
+    [
+      transactions,
+      currentDate,
+      periodMode,
+      customCategories,
+      recurringSummary.pendingTotal,
+      todayStr,
+    ]
+  );
+
+  const periodTransactions = useMemo(
+    () =>
+      transactions.filter(
+        (tx) =>
+          tx.date >= spendingAnalytics.bounds.startDate &&
+          tx.date <= spendingAnalytics.bounds.endDate
+      ),
+    [transactions, spendingAnalytics.bounds.startDate, spendingAnalytics.bounds.endDate]
+  );
+
+  const recordOnlyCount = useMemo(
+    () => periodTransactions.filter((tx) => Boolean(tx.ignoreInBalance)).length,
+    [periodTransactions]
   );
 
   const launchSingleRecurring = (item: PendingRecurringExpense) => {
@@ -465,8 +486,6 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
     });
   };
 
-  const todayStr = getLocalTodayStr();
-
   const payablesSummary = useMemo(
     () => computeMonthlyPayablesSummary(transactions, currentYear, currentMonthIndex, todayStr),
     [transactions, currentYear, currentMonthIndex, todayStr]
@@ -485,13 +504,17 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
   );
 
   const comparisonSummary = useMemo(
-    () => computeMonthlyComparisonSeries(transactions, currentYear, currentMonthIndex, 6),
-    [transactions, currentYear, currentMonthIndex]
+    () =>
+      computeMonthlyComparisonSeries(transactions, currentYear, currentMonthIndex, 6, {
+        annualYear: periodMode === 'annual' ? currentYear : undefined,
+        customCategories,
+      }),
+    [transactions, currentYear, currentMonthIndex, periodMode, customCategories]
   );
 
   const visibleTransactions = useMemo(
     () =>
-      monthlyTransactions.filter((tx) => {
+      periodTransactions.filter((tx) => {
         if (filterType === 'registro') {
           if (!tx.ignoreInBalance) return false;
         } else if (filterType === 'pendentes') {
@@ -515,7 +538,7 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
         }
         return true;
       }),
-    [monthlyTransactions, filterType, categoryFilter, searchQuery]
+    [periodTransactions, filterType, categoryFilter, searchQuery]
   );
 
   const categoryExpenses: Record<string, number> = {};
@@ -589,11 +612,15 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
     }
   };
 
-  const openNewTransaction = (presetType: TransactionType = 'despesa') => {
+  const openNewTransaction = (
+    presetType: TransactionType = 'despesa',
+    initialCategory?: FinanceCategory
+  ) => {
     hapticImpactLight();
     onOpenQuickCreate?.({
       tab: 'transaction',
       initialTxType: presetType,
+      initialTxCategory: initialCategory,
     });
   };
 
@@ -765,29 +792,63 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
       {/* Month Bar + Actions + 2 Editorial Sub-tabs */}
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2.5">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <div className="flex items-center h-10 bg-[#FFFFFF] dark:bg-[#191513] border border-[#E5DEC9] dark:border-[#2C2522] rounded-xl p-0.5">
               <button
                 type="button"
-                onClick={prevMonth}
-                title="Mês anterior"
-                aria-label="Mês anterior"
+                onClick={prevPeriod}
+                title="Período anterior"
+                aria-label="Período anterior"
                 className="pressable w-9 h-9 flex items-center justify-center rounded-lg text-[#5C534E] dark:text-[#AFA69F] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
               <span className="font-display px-2.5 text-sm sm:text-base font-semibold text-[#1D1816] dark:text-[#F5EFE6] whitespace-nowrap">
-                {capitalizedMonth}
+                {spendingAnalytics.bounds.label}
               </span>
               <button
                 type="button"
-                onClick={nextMonth}
-                title="Próximo mês"
-                aria-label="Próximo mês"
+                onClick={nextPeriod}
+                title="Próximo período"
+                aria-label="Próximo período"
                 className="pressable w-9 h-9 flex items-center justify-center rounded-lg text-[#5C534E] dark:text-[#AFA69F] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] cursor-pointer"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
+            </div>
+
+            <div
+              role="group"
+              aria-label="Janela de tempo de Finanças"
+              className="inline-flex items-center h-10 p-1 rounded-xl bg-[#EFE9DF]/80 dark:bg-[#241E1B] border border-[#E5DEC9] dark:border-[#2C2522]"
+            >
+              {(
+                [
+                  { id: 'monthly', label: 'Mensal' },
+                  { id: 'semiannual', label: '6 meses' },
+                  { id: 'annual', label: 'Anual' },
+                ] as const
+              ).map((opt) => {
+                const active = periodMode === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => {
+                      hapticSelection();
+                      setPeriodMode(opt.id);
+                    }}
+                    aria-pressed={active}
+                    className={`px-2.5 h-8 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                      active
+                        ? 'bg-[#FFFFFF] dark:bg-[#191513] text-[#1D1816] dark:text-[#F5EFE6] shadow-xs'
+                        : 'text-[#5C534E] dark:text-[#AFA69F] hover:text-[#1D1816] dark:hover:text-[#F5EFE6]'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
             </div>
 
             <button
@@ -1001,13 +1062,10 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
       {activeSubTab === 'visao_geral' && (
         <FinanceOverviewTab
           enabledModules={enabledModules}
+          periodMode={periodMode}
+          analytics={spendingAnalytics}
           monthlyBudgetAlerts={monthlyBudgetAlerts}
-          totalIncome={totalIncome}
           totalExpense={totalExpense}
-          balance={balance}
-          projectedBalance={projectedBalance}
-          incomeCount={incomeList.length}
-          expenseCount={expenseList.length}
           payablesSummary={payablesSummary}
           cardInvoices={cardInvoices}
           creditCards={creditCards}
@@ -1028,6 +1086,7 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
             setActiveSubTab('movimentos');
           }}
           onNewTransaction={openNewTransaction}
+          onEditTransaction={openEditTransaction}
           onOpenBudgetModal={openBudgetModal}
           onOpenCardManager={() => setIsCardManagerOpen(true)}
           onSelectInvoice={(inv) => setActiveInvoiceDetail(inv)}
@@ -1035,7 +1094,12 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
           onLaunchSingleRecurring={launchSingleRecurring}
           onLaunchAllPendingRecurring={launchAllPendingRecurring}
           onDismissRecurringForMonth={dismissRecurringForMonth}
-          onSelectMonth={(year, monthIdx) => setCurrentDate(new Date(year, monthIdx, 1))}
+          onSelectMonth={(year, monthIdx) => {
+            setCurrentDate(new Date(year, monthIdx, 1));
+            if (periodMode === 'annual') {
+              setPeriodMode('monthly');
+            }
+          }}
           onOpenNewGoal={openNewGoalModal}
           onOpenEditGoal={openEditGoalModal}
           onDeleteGoal={deleteGoal}
@@ -1052,12 +1116,15 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
       {activeSubTab === 'movimentos' && (
         <FinanceMovementsTab
           enabledModules={enabledModules}
+          periodMode={periodMode}
+          periodLabel={spendingAnalytics.bounds.label}
+          onResetToMonthly={() => setPeriodMode('monthly')}
           todayStr={todayStr}
           bankListenerSupported={bankListenerSupported}
           bankListenerPermission={bankListenerPermission}
           pendingBankNotifications={pendingBankNotifications}
           scheduledValueMessages={scheduledValueMessages}
-          monthlyTransactionsCount={monthlyTransactions.length}
+          monthlyTransactionsCount={periodTransactions.length}
           visibleTransactions={visibleTransactions}
           recordOnlyCount={recordOnlyCount}
           payablesSummary={payablesSummary}
@@ -1190,7 +1257,13 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
       {enabledModules.creditCards && (
         <CardInvoiceDetailModal
           invoice={activeInvoiceDetail}
-          monthLabel={capitalizedMonth}
+          monthLabel={(() => {
+            const raw = new Intl.DateTimeFormat('pt-BR', {
+              month: 'long',
+              year: 'numeric',
+            }).format(currentDate);
+            return raw.charAt(0).toUpperCase() + raw.slice(1);
+          })()}
           formatMoney={formatMoney}
           getCategoryLabel={getCategoryLabel}
           onPayInvoice={payCardInvoice}

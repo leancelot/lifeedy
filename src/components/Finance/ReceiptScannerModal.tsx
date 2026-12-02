@@ -859,10 +859,10 @@ export const ReceiptScannerModal: React.FC<ReceiptScannerModalProps> = ({
               />
               <label htmlFor="scannerIgnoreInBalanceCheckbox" className="cursor-pointer space-y-0.5">
                 <span className="block text-xs font-semibold text-zinc-800 dark:text-zinc-200">
-                  Apenas guardar nota (não alterar o saldo do mês)
+                  Apenas guardar nota (não somar nos gastos do mês)
                 </span>
                 <span className="block text-[11px] text-zinc-500 dark:text-zinc-400 leading-relaxed">
-                  Salva em Lançamentos para histórico e controle, sem descontar do dinheiro atual.
+                  Salva em Lançamentos para histórico e controle, sem contar nos totais do período.
                 </span>
               </label>
             </div>

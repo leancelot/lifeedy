@@ -1,20 +1,25 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   AlertTriangle,
-  ArrowDownRight,
+  ArrowDownLeft,
   ArrowUpRight,
+  Award,
   CalendarClock,
   ChevronDown,
   ChevronUp,
   Clock,
   CreditCard,
+  Flame,
   Pencil,
   PieChart as PieChartIcon,
   Plus,
   Repeat,
   SlidersHorizontal,
+  Sparkles,
   Target,
   Trash2,
+  TrendingDown,
+  TrendingUp,
   X,
 } from 'lucide-react';
 import { hapticImpactLight, hapticSelection, hapticSuccess } from '../../services/hapticsService';
@@ -37,17 +42,18 @@ import {
 } from '../../utils/financeCardAndPayablesUtils';
 import { getFinanceCategoryColor } from '../../utils/financeCategoryUtils';
 import { PendingRecurringExpense } from '../../utils/financeForecastUtils';
+import {
+  PeriodSpendingAnalytics,
+  SpendingPeriodMode,
+} from '../../utils/financeSpendingAnalytics';
 import { MonthlyComparisonChart } from './MonthlyComparisonChart';
 
 interface FinanceOverviewTabProps {
   enabledModules: AppModulesConfig;
+  periodMode: SpendingPeriodMode;
+  analytics: PeriodSpendingAnalytics;
   monthlyBudgetAlerts: MonthlyBudgetAlert[];
-  totalIncome: number;
   totalExpense: number;
-  balance: number;
-  projectedBalance: number;
-  incomeCount: number;
-  expenseCount: number;
   payablesSummary: MonthlyPayablesSummary;
   cardInvoices: MonthlyCardInvoice[];
   creditCards: CreditCardAccount[];
@@ -66,7 +72,8 @@ interface FinanceOverviewTabProps {
     filter: 'all' | 'receita' | 'despesa' | 'pendentes' | 'registro',
     category?: FinanceCategory | null
   ) => void;
-  onNewTransaction: (txType: TransactionType) => void;
+  onNewTransaction: (txType: TransactionType, initialCategory?: FinanceCategory) => void;
+  onEditTransaction?: (tx: Transaction) => void;
   onOpenBudgetModal: () => void;
   onOpenCardManager: () => void;
   onSelectInvoice: (inv: MonthlyCardInvoice) => void;
@@ -82,15 +89,14 @@ interface FinanceOverviewTabProps {
   onOpenAddToGoal: (goal: { id: string; title: string }) => void;
 }
 
+type CategoryScopeFilter = 'all' | 'routine' | 'investments';
+
 export const FinanceOverviewTab: React.FC<FinanceOverviewTabProps> = ({
   enabledModules,
+  periodMode,
+  analytics,
   monthlyBudgetAlerts,
-  totalIncome,
   totalExpense,
-  balance,
-  projectedBalance,
-  incomeCount,
-  expenseCount,
   payablesSummary,
   cardInvoices,
   creditCards,
@@ -107,6 +113,7 @@ export const FinanceOverviewTab: React.FC<FinanceOverviewTabProps> = ({
   getCategoryLabel,
   onSelectFilterAndOpenMovements,
   onNewTransaction,
+  onEditTransaction,
   onOpenBudgetModal,
   onOpenCardManager,
   onSelectInvoice,
@@ -121,6 +128,9 @@ export const FinanceOverviewTab: React.FC<FinanceOverviewTabProps> = ({
   onQuickUpdateGoalAmount,
   onOpenAddToGoal,
 }) => {
+  const [categoryScope, setCategoryScope] = useState<CategoryScopeFilter>('all');
+  const [showAllCategories, setShowAllCategories] = useState(false);
+
   const hasPayables = enabledModules.payables && payablesSummary.pendingCount > 0;
   const hasInvoices =
     enabledModules.creditCards && (cardInvoices.length > 0 || creditCards.length > 0);
@@ -128,6 +138,30 @@ export const FinanceOverviewTab: React.FC<FinanceOverviewTabProps> = ({
   const hasCommitments = hasPayables || hasInvoices || hasRecurring;
 
   const configuredBudgets = budgetLimits.filter((b) => b.monthlyLimit > 0);
+  const budgetByCategory = useMemo(
+    () => new Map(configuredBudgets.map((b) => [b.category, b.monthlyLimit])),
+    [configuredBudgets]
+  );
+
+  const filteredCategories = useMemo(() => {
+    return analytics.categories.filter((cat) => {
+      if (categoryScope === 'routine') return !cat.isInvestment;
+      if (categoryScope === 'investments') return cat.isInvestment;
+      return true;
+    });
+  }, [analytics.categories, categoryScope]);
+
+  const maxFilteredAmount = filteredCategories[0]?.amount || 0;
+  const scopeTotalAmount = useMemo(
+    () => filteredCategories.reduce((sum, item) => sum + item.amount, 0),
+    [filteredCategories]
+  );
+
+  const visibleCategories = showAllCategories
+    ? filteredCategories
+    : filteredCategories.slice(0, 6);
+
+  const highestSpend = analytics.highestRoutineExpense || analytics.highestOutflowOverall;
 
   return (
     <div className="space-y-4 animate-tab-enter">
@@ -159,80 +193,9 @@ export const FinanceOverviewTab: React.FC<FinanceOverviewTabProps> = ({
         </div>
       )}
 
-      {/* Balanço do Mês + KPIs Acionáveis */}
+      {/* Bloco 1 · Hero de Gastos, Entradas (% comprometido) e Investimentos */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-        <div className="bg-[#FFFFFF] dark:bg-[#191513] border border-[#E5DEC9] dark:border-[#2C2522] rounded-2xl p-4 flex flex-col justify-between gap-2">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-[#5C534E] dark:text-[#AFA69F]">
-              Saldo do mês
-            </span>
-            <span className="text-[11px] font-mono tabular-nums text-[#8D827A]">
-              {incomeCount + expenseCount} mov.
-            </span>
-          </div>
-          <div
-            className={`font-editorial-num text-2xl sm:text-3xl font-semibold tracking-tight truncate ${
-              balance < 0
-                ? 'text-[#B93842] dark:text-[#E06A72]'
-                : 'text-[#1D1816] dark:text-[#F5EFE6]'
-            }`}
-          >
-            {formatMoney(balance)}
-          </div>
-          <div className="text-[11px] text-[#5C534E] dark:text-[#AFA69F] font-mono tabular-nums truncate">
-            {recurringPendingTotal > 0
-              ? `Após fixas pendentes: ${formatMoney(projectedBalance)}`
-              : balance >= 0
-                ? 'Fechamento mensal positivo'
-                : 'Saídas acima das entradas'}
-          </div>
-        </div>
-
-        {/* Receitas */}
-        <div
-          onClick={() => {
-            hapticSelection();
-            onSelectFilterAndOpenMovements('receita', null);
-          }}
-          role="button"
-          tabIndex={0}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              onSelectFilterAndOpenMovements('receita', null);
-            }
-          }}
-          className="pressable min-w-0 bg-[#FFFFFF] dark:bg-[#191513] border border-[#E5DEC9] dark:border-[#2C2522] hover:border-[#246A49] dark:hover:border-[#4AA878] rounded-2xl p-4 cursor-pointer flex flex-col justify-between gap-2 transition-colors"
-        >
-          <div className="flex items-center justify-between gap-1.5">
-            <span className="text-xs font-semibold text-[#5C534E] dark:text-[#AFA69F] min-w-0 truncate">
-              Receitas
-            </span>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                hapticImpactLight();
-                onNewTransaction('receita');
-              }}
-              title="Adicionar nova receita"
-              aria-label="Adicionar receita"
-              className="pressable h-7 px-2.5 rounded-lg bg-[#E7F3EC] dark:bg-[#172820] text-[#246A49] dark:text-[#4AA878] hover:opacity-90 text-[11px] font-semibold inline-flex items-center gap-0.5 cursor-pointer whitespace-nowrap shrink-0"
-            >
-              <Plus className="w-3 h-3" />
-              <span>Entrada</span>
-            </button>
-          </div>
-          <div className="font-editorial-num text-xl sm:text-2xl font-semibold tracking-tight text-[#246A49] dark:text-[#4AA878] truncate">
-            {formatMoney(totalIncome)}
-          </div>
-          <div className="flex items-center justify-between text-[11px] text-[#8D827A] font-mono tabular-nums">
-            <span className="truncate">{incomeCount} entrada(s)</span>
-            <ArrowUpRight className="w-3.5 h-3.5 text-[#246A49] dark:text-[#4AA878] shrink-0" />
-          </div>
-        </div>
-
-        {/* Despesas */}
+        {/* Card 1: Gastos do dia a dia */}
         <div
           onClick={() => {
             hapticSelection();
@@ -250,7 +213,7 @@ export const FinanceOverviewTab: React.FC<FinanceOverviewTabProps> = ({
         >
           <div className="flex items-center justify-between gap-1.5">
             <span className="text-xs font-semibold text-[#5C534E] dark:text-[#AFA69F] min-w-0 truncate">
-              Despesas
+              Gastos do dia a dia
             </span>
             <button
               type="button"
@@ -259,33 +222,533 @@ export const FinanceOverviewTab: React.FC<FinanceOverviewTabProps> = ({
                 hapticImpactLight();
                 onNewTransaction('despesa');
               }}
-              title="Adicionar nova despesa"
-              aria-label="Adicionar despesa"
+              title="Adicionar novo gasto"
+              aria-label="Adicionar gasto"
               className="pressable h-7 px-2.5 rounded-lg bg-[#F7E5E7] dark:bg-[#2B1719] text-[#B93842] dark:text-[#E06A72] hover:opacity-90 text-[11px] font-semibold inline-flex items-center gap-0.5 cursor-pointer whitespace-nowrap shrink-0"
             >
               <Plus className="w-3 h-3" />
               <span>Gasto</span>
             </button>
           </div>
-          <div className="font-editorial-num text-xl sm:text-2xl font-semibold tracking-tight text-[#B93842] dark:text-[#E06A72] truncate">
-            {formatMoney(totalExpense)}
+
+          <div className="font-editorial-num text-2xl sm:text-3xl font-semibold tracking-tight text-[#1D1816] dark:text-[#F5EFE6] truncate">
+            {formatMoney(analytics.routineSpendTotal)}
           </div>
-          {enabledModules.payables ? (
-            <div className="text-[11px] text-[#8D827A] flex items-center gap-1.5 truncate font-mono tabular-nums">
-              <span className="truncate">Pago: {formatMoney(payablesSummary.totalPaid)}</span>
-              <span aria-hidden="true">·</span>
-              <span className="truncate">A pagar: {formatMoney(payablesSummary.totalPending)}</span>
+
+          <div className="flex items-center justify-between gap-2 text-[11px] font-mono tabular-nums">
+            {analytics.routineDeltaPct !== null ? (
+              <span
+                className={`inline-flex items-center gap-1 font-semibold truncate ${
+                  analytics.routineDeltaPct <= 0
+                    ? 'text-[#246A49] dark:text-[#4AA878]'
+                    : 'text-[#B93842] dark:text-[#E06A72]'
+                }`}
+              >
+                {analytics.routineDeltaPct <= 0 ? (
+                  <TrendingDown className="w-3.5 h-3.5 shrink-0" />
+                ) : (
+                  <TrendingUp className="w-3.5 h-3.5 shrink-0" />
+                )}
+                <span>
+                  {analytics.routineDeltaPct > 0 ? '+' : ''}
+                  {analytics.routineDeltaPct}% vs. {analytics.bounds.previousLabel}
+                </span>
+              </span>
+            ) : (
+              <span className="text-[#8D827A] truncate font-sans">
+                {analytics.routineSpendCount} saída(s) de consumo
+              </span>
+            )}
+            <ArrowUpRight className="w-3.5 h-3.5 text-[#B93842] dark:text-[#E06A72] shrink-0" />
+          </div>
+        </div>
+
+        {/* Card 2: Entradas & % sobre as entradas */}
+        <div
+          onClick={() => {
+            hapticSelection();
+            onSelectFilterAndOpenMovements('receita', null);
+          }}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              onSelectFilterAndOpenMovements('receita', null);
+            }
+          }}
+          className="pressable min-w-0 bg-[#FFFFFF] dark:bg-[#191513] border border-[#E5DEC9] dark:border-[#2C2522] hover:border-[#246A49] dark:hover:border-[#4AA878] rounded-2xl p-4 cursor-pointer flex flex-col justify-between gap-2 transition-colors"
+        >
+          <div className="flex items-center justify-between gap-1.5">
+            <span className="text-xs font-semibold text-[#5C534E] dark:text-[#AFA69F] min-w-0 truncate">
+              Entradas registradas
+            </span>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                hapticImpactLight();
+                onNewTransaction('receita');
+              }}
+              title="Adicionar nova entrada"
+              aria-label="Adicionar entrada"
+              className="pressable h-7 px-2.5 rounded-lg bg-[#E7F3EC] dark:bg-[#172820] text-[#246A49] dark:text-[#4AA878] hover:opacity-90 text-[11px] font-semibold inline-flex items-center gap-0.5 cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <Plus className="w-3 h-3" />
+              <span>Entrada</span>
+            </button>
+          </div>
+
+          <div className="font-editorial-num text-xl sm:text-2xl font-semibold tracking-tight text-[#246A49] dark:text-[#4AA878] truncate">
+            {formatMoney(analytics.incomeTotal)}
+          </div>
+
+          {analytics.incomeTotal > 0 ? (
+            <div className="space-y-1.5">
+              <div className="w-full h-1.5 rounded-full bg-[#EFE9DF] dark:bg-[#241E1B] overflow-hidden flex">
+                <div
+                  className={`h-full transition-all duration-300 ${
+                    (analytics.routineSpendIncomePct ?? 0) > 95
+                      ? 'bg-[#B93842] dark:bg-[#E06A72]'
+                      : (analytics.routineSpendIncomePct ?? 0) > 75
+                        ? 'bg-[#B46914] dark:bg-[#E0A148]'
+                        : 'bg-[#A9442E] dark:bg-[#E07A5F]'
+                  }`}
+                  style={{
+                    width: `${Math.min(100, analytics.routineSpendIncomePct ?? 0)}%`,
+                  }}
+                />
+                {analytics.investedTotal > 0 && (
+                  <div
+                    className="h-full bg-[#246A49] dark:bg-[#4AA878] transition-all duration-300"
+                    style={{
+                      width: `${Math.max(
+                        0,
+                        Math.min(
+                          100 - Math.min(100, analytics.routineSpendIncomePct ?? 0),
+                          analytics.investedIncomePct ?? 0
+                        )
+                      )}%`,
+                    }}
+                  />
+                )}
+              </div>
+              <div className="flex items-center justify-between gap-2 text-[11px] font-mono tabular-nums">
+                <span className="font-semibold text-[#1D1816] dark:text-[#F5EFE6] truncate">
+                  {analytics.totalOutflowsIncomePct}% das entradas em saídas
+                </span>
+                <span className="text-[#8D827A] shrink-0">{analytics.incomeCount}x</span>
+              </div>
             </div>
           ) : (
-            <div className="flex items-center justify-between text-[11px] text-[#8D827A] font-mono tabular-nums">
-              <span className="truncate">{expenseCount} saída(s)</span>
-              <ArrowDownRight className="w-3.5 h-3.5 text-[#B93842] dark:text-[#E06A72] shrink-0" />
+            <div className="flex items-center justify-between text-[11px] text-[#8D827A]">
+              <span className="truncate">Sem entradas neste período</span>
+              <ArrowDownLeft className="w-3.5 h-3.5 text-[#246A49] dark:text-[#4AA878] shrink-0" />
             </div>
           )}
         </div>
+
+        {/* Card 3: Investimentos Separados */}
+        <div
+          onClick={() => {
+            hapticSelection();
+            onSelectFilterAndOpenMovements('despesa', 'investimentos');
+          }}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              onSelectFilterAndOpenMovements('despesa', 'investimentos');
+            }
+          }}
+          className="pressable min-w-0 bg-[#FFFFFF] dark:bg-[#191513] border border-[#E5DEC9] dark:border-[#2C2522] hover:border-[#246A49] dark:hover:border-[#4AA878] rounded-2xl p-4 cursor-pointer flex flex-col justify-between gap-2 transition-colors"
+        >
+          <div className="flex items-center justify-between gap-1.5">
+            <span className="text-xs font-semibold text-[#5C534E] dark:text-[#AFA69F] min-w-0 truncate">
+              Investimentos
+            </span>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                hapticImpactLight();
+                onNewTransaction('despesa', 'investimentos');
+              }}
+              title="Registrar novo aporte"
+              aria-label="Registrar aporte"
+              className="pressable h-7 px-2.5 rounded-lg bg-[#E7F3EC] dark:bg-[#172820] text-[#246A49] dark:text-[#4AA878] hover:opacity-90 text-[11px] font-semibold inline-flex items-center gap-0.5 cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <Plus className="w-3 h-3" />
+              <span>Aporte</span>
+            </button>
+          </div>
+
+          <div className="font-editorial-num text-xl sm:text-2xl font-semibold tracking-tight text-[#246A49] dark:text-[#4AA878] truncate">
+            {formatMoney(analytics.investedTotal)}
+          </div>
+
+          <div className="flex items-center justify-between gap-2 text-[11px] text-[#5C534E] dark:text-[#AFA69F] font-mono tabular-nums">
+            <span className="truncate">
+              {analytics.investedIncomePct !== null
+                ? `${analytics.investedIncomePct}% das entradas · ${analytics.investedCount} aporte(s)`
+                : `${analytics.investedCount} aporte(s) separado(s)`}
+            </span>
+            <Sparkles className="w-3.5 h-3.5 text-[#246A49] dark:text-[#4AA878] shrink-0" />
+          </div>
+        </div>
       </div>
 
-      {/* Compromissos do Mês (Contas a pagar + Faturas de Cartão + Contas fixas) */}
+      {/* Bloco 2 · Raio-X do Período: Média Diária, Maior Gasto e Previsão / Comparativo */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        {/* Média Diária */}
+        <div className="bg-[#FFFFFF] dark:bg-[#191513] border border-[#E5DEC9] dark:border-[#2C2522] rounded-2xl p-4 space-y-1.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-[#5C534E] dark:text-[#AFA69F]">
+              Média diária de gastos
+            </span>
+            <CalendarClock className="w-4 h-4 text-[#A9442E] dark:text-[#E07A5F] shrink-0" />
+          </div>
+          <div className="font-mono tabular-nums text-lg sm:text-xl font-bold text-[#1D1816] dark:text-[#F5EFE6]">
+            {formatMoney(analytics.dailyAverageRoutineSpend)}
+            <span className="text-xs font-medium text-[#8D827A]">/dia</span>
+          </div>
+          <p className="text-[11px] text-[#5C534E] dark:text-[#AFA69F] font-mono tabular-nums truncate">
+            Base de {analytics.bounds.elapsedDays} dia(s) · Total saídas: {formatMoney(analytics.totalOutflows)}
+          </p>
+        </div>
+
+        {/* Maior Gasto do Período */}
+        <div
+          onClick={() => {
+            if (!highestSpend) return;
+            hapticSelection();
+            if (onEditTransaction) {
+              onEditTransaction(highestSpend.transaction);
+            } else {
+              onSelectFilterAndOpenMovements('despesa', highestSpend.category);
+            }
+          }}
+          role={highestSpend ? 'button' : undefined}
+          tabIndex={highestSpend ? 0 : undefined}
+          onKeyDown={(e) => {
+            if (!highestSpend) return;
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              if (onEditTransaction) {
+                onEditTransaction(highestSpend.transaction);
+              } else {
+                onSelectFilterAndOpenMovements('despesa', highestSpend.category);
+              }
+            }
+          }}
+          className={`bg-[#FFFFFF] dark:bg-[#191513] border border-[#E5DEC9] dark:border-[#2C2522] rounded-2xl p-4 space-y-1.5 ${
+            highestSpend
+              ? 'pressable cursor-pointer hover:border-[#A9442E] dark:hover:border-[#E07A5F] transition-colors'
+              : ''
+          }`}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-[#5C534E] dark:text-[#AFA69F]">
+              Maior gasto do período
+            </span>
+            <Flame className="w-4 h-4 text-[#B93842] dark:text-[#E06A72] shrink-0" />
+          </div>
+
+          {highestSpend ? (
+            <>
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="text-sm font-bold text-[#1D1816] dark:text-[#F5EFE6] truncate">
+                  {highestSpend.title}
+                </span>
+                <span className="font-mono tabular-nums text-base sm:text-lg font-bold text-[#B93842] dark:text-[#E06A72] shrink-0">
+                  {formatMoney(highestSpend.amount)}
+                </span>
+              </div>
+              <p className="text-[11px] text-[#5C534E] dark:text-[#AFA69F] font-mono tabular-nums truncate">
+                {getCategoryLabel(highestSpend.category)} ·{' '}
+                {highestSpend.date.split('-').reverse().join('/')}
+              </p>
+            </>
+          ) : (
+            <p className="text-xs text-[#8D827A] pt-1">
+              Nenhum gasto registrado neste período.
+            </p>
+          )}
+        </div>
+
+        {/* Previsão até o fim do mês (mês vigente) OU Comparativo contra período anterior */}
+        {analytics.monthForecast ? (
+          <div className="sm:col-span-2 lg:col-span-1 bg-[#FFFFFF] dark:bg-[#191513] border border-[#E5DEC9] dark:border-[#2C2522] rounded-2xl p-4 space-y-1.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-[#5C534E] dark:text-[#AFA69F]">
+                Previsão até o fim do mês
+              </span>
+              <span className="text-[11px] font-semibold text-[#B46914] dark:text-[#E0A148] font-mono tabular-nums">
+                +{analytics.monthForecast.remainingDays}d
+              </span>
+            </div>
+            <div className="font-mono tabular-nums text-lg sm:text-xl font-bold text-[#B46914] dark:text-[#E0A148]">
+              {formatMoney(analytics.monthForecast.projectedRoutineTotal)}
+            </div>
+            <p className="text-[11px] text-[#5C534E] dark:text-[#AFA69F] font-mono tabular-nums truncate">
+              {analytics.monthForecast.pendingRecurringTotal > 0
+                ? `Inclui ${formatMoney(analytics.monthForecast.pendingRecurringTotal)} fixas · ~${formatMoney(analytics.monthForecast.dailyVariableRate)}/dia`
+                : `Ritmo variável: ~${formatMoney(analytics.monthForecast.dailyVariableRate)}/dia`}
+            </p>
+          </div>
+        ) : (
+          <div className="sm:col-span-2 lg:col-span-1 bg-[#FFFFFF] dark:bg-[#191513] border border-[#E5DEC9] dark:border-[#2C2522] rounded-2xl p-4 space-y-1.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-[#5C534E] dark:text-[#AFA69F]">
+                Comparativo vs. {analytics.bounds.previousLabel}
+              </span>
+              {analytics.routineDeltaAmount <= 0 ? (
+                <TrendingDown className="w-4 h-4 text-[#246A49] dark:text-[#4AA878] shrink-0" />
+              ) : (
+                <TrendingUp className="w-4 h-4 text-[#B93842] dark:text-[#E06A72] shrink-0" />
+              )}
+            </div>
+            <div
+              className={`font-mono tabular-nums text-lg sm:text-xl font-bold ${
+                analytics.routineDeltaAmount <= 0
+                  ? 'text-[#246A49] dark:text-[#4AA878]'
+                  : 'text-[#B93842] dark:text-[#E06A72]'
+              }`}
+            >
+              {analytics.routineDeltaAmount > 0 ? '+' : ''}
+              {formatMoney(analytics.routineDeltaAmount)}
+            </div>
+            <p className="text-[11px] text-[#5C534E] dark:text-[#AFA69F] font-mono tabular-nums truncate">
+              Anterior: {formatMoney(analytics.previousRoutineSpendTotal)}
+              {analytics.routineDeltaPct !== null
+                ? ` (${analytics.routineDeltaPct > 0 ? '+' : ''}${analytics.routineDeltaPct}%)`
+                : ''}
+            </p>
+          </div>
+        )}
+      </div>
+
+      {/* Bloco 3 · Top Categorias (Cards com Barra e Filtro) */}
+      <section className="bg-[#FFFFFF] dark:bg-[#191513] border border-[#E5DEC9] dark:border-[#2C2522] rounded-2xl p-4 sm:p-5 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-2 min-w-0">
+            <Award className="w-4 h-4 text-[#A9442E] dark:text-[#E07A5F] shrink-0" />
+            <div className="min-w-0">
+              <h3 className="font-display text-base font-semibold text-[#1D1816] dark:text-[#F5EFE6]">
+                Top Categorias · {analytics.bounds.label}
+              </h3>
+              <p className="text-[11px] text-[#5C534E] dark:text-[#AFA69F]">
+                Onde você mais concentrou gastos ou investimentos — toque no card para ver em Movimentos
+              </p>
+            </div>
+          </div>
+
+          <div
+            role="group"
+            aria-label="Filtrar top categorias"
+            className="inline-flex items-center p-1 rounded-xl bg-[#EFE9DF]/80 dark:bg-[#241E1B] border border-[#E5DEC9] dark:border-[#2C2522] shrink-0 self-start sm:self-auto"
+          >
+            {(
+              [
+                { id: 'all', label: 'Todas' },
+                { id: 'routine', label: 'Gastos comuns' },
+                { id: 'investments', label: 'Investimentos' },
+              ] as const
+            ).map((opt) => {
+              const active = categoryScope === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => {
+                    hapticSelection();
+                    setCategoryScope(opt.id);
+                    setShowAllCategories(false);
+                  }}
+                  aria-pressed={active}
+                  className={`px-2.5 min-h-[32px] rounded-lg text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                    active
+                      ? 'bg-[#FFFFFF] dark:bg-[#191513] text-[#1D1816] dark:text-[#F5EFE6] shadow-xs'
+                      : 'text-[#5C534E] dark:text-[#AFA69F] hover:text-[#1D1816] dark:hover:text-[#F5EFE6]'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {filteredCategories.length === 0 ? (
+          <div className="py-8 text-center space-y-2.5">
+            <div className="w-11 h-11 rounded-2xl bg-[#F4E6DF] dark:bg-[#2B1F1B] text-[#A9442E] dark:text-[#E07A5F] flex items-center justify-center mx-auto">
+              <PieChartIcon className="w-5 h-5" />
+            </div>
+            <p className="text-xs font-medium text-[#5C534E] dark:text-[#AFA69F]">
+              {categoryScope === 'investments'
+                ? 'Nenhum aporte registrado na categoria Investimentos neste período.'
+                : 'Nenhuma saída registrada neste período.'}
+            </p>
+            <button
+              type="button"
+              onClick={() =>
+                onNewTransaction(
+                  'despesa',
+                  categoryScope === 'investments' ? 'investimentos' : undefined
+                )
+              }
+              className="pressable min-h-[38px] px-3.5 rounded-xl bg-[#F4E6DF] dark:bg-[#2B1F1B] text-xs font-semibold text-[#A9442E] dark:text-[#E07A5F] hover:opacity-90 cursor-pointer"
+            >
+              {categoryScope === 'investments'
+                ? '+ Registrar primeiro aporte'
+                : '+ Registrar primeira despesa'}
+            </button>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {/* Barra composta proporcional */}
+            <div className="w-full h-2.5 rounded-lg overflow-hidden flex bg-[#EFE9DF] dark:bg-[#241E1B]">
+              {filteredCategories.map((cat) => {
+                const pct = scopeTotalAmount > 0 ? (cat.amount / scopeTotalAmount) * 100 : 0;
+                const color = getFinanceCategoryColor(cat.category, customCategories);
+                return (
+                  <button
+                    key={cat.category}
+                    type="button"
+                    style={{ width: `${pct}%`, backgroundColor: color }}
+                    title={`${getCategoryLabel(cat.category)}: ${formatMoney(cat.amount)} (${pct.toFixed(1)}%)`}
+                    className="h-full transition-opacity hover:opacity-80 cursor-pointer"
+                    onClick={() => onSelectFilterAndOpenMovements('despesa', cat.category)}
+                  />
+                );
+              })}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              {visibleCategories.map((cat, idx) => {
+                const color = getFinanceCategoryColor(cat.category, customCategories);
+                const sharePct =
+                  scopeTotalAmount > 0
+                    ? Math.round((cat.amount / scopeTotalAmount) * 100)
+                    : 0;
+                const barWidthPct =
+                  maxFilteredAmount > 0
+                    ? Math.max(6, Math.round((cat.amount / maxFilteredAmount) * 100))
+                    : 0;
+                const monthlyLimit =
+                  periodMode === 'monthly' ? budgetByCategory.get(cat.category) : undefined;
+                const budgetPct =
+                  monthlyLimit && monthlyLimit > 0
+                    ? Math.round((cat.amount / monthlyLimit) * 100)
+                    : null;
+
+                return (
+                  <button
+                    key={cat.category}
+                    type="button"
+                    onClick={() => {
+                      hapticSelection();
+                      onSelectFilterAndOpenMovements('despesa', cat.category);
+                    }}
+                    className="pressable text-left p-3.5 rounded-xl border border-[#E5DEC9] dark:border-[#2C2522] bg-[#FAF7F2] dark:bg-[#13100E] hover:border-[#A9442E] dark:hover:border-[#E07A5F] transition-colors cursor-pointer space-y-2"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="text-[10px] font-mono tabular-nums font-bold text-[#8D827A] shrink-0">
+                          #{idx + 1}
+                        </span>
+                        <span
+                          className="w-2.5 h-2.5 rounded-full shrink-0"
+                          style={{ backgroundColor: color }}
+                        />
+                        <span className="text-xs font-bold text-[#1D1816] dark:text-[#F5EFE6] truncate">
+                          {getCategoryLabel(cat.category)}
+                        </span>
+                      </div>
+
+                      {cat.isInvestment ? (
+                        <span className="px-1.5 py-0.5 rounded-md bg-[#E7F3EC] dark:bg-[#172820] text-[#246A49] dark:text-[#4AA878] text-[10px] font-semibold whitespace-nowrap shrink-0">
+                          Investimento
+                        </span>
+                      ) : (
+                        <span className="text-[11px] font-mono tabular-nums font-semibold text-[#5C534E] dark:text-[#AFA69F] shrink-0">
+                          {sharePct}%
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex items-baseline justify-between gap-2 font-mono tabular-nums">
+                      <span className="text-base font-bold text-[#1D1816] dark:text-[#F5EFE6]">
+                        {formatMoney(cat.amount)}
+                      </span>
+                      <span className="text-[11px] text-[#8D827A]">
+                        {cat.count} lanç.
+                      </span>
+                    </div>
+
+                    <div className="w-full h-1.5 rounded-full bg-[#EFE9DF] dark:bg-[#241E1B] overflow-hidden">
+                      <div
+                        className="h-full rounded-full transition-all duration-300"
+                        style={{ width: `${barWidthPct}%`, backgroundColor: color }}
+                      />
+                    </div>
+
+                    {budgetPct !== null && monthlyLimit !== undefined && (
+                      <p
+                        className={`text-[10px] font-mono tabular-nums truncate ${
+                          budgetPct > 100
+                            ? 'text-[#B93842] dark:text-[#E06A72] font-semibold'
+                            : 'text-[#5C534E] dark:text-[#AFA69F]'
+                        }`}
+                      >
+                        Limite mensal: {formatMoney(monthlyLimit)} ({budgetPct}%)
+                      </p>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            {filteredCategories.length > 6 && (
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => {
+                    hapticSelection();
+                    setShowAllCategories((prev) => !prev);
+                  }}
+                  className="text-xs font-semibold text-[#A9442E] dark:text-[#E07A5F] hover:underline inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <span>
+                    {showAllCategories
+                      ? 'Mostrar menos'
+                      : `Ver todas (${filteredCategories.length})`}
+                  </span>
+                  {showAllCategories ? (
+                    <ChevronUp className="w-3.5 h-3.5" />
+                  ) : (
+                    <ChevronDown className="w-3.5 h-3.5" />
+                  )}
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+      </section>
+
+      {/* Bloco 4 · Evolução Temporal */}
+      {enabledModules.monthlyComparisonChart && (
+        <MonthlyComparisonChart
+          comparison={comparisonSummary}
+          periodMode={periodMode}
+          selectedYear={analytics.bounds.referenceYear}
+          formatMoney={formatMoney}
+          onSelectMonth={onSelectMonth}
+        />
+      )}
+
+      {/* Bloco 5 · Compromissos do Mês (Contas a pagar + Faturas de Cartão + Contas fixas) */}
       {hasCommitments && (
         <section className="bg-[#FFFFFF] dark:bg-[#191513] border border-[#E5DEC9] dark:border-[#2C2522] rounded-2xl p-4 sm:p-5 space-y-4">
           <div className="flex items-center justify-between gap-2">
@@ -465,8 +928,8 @@ export const FinanceOverviewTab: React.FC<FinanceOverviewTabProps> = ({
                         {recurringPending.length} conta(s) fixa(s) pendente(s) neste mês
                       </p>
                       <p className="text-[11px] text-[#5C534E] dark:text-[#AFA69F] font-mono tabular-nums">
-                        Previsto: {formatMoney(recurringPendingTotal)} · Saldo após fixas:{' '}
-                        {formatMoney(projectedBalance)}
+                        Fixas a lançar: {formatMoney(recurringPendingTotal)} · Total do mês após fixas:{' '}
+                        {formatMoney(totalExpense + recurringPendingTotal)}
                       </p>
                     </div>
                   </div>
@@ -546,248 +1009,138 @@ export const FinanceOverviewTab: React.FC<FinanceOverviewTabProps> = ({
         </section>
       )}
 
-      {/* Comparativo Mensal (Últimos 6 Meses) */}
-      {enabledModules.monthlyComparisonChart && (
-        <MonthlyComparisonChart
-          comparison={comparisonSummary}
-          formatMoney={formatMoney}
-          onSelectMonth={onSelectMonth}
-        />
-      )}
-
-      {/* Gastos por Categoria + Orçamentos do Mês */}
-      <div
-        className={`grid grid-cols-1 gap-4 ${
-          enabledModules.budgetsAndGoals ? 'lg:grid-cols-3' : ''
-        }`}
-      >
-        <div
-          className={`${
-            enabledModules.budgetsAndGoals ? 'lg:col-span-1' : ''
-          } bg-[#FFFFFF] dark:bg-[#191513] border border-[#E5DEC9] dark:border-[#2C2522] rounded-2xl p-4 sm:p-5 flex flex-col justify-between space-y-3`}
-        >
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <PieChartIcon className="w-4 h-4 text-[#A9442E] dark:text-[#E07A5F]" />
+      {/* Bloco 6 · Orçamentos do Mês */}
+      {enabledModules.budgetsAndGoals && (
+        <section className="bg-[#FFFFFF] dark:bg-[#191513] border border-[#E5DEC9] dark:border-[#2C2522] rounded-2xl p-4 sm:p-5 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div>
               <h3 className="font-display text-base font-semibold text-[#1D1816] dark:text-[#F5EFE6]">
-                Gastos por Categoria
+                Orçamentos do Mês
               </h3>
+              <p className="text-[11px] text-[#5C534E] dark:text-[#AFA69F]">
+                Tetos mensais por categoria — toque para filtrar ou ajustar o limite
+              </p>
             </div>
-            <span className="text-[11px] text-[#5C534E] dark:text-[#AFA69F] font-mono tabular-nums">
-              {expenseCount} saídas
-            </span>
+            <button
+              type="button"
+              onClick={onOpenBudgetModal}
+              className="text-xs text-[#A9442E] dark:text-[#E07A5F] font-semibold hover:underline cursor-pointer shrink-0"
+            >
+              Editar limites
+            </button>
           </div>
 
-          {totalExpense === 0 ? (
-            <div className="py-8 text-center space-y-2.5">
-              <div className="w-11 h-11 rounded-2xl bg-[#F4E6DF] dark:bg-[#2B1F1B] text-[#A9442E] dark:text-[#E07A5F] flex items-center justify-center mx-auto">
-                <PieChartIcon className="w-5 h-5" />
+          {configuredBudgets.length === 0 ? (
+            <div className="py-6 text-center space-y-2.5">
+              <div className="w-11 h-11 rounded-2xl bg-[#EFE9DF] dark:bg-[#241E1B] text-[#5C534E] dark:text-[#AFA69F] flex items-center justify-center mx-auto">
+                <SlidersHorizontal className="w-5 h-5" />
               </div>
               <p className="text-xs font-medium text-[#5C534E] dark:text-[#AFA69F]">
-                Nenhuma despesa registrada neste mês.
+                Nenhum teto de gasto configurado ainda
               </p>
               <button
                 type="button"
-                onClick={() => onNewTransaction('despesa')}
-                className="pressable min-h-[38px] px-3.5 rounded-xl bg-[#F4E6DF] dark:bg-[#2B1F1B] text-xs font-semibold text-[#A9442E] dark:text-[#E07A5F] hover:opacity-90 cursor-pointer"
+                onClick={onOpenBudgetModal}
+                className="pressable min-h-[38px] px-3.5 rounded-xl bg-[#F4E6DF] dark:bg-[#2B1F1B] text-xs text-[#A9442E] dark:text-[#E07A5F] font-semibold hover:opacity-90 cursor-pointer"
               >
-                + Registrar primeira despesa
+                Configurar limites por categoria
               </button>
             </div>
           ) : (
-            <div className="space-y-3">
-              <div className="w-full h-3.5 rounded-lg overflow-hidden flex bg-[#EFE9DF] dark:bg-[#241E1B]">
-                {Object.entries(categoryExpenses).map(([cat, amount]) => {
-                  const pct = (amount / totalExpense) * 100;
-                  const color = getFinanceCategoryColor(cat, customCategories);
-                  return (
-                    <button
-                      key={cat}
-                      type="button"
-                      style={{ width: `${pct}%`, backgroundColor: color }}
-                      title={`${getCategoryLabel(cat as FinanceCategory)}: ${formatMoney(
-                        amount
-                      )} (${pct.toFixed(1)}%)`}
-                      className="h-full transition-opacity hover:opacity-80 cursor-pointer"
-                      onClick={() =>
-                        onSelectFilterAndOpenMovements('despesa', cat as FinanceCategory)
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              {configuredBudgets.map((budgetObj) => {
+                const cat = budgetObj.category;
+                const spent = categoryExpenses[cat] || 0;
+                const limit = budgetObj.monthlyLimit;
+                const percent = Math.round((spent / limit) * 100);
+                const isOver = spent > limit;
+                const remaining = limit - spent;
+
+                return (
+                  <div
+                    key={cat}
+                    onClick={() => onSelectFilterAndOpenMovements('despesa', cat)}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        onSelectFilterAndOpenMovements('despesa', cat);
                       }
-                    />
-                  );
-                })}
-              </div>
-
-              <div className="space-y-1 max-h-56 overflow-y-auto pr-1">
-                {Object.entries(categoryExpenses)
-                  .sort((a, b) => b[1] - a[1])
-                  .map(([cat, amount]) => {
-                    const pct = Math.round((amount / totalExpense) * 100);
-                    const color = getFinanceCategoryColor(cat, customCategories);
-
-                    return (
-                      <button
-                        key={cat}
-                        type="button"
-                        onClick={() =>
-                          onSelectFilterAndOpenMovements('despesa', cat as FinanceCategory)
-                        }
-                        className="w-full flex items-center justify-between text-xs px-2 py-2 rounded-xl hover:bg-[#FAF7F2] dark:hover:bg-[#13100E] transition-colors cursor-pointer text-left"
-                      >
-                        <div className="flex items-center gap-2 min-w-0">
-                          <span
-                            className="w-2.5 h-2.5 rounded-full shrink-0"
-                            style={{ backgroundColor: color }}
-                          />
-                          <span className="text-[#1D1816] dark:text-[#F5EFE6] truncate">
-                            {getCategoryLabel(cat as FinanceCategory)}
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-2 font-mono tabular-nums shrink-0">
-                          <span className="text-[#8D827A]">{pct}%</span>
-                          <span className="text-[#1D1816] dark:text-[#F5EFE6] font-semibold">
-                            {formatMoney(amount)}
-                          </span>
-                        </div>
-                      </button>
-                    );
-                  })}
-              </div>
-            </div>
-          )}
-        </div>
-
-        {enabledModules.budgetsAndGoals && (
-          <div className="lg:col-span-2 bg-[#FFFFFF] dark:bg-[#191513] border border-[#E5DEC9] dark:border-[#2C2522] rounded-2xl p-4 sm:p-5 space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <div>
-                <h3 className="font-display text-base font-semibold text-[#1D1816] dark:text-[#F5EFE6]">
-                  Orçamentos do Mês
-                </h3>
-                <p className="text-[11px] text-[#5C534E] dark:text-[#AFA69F]">
-                  Toque em uma categoria para filtrar seus gastos ou ajustar o limite
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={onOpenBudgetModal}
-                className="text-xs text-[#A9442E] dark:text-[#E07A5F] font-semibold hover:underline cursor-pointer shrink-0"
-              >
-                Editar limites
-              </button>
-            </div>
-
-            {configuredBudgets.length === 0 ? (
-              <div className="py-8 text-center space-y-2.5">
-                <div className="w-11 h-11 rounded-2xl bg-[#EFE9DF] dark:bg-[#241E1B] text-[#5C534E] dark:text-[#AFA69F] flex items-center justify-center mx-auto">
-                  <SlidersHorizontal className="w-5 h-5" />
-                </div>
-                <p className="text-xs font-medium text-[#5C534E] dark:text-[#AFA69F]">
-                  Nenhum teto de gasto configurado ainda
-                </p>
-                <button
-                  type="button"
-                  onClick={onOpenBudgetModal}
-                  className="pressable min-h-[38px] px-3.5 rounded-xl bg-[#F4E6DF] dark:bg-[#2B1F1B] text-xs text-[#A9442E] dark:text-[#E07A5F] font-semibold hover:opacity-90 cursor-pointer"
-                >
-                  Configurar limites por categoria
-                </button>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {configuredBudgets.map((budgetObj) => {
-                  const cat = budgetObj.category;
-                  const spent = categoryExpenses[cat] || 0;
-                  const limit = budgetObj.monthlyLimit;
-                  const percent = Math.round((spent / limit) * 100);
-                  const isOver = spent > limit;
-                  const remaining = limit - spent;
-
-                  return (
-                    <div
-                      key={cat}
-                      onClick={() => onSelectFilterAndOpenMovements('despesa', cat)}
-                      role="button"
-                      tabIndex={0}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault();
-                          onSelectFilterAndOpenMovements('despesa', cat);
-                        }
-                      }}
-                      className={`pressable p-3 rounded-xl border transition-colors cursor-pointer space-y-1.5 ${
-                        isOver
-                          ? 'border-[#E7BFC3] dark:border-[#55262A] bg-[#F7E5E7]/45 dark:bg-[#2B1719]/60'
-                          : 'border-[#E5DEC9] dark:border-[#2C2522] hover:border-[#A9442E] dark:hover:border-[#E07A5F] bg-[#FAF7F2] dark:bg-[#13100E]'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-bold text-[#1D1816] dark:text-[#F5EFE6] truncate">
-                          {getCategoryLabel(cat)}
-                        </span>
-                        <div className="flex items-center gap-1.5 shrink-0">
-                          <span
-                            className={`text-xs font-bold font-mono tabular-nums ${
-                              isOver
-                                ? 'text-[#B93842] dark:text-[#E06A72]'
-                                : 'text-[#5C534E] dark:text-[#AFA69F]'
-                            }`}
-                          >
-                            {percent}%
-                          </span>
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              onOpenBudgetModal();
-                            }}
-                            title={`Ajustar limite de ${getCategoryLabel(cat)}`}
-                            aria-label={`Ajustar limite de ${getCategoryLabel(cat)}`}
-                            className="w-7 h-7 rounded-lg hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] text-[#8D827A] hover:text-[#1D1816] dark:hover:text-[#F5EFE6] flex items-center justify-center cursor-pointer"
-                          >
-                            <Pencil className="w-3 h-3" />
-                          </button>
-                        </div>
-                      </div>
-
-                      <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 text-[11px] text-[#5C534E] dark:text-[#AFA69F] font-mono tabular-nums">
-                        <span className="font-semibold text-[#1D1816] dark:text-[#F5EFE6]">
-                          {formatMoney(spent)} / {formatMoney(limit)}
-                        </span>
+                    }}
+                    className={`pressable p-3 rounded-xl border transition-colors cursor-pointer space-y-1.5 ${
+                      isOver
+                        ? 'border-[#E7BFC3] dark:border-[#55262A] bg-[#F7E5E7]/45 dark:bg-[#2B1719]/60'
+                        : 'border-[#E5DEC9] dark:border-[#2C2522] hover:border-[#A9442E] dark:hover:border-[#E07A5F] bg-[#FAF7F2] dark:bg-[#13100E]'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold text-[#1D1816] dark:text-[#F5EFE6] truncate">
+                        {getCategoryLabel(cat)}
+                      </span>
+                      <div className="flex items-center gap-1.5 shrink-0">
                         <span
-                          className={
+                          className={`text-xs font-bold font-mono tabular-nums ${
                             isOver
-                              ? 'text-[#B93842] dark:text-[#E06A72] font-semibold'
-                              : 'text-[#246A49] dark:text-[#4AA878] font-medium'
-                          }
-                        >
-                          {isOver
-                            ? `+${formatMoney(spent - limit)} acima`
-                            : `Restam ${formatMoney(remaining)}`}
-                        </span>
-                      </div>
-
-                      <div className="w-full bg-[#EFE9DF] dark:bg-[#241E1B] h-1.5 rounded-full overflow-hidden">
-                        <div
-                          className={`h-full rounded-full transition-all duration-300 ${
-                            isOver
-                              ? 'bg-[#B93842] dark:bg-[#E06A72]'
-                              : percent > 80
-                                ? 'bg-[#B46914] dark:bg-[#E0A148]'
-                                : 'bg-[#246A49] dark:bg-[#4AA878]'
+                              ? 'text-[#B93842] dark:text-[#E06A72]'
+                              : 'text-[#5C534E] dark:text-[#AFA69F]'
                           }`}
-                          style={{ width: `${Math.min(100, percent)}%` }}
-                        />
+                        >
+                          {percent}%
+                        </span>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onOpenBudgetModal();
+                          }}
+                          title={`Ajustar limite de ${getCategoryLabel(cat)}`}
+                          aria-label={`Ajustar limite de ${getCategoryLabel(cat)}`}
+                          className="w-7 h-7 rounded-lg hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] text-[#8D827A] hover:text-[#1D1816] dark:hover:text-[#F5EFE6] flex items-center justify-center cursor-pointer"
+                        >
+                          <Pencil className="w-3 h-3" />
+                        </button>
                       </div>
                     </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        )}
-      </div>
 
-      {/* Metas Financeiras (integradas diretamente na Visão Geral) */}
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 text-[11px] text-[#5C534E] dark:text-[#AFA69F] font-mono tabular-nums">
+                      <span className="font-semibold text-[#1D1816] dark:text-[#F5EFE6]">
+                        {formatMoney(spent)} / {formatMoney(limit)}
+                      </span>
+                      <span
+                        className={
+                          isOver
+                            ? 'text-[#B93842] dark:text-[#E06A72] font-semibold'
+                            : 'text-[#246A49] dark:text-[#4AA878] font-medium'
+                        }
+                      >
+                        {isOver
+                          ? `+${formatMoney(spent - limit)} acima`
+                          : `Restam ${formatMoney(remaining)}`}
+                      </span>
+                    </div>
+
+                    <div className="w-full bg-[#EFE9DF] dark:bg-[#241E1B] h-1.5 rounded-full overflow-hidden">
+                      <div
+                        className={`h-full rounded-full transition-all duration-300 ${
+                          isOver
+                            ? 'bg-[#B93842] dark:bg-[#E06A72]'
+                            : percent > 80
+                              ? 'bg-[#B46914] dark:bg-[#E0A148]'
+                              : 'bg-[#246A49] dark:bg-[#4AA878]'
+                        }`}
+                        style={{ width: `${Math.min(100, percent)}%` }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* Bloco 7 · Metas Financeiras */}
       {enabledModules.budgetsAndGoals && (
         <section className="bg-[#FFFFFF] dark:bg-[#191513] border border-[#E5DEC9] dark:border-[#2C2522] rounded-2xl p-4 sm:p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">

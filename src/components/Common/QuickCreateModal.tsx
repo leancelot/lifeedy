@@ -44,6 +44,7 @@ export interface QuickCreateRequest {
   tab?: QuickCreateTab;
   initialDate?: string;
   initialTxType?: TransactionType;
+  initialTxCategory?: FinanceCategory;
   editingTask?: TaskItem | null;
   editingEvent?: LocalCalendarEvent | null;
   editingTransaction?: Transaction | null;
@@ -234,6 +235,7 @@ export const QuickCreateModal: React.FC<QuickCreateModalProps> = ({
       editingTransaction?.category ||
       editingPendingBank?.category ||
       pastedBankPrefill?.category ||
+      request?.initialTxCategory ||
       (seedInitTxType === 'receita' ? 'salario' : 'alimentacao')
   );
   const [txDate, setTxDate] = useState(
@@ -433,7 +435,9 @@ export const QuickCreateModal: React.FC<QuickCreateModalProps> = ({
       setTxType(seedTxType);
       setTxTitle('');
       setTxAmount('');
-      setTxCategory(seedTxType === 'receita' ? 'salario' : 'alimentacao');
+      setTxCategory(
+        request?.initialTxCategory || (seedTxType === 'receita' ? 'salario' : 'alimentacao')
+      );
       setTxDate(seedDate);
       setTxPaymentMethod('pix');
       setTxNotes('');
@@ -709,7 +713,7 @@ export const QuickCreateModal: React.FC<QuickCreateModalProps> = ({
 
     onCreated?.(
       txIgnoreInBalance
-        ? 'Nota registrada em Movimentos (sem alterar o saldo).'
+        ? 'Nota registrada em Movimentos (não somada nos gastos).'
         : built.length > 1
           ? `${built.length} parcelas lançadas em Finanças.`
           : txType === 'receita'
@@ -1539,10 +1543,10 @@ export const QuickCreateModal: React.FC<QuickCreateModalProps> = ({
                           className="cursor-pointer space-y-0.5 min-w-0"
                         >
                           <span className="block text-xs font-semibold text-[#1D1816] dark:text-[#F5EFE6]">
-                            Apenas guardar nota (não alterar o saldo do mês)
+                            Apenas guardar nota (não somar nos gastos do mês)
                           </span>
                           <span className="block text-[11px] text-[#5C534E] dark:text-[#AFA69F] leading-relaxed">
-                            Salva em Movimentos para histórico e controle, sem somar nas despesas nem descontar do dinheiro atual.
+                            Salva em Movimentos para histórico e controle, sem contar nos gastos ou entradas do período.
                           </span>
                         </label>
                       </div>
