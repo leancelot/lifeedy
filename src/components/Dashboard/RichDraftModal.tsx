@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  Calendar,
   Camera,
   Check,
   Image as ImageIcon,
@@ -15,10 +16,13 @@ import {
 import {
   DraftAudioAttachment,
   DraftChecklistItem,
+  DraftColorId,
   DraftImageAttachment,
   DraftKind,
   DraftNote,
 } from '../../types';
+import { formatLocalDateIso } from '../../utils/dateUtils';
+import { DRAFT_COLOR_OPTIONS, normalizeDraftColor } from '../../utils/draftConversionUtils';
 import { useBackHandler } from '../../context/BackNavigationContext';
 import { hapticImpactLight, hapticSelection, hapticSuccess } from '../../services/hapticsService';
 import {
@@ -42,6 +46,7 @@ interface RichDraftModalProps {
   onClose: () => void;
   editingDraft?: DraftNote | null;
   initialMode?: 'text' | 'list' | 'image' | 'audio';
+  initialScheduledDate?: string;
   onSave: (draftData: Omit<DraftNote, 'id' | 'updatedAt'>, existingId?: string) => void;
 }
 
@@ -50,6 +55,7 @@ export const RichDraftModal: React.FC<RichDraftModalProps> = ({
   onClose,
   editingDraft,
   initialMode = 'text',
+  initialScheduledDate,
   onSave,
 }) => {
   const [title, setTitle] = useState('');
@@ -59,6 +65,8 @@ export const RichDraftModal: React.FC<RichDraftModalProps> = ({
   const [images, setImages] = useState<DraftImageAttachment[]>([]);
   const [audios, setAudios] = useState<DraftAudioAttachment[]>([]);
   const [isPinned, setIsPinned] = useState(true);
+  const [scheduledDate, setScheduledDate] = useState('');
+  const [color, setColor] = useState<DraftColorId>('default');
   const [isProcessingImage, setIsProcessingImage] = useState(false);
   const [mediaError, setMediaError] = useState<string | null>(null);
 
@@ -119,6 +127,8 @@ export const RichDraftModal: React.FC<RichDraftModalProps> = ({
       setImages(editingDraft.images ? [...editingDraft.images] : []);
       setAudios(editingDraft.audios ? [...editingDraft.audios] : []);
       setIsPinned(editingDraft.isPinned !== false);
+      setScheduledDate(editingDraft.scheduledDate || '');
+      setColor(normalizeDraftColor(editingDraft.color));
     } else {
       setTitle('');
       setContent('');
@@ -126,13 +136,15 @@ export const RichDraftModal: React.FC<RichDraftModalProps> = ({
       setImages([]);
       setAudios([]);
       setIsPinned(true);
+      setScheduledDate(initialScheduledDate || '');
+      setColor('default');
       if (initialMode === 'list') {
         setTimeout(() => itemInputRef.current?.focus(), 120);
       }
     }
     setNewItemText('');
     setMediaError(null);
-  }, [isOpen, editingDraft, initialMode]);
+  }, [isOpen, editingDraft, initialMode, initialScheduledDate]);
 
   useEffect(() => {
     return () => {
@@ -329,6 +341,8 @@ export const RichDraftModal: React.FC<RichDraftModalProps> = ({
         checklistItems: finalChecklist.length > 0 ? finalChecklist : undefined,
         images: images.length > 0 ? images : undefined,
         audios: audios.length > 0 ? audios : undefined,
+        color: color === 'default' ? undefined : color,
+        scheduledDate: scheduledDate || undefined,
         isPinned,
       },
       editingDraft?.id
@@ -336,6 +350,11 @@ export const RichDraftModal: React.FC<RichDraftModalProps> = ({
     hapticSuccess();
     onClose();
   };
+
+  const todayStr = formatLocalDateIso();
+  const tomorrowDate = new Date(`${todayStr}T12:00:00`);
+  tomorrowDate.setDate(tomorrowDate.getDate() + 1);
+  const tomorrowStr = formatLocalDateIso(tomorrowDate);
 
   return (
     <ModalPortal>
@@ -412,6 +431,96 @@ export const RichDraftModal: React.FC<RichDraftModalProps> = ({
             placeholder="Anote ideias, lembretes ou observações..."
             className="lifeedy-field min-h-0 py-2.5 resize-none"
           />
+
+          {/* Data na Agenda + Cor Sutil */}
+          <div className="space-y-2.5 pt-2 border-t border-zinc-100 dark:border-zinc-800">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-zinc-600 dark:text-zinc-300 inline-flex items-center gap-1.5">
+                <Calendar className="w-3.5 h-3.5 text-[#A9442E] dark:text-[#E07A5F]" />
+                <span>Dia na Agenda (opcional)</span>
+              </span>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    hapticSelection();
+                    setScheduledDate((prev) => (prev === todayStr ? '' : todayStr));
+                  }}
+                  className={`min-h-[32px] px-2.5 rounded-lg text-[11px] font-semibold border cursor-pointer ${
+                    scheduledDate === todayStr
+                      ? 'bg-[#A9442E] dark:bg-[#E07A5F] border-[#A9442E] dark:border-[#E07A5F] text-white dark:text-[#13100E]'
+                      : 'border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300'
+                  }`}
+                >
+                  Hoje
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    hapticSelection();
+                    setScheduledDate((prev) => (prev === tomorrowStr ? '' : tomorrowStr));
+                  }}
+                  className={`min-h-[32px] px-2.5 rounded-lg text-[11px] font-semibold border cursor-pointer ${
+                    scheduledDate === tomorrowStr
+                      ? 'bg-[#A9442E] dark:bg-[#E07A5F] border-[#A9442E] dark:border-[#E07A5F] text-white dark:text-[#13100E]'
+                      : 'border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300'
+                  }`}
+                >
+                  Amanhã
+                </button>
+                <input
+                  type="date"
+                  value={scheduledDate}
+                  onChange={(e) => setScheduledDate(e.target.value)}
+                  aria-label="Escolher dia na Agenda"
+                  className="h-8 px-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-transparent text-[11px] font-mono tabular-nums text-zinc-800 dark:text-zinc-100"
+                />
+                {scheduledDate && (
+                  <button
+                    type="button"
+                    onClick={() => setScheduledDate('')}
+                    aria-label="Remover data"
+                    className="w-8 h-8 rounded-lg text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 flex items-center justify-center cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-zinc-600 dark:text-zinc-300">
+                Cor do card
+              </span>
+              <div className="flex items-center gap-1.5" role="group" aria-label="Cor do card">
+                {DRAFT_COLOR_OPTIONS.map((opt) => {
+                  const selected = color === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      title={opt.label}
+                      aria-label={`Cor ${opt.label}`}
+                      aria-pressed={selected}
+                      onClick={() => {
+                        hapticSelection();
+                        setColor(opt.id);
+                      }}
+                      className={`w-7 h-7 rounded-lg border flex items-center justify-center cursor-pointer transition-transform ${
+                        opt.swatchClass
+                      } ${
+                        selected
+                          ? 'ring-2 ring-[#A9442E] dark:ring-[#E07A5F] ring-offset-1 ring-offset-white dark:ring-offset-zinc-900 scale-105'
+                          : 'opacity-85 hover:opacity-100'
+                      }`}
+                    >
+                      {selected && <Check className="w-3 h-3 text-[#1D1816] dark:text-[#F5EFE6]" />}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
 
           {/* Lista / Checklist */}
           <div className="space-y-2 pt-1 border-t border-zinc-100 dark:border-zinc-800">

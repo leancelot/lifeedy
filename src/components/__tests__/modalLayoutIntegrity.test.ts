@@ -66,7 +66,7 @@ describe('Modal layout & CSS containing-block integrity', () => {
       'src/components/Finance/BankCaptureConfigModal.tsx',
       'src/components/Agenda/AgendaModals.tsx',
       'src/components/Account/AccountSettingsModal.tsx',
-      'src/components/Dashboard/DraftsSection.tsx',
+      'src/components/Dashboard/DraftDetailModal.tsx',
       'src/components/Dashboard/RichDraftModal.tsx',
       'src/components/Common/ConfirmModal.tsx',
       'src/components/Common/GlobalConfirmModal.tsx',

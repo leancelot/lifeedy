@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
-import { Cake, Sparkles } from 'lucide-react';
-import { LocalCalendarEvent, TaskItem } from '../../types';
+import { Cake, Sparkles, StickyNote } from 'lucide-react';
+import { DraftNote, LocalCalendarEvent, TaskItem } from '../../types';
 import { buildMonthGrid, summarizeMonthDayItems } from '../../utils/agendaMonthUtils';
 import { hapticSelection } from '../../services/hapticsService';
 
@@ -9,6 +9,7 @@ interface MonthCalendarGridProps {
   todayStr: string;
   tasks: TaskItem[];
   events: LocalCalendarEvent[];
+  draftNotes?: DraftNote[];
   onSelectDate: (dateStr: string) => void;
 }
 
@@ -19,6 +20,7 @@ export const MonthCalendarGrid: React.FC<MonthCalendarGridProps> = ({
   todayStr,
   tasks,
   events,
+  draftNotes = [],
   onSelectDate,
 }) => {
   const anchorDate = new Date(`${selectedDateStr}T12:00:00`);
@@ -27,8 +29,8 @@ export const MonthCalendarGrid: React.FC<MonthCalendarGridProps> = ({
 
   const cells = useMemo(() => buildMonthGrid(year, monthIndex), [year, monthIndex]);
   const summaries = useMemo(
-    () => summarizeMonthDayItems(cells, tasks, events),
-    [cells, tasks, events]
+    () => summarizeMonthDayItems(cells, tasks, events, draftNotes),
+    [cells, tasks, events, draftNotes]
   );
 
   return (
@@ -113,11 +115,19 @@ export const MonthCalendarGrid: React.FC<MonthCalendarGridProps> = ({
                         }`}
                       />
                     )}
+                    {info.drafts > 0 && (
+                      <StickyNote
+                        className={`w-2.5 h-2.5 ${
+                          isSelected ? 'text-white dark:text-[#13100E]' : 'text-[#B46914] dark:text-[#E0A148]'
+                        }`}
+                      />
+                    )}
                     {info.pendingTasks === 0 &&
                       info.completedTasks > 0 &&
                       info.regularEvents === 0 &&
                       info.birthdays === 0 &&
-                      info.holidays === 0 && (
+                      info.holidays === 0 &&
+                      info.drafts === 0 && (
                         <span
                           className={`w-1.5 h-1.5 rounded-full opacity-50 ${
                             isSelected ? 'bg-white dark:bg-[#13100E]' : 'bg-[#847870]'
@@ -141,6 +151,10 @@ export const MonthCalendarGrid: React.FC<MonthCalendarGridProps> = ({
         <span className="inline-flex items-center gap-1.5">
           <span className="w-2 h-2 rounded-full bg-[#246A49] dark:bg-[#4AA878]" />
           Tarefas pendentes
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <StickyNote className="w-3 h-3 text-[#B46914] dark:text-[#E0A148]" />
+          Rascunhos
         </span>
         <span className="inline-flex items-center gap-1.5">
           <Cake className="w-3 h-3 text-[#A9442E] dark:text-[#E07A5F]" />

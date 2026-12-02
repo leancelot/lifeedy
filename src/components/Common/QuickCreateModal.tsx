@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   CalendarPlus,
+  Check,
   CheckSquare,
   ChevronDown,
   ChevronUp,
@@ -18,6 +19,7 @@ import { useFinance, usePlanner, useWorkspace } from '../../context/AppContext';
 import { useBackHandler } from '../../context/BackNavigationContext';
 import { hapticSelection, hapticSuccess } from '../../services/hapticsService';
 import {
+  DraftColorId,
   FinanceCategory,
   LocalCalendarEvent,
   PendingBankNotification,
@@ -27,6 +29,7 @@ import {
   TransactionType,
 } from '../../types';
 import { formatLocalDateIso } from '../../utils/dateUtils';
+import { DRAFT_COLOR_OPTIONS } from '../../utils/draftConversionUtils';
 import {
   buildInstallmentTransactions,
   computeFirstInvoiceMonth,
@@ -298,6 +301,8 @@ export const QuickCreateModal: React.FC<QuickCreateModalProps> = ({
   const [draftItems, setDraftItems] = useState<string[]>([]);
   const [draftItemInput, setDraftItemInput] = useState('');
   const [draftPinned, setDraftPinned] = useState(true);
+  const [draftScheduledDate, setDraftScheduledDate] = useState('');
+  const [draftColor, setDraftColor] = useState<DraftColorId>('default');
 
   useBackHandler(isOpen, () => {
     onClose();
@@ -458,6 +463,10 @@ export const QuickCreateModal: React.FC<QuickCreateModalProps> = ({
     setDraftItems([]);
     setDraftItemInput('');
     setDraftPinned(true);
+    setDraftScheduledDate(
+      nextTab === 'draft' && request?.initialDate ? request.initialDate : ''
+    );
+    setDraftColor('default');
   }, [isOpen, request, initialTab, initialTxType, enabledModules.dashboardDrafts, creditCards]);
 
   const categoryOptions = useMemo(
@@ -726,6 +735,10 @@ export const QuickCreateModal: React.FC<QuickCreateModalProps> = ({
 
   const handleSubmitDraft = (e: React.FormEvent) => {
     e.preventDefault();
+    const normalizedColor = draftColor === 'default' ? undefined : draftColor;
+    const normalizedDate = draftScheduledDate || undefined;
+    const feedbackTarget = normalizedDate ? 'agenda' : 'dashboard';
+
     if (draftMode === 'list') {
       const extra = draftItemInput.trim();
       const allLines = extra ? [...draftItems, extra] : draftItems;
@@ -740,9 +753,14 @@ export const QuickCreateModal: React.FC<QuickCreateModalProps> = ({
           text,
           completed: false,
         })),
+        color: normalizedColor,
+        scheduledDate: normalizedDate,
         isPinned: draftPinned,
       });
-      onCreated?.('Lista salva nos Rascunhos.', 'dashboard');
+      onCreated?.(
+        normalizedDate ? 'Lista salva e vinculada à Agenda.' : 'Lista salva nos Rascunhos.',
+        feedbackTarget
+      );
       onClose();
       return;
     }
@@ -755,9 +773,14 @@ export const QuickCreateModal: React.FC<QuickCreateModalProps> = ({
       title: cleanTitle || cleanContent.split('\n')[0].slice(0, 44) || 'Rascunho',
       content: cleanContent || cleanTitle,
       kind: 'text',
+      color: normalizedColor,
+      scheduledDate: normalizedDate,
       isPinned: draftPinned,
     });
-    onCreated?.('Rascunho salvo no Início.', 'dashboard');
+    onCreated?.(
+      normalizedDate ? 'Rascunho salvo e vinculado à Agenda.' : 'Rascunho salvo no Início.',
+      feedbackTarget
+    );
     onClose();
   };
 
@@ -1730,6 +1753,82 @@ export const QuickCreateModal: React.FC<QuickCreateModalProps> = ({
                     </div>
                   </div>
                 )}
+
+                {/* Vínculo opcional com dia da Agenda + Cor sutil */}
+                <div className="space-y-2.5 pt-2 border-t border-[#E5DEC9]/80 dark:border-[#2C2522]">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-[#5C534E] dark:text-[#AFA69F]">
+                      Dia na Agenda (opcional)
+                    </span>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const today = formatLocalDateIso();
+                          hapticSelection();
+                          setDraftScheduledDate((prev) => (prev === today ? '' : today));
+                        }}
+                        className={`min-h-[32px] px-2.5 rounded-lg text-[11px] font-semibold border cursor-pointer ${
+                          draftScheduledDate === formatLocalDateIso()
+                            ? 'bg-[#A9442E] dark:bg-[#E07A5F] border-[#A9442E] dark:border-[#E07A5F] text-white dark:text-[#13100E]'
+                            : 'border-[#E5DEC9] dark:border-[#2C2522] text-[#5C534E] dark:text-[#AFA69F]'
+                        }`}
+                      >
+                        Hoje
+                      </button>
+                      <input
+                        type="date"
+                        value={draftScheduledDate}
+                        onChange={(e) => setDraftScheduledDate(e.target.value)}
+                        aria-label="Data vinculada na Agenda"
+                        className="h-8 px-2 rounded-lg border border-[#E5DEC9] dark:border-[#2C2522] bg-[#FFFFFF] dark:bg-[#13100E] text-[11px] font-mono tabular-nums text-[#1D1816] dark:text-[#F5EFE6]"
+                      />
+                      {draftScheduledDate && (
+                        <button
+                          type="button"
+                          onClick={() => setDraftScheduledDate('')}
+                          aria-label="Remover data vinculada"
+                          className="w-7 h-7 rounded-lg text-[#8D827A] hover:text-[#1D1816] dark:hover:text-[#F5EFE6] flex items-center justify-center cursor-pointer"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-[#5C534E] dark:text-[#AFA69F]">
+                      Cor do card
+                    </span>
+                    <div className="flex items-center gap-1.5" role="group" aria-label="Cor do rascunho">
+                      {DRAFT_COLOR_OPTIONS.map((opt) => {
+                        const selected = draftColor === opt.id;
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            title={opt.label}
+                            aria-label={`Cor ${opt.label}`}
+                            aria-pressed={selected}
+                            onClick={() => {
+                              hapticSelection();
+                              setDraftColor(opt.id);
+                            }}
+                            className={`w-7 h-7 rounded-lg border flex items-center justify-center cursor-pointer transition-transform ${
+                              opt.swatchClass
+                            } ${
+                              selected
+                                ? 'ring-2 ring-[#A9442E] dark:ring-[#E07A5F] ring-offset-1 ring-offset-[#FAF7F2] dark:ring-offset-[#191513] scale-105'
+                                : 'opacity-85 hover:opacity-100'
+                            }`}
+                          >
+                            {selected && <Check className="w-3 h-3 text-[#1D1816] dark:text-[#F5EFE6]" />}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
 
                 <label className="flex items-center gap-2 min-h-[32px] text-xs font-medium text-[#1D1816] dark:text-[#F5EFE6] cursor-pointer">
                   <input

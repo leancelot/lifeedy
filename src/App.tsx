@@ -121,6 +121,7 @@ const MainApp: React.FC = () => {
   const backNavigation = useBackNavigation();
   const [currentTab, setCurrentTab] = useState<string>('dashboard');
   const [financeQuickOpen, setFinanceQuickOpen] = useState<FinanceQuickOpenAction>(null);
+  const [agendaFocusDate, setAgendaFocusDate] = useState<string | null>(null);
   const [isAccountModalOpen, setIsAccountModalOpen] = useState(false);
   const [accountInitialTab, setAccountInitialTab] = useState<SettingsCategoryTab>('preferences');
   const [isNotificationCenterOpen, setIsNotificationCenterOpen] = useState(false);
@@ -493,11 +494,19 @@ const MainApp: React.FC = () => {
                 setCurrentTab('financas');
                 setFinanceQuickOpen(section);
               }}
+              onOpenAgendaDate={(dateStr) => {
+                setAgendaFocusDate(dateStr);
+                setCurrentTab('agenda');
+              }}
             />
           )}
           {currentTab === 'agenda' && (
             <Suspense fallback={<TabLoadingFallback />}>
-              <AgendaTasksView onOpenQuickCreate={openQuickCreate} />
+              <AgendaTasksView
+                onOpenQuickCreate={openQuickCreate}
+                initialFocusDate={agendaFocusDate}
+                onConsumeInitialFocusDate={() => setAgendaFocusDate(null)}
+              />
             </Suspense>
           )}
           {currentTab === 'financas' &&

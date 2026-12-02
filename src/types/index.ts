@@ -107,6 +107,7 @@ export interface DraftAudioAttachment {
 }
 
 export type DraftKind = 'text' | 'list' | 'media' | 'mixed';
+export type DraftColorId = 'default' | 'amber' | 'sage' | 'rose' | 'slate';
 
 export interface DraftNote {
   id: string;
@@ -117,6 +118,7 @@ export interface DraftNote {
   images?: DraftImageAttachment[];
   audios?: DraftAudioAttachment[];
   color?: string;
+  scheduledDate?: string; // YYYY-MM-DD optional Agenda link
   updatedAt: string;
   isPinned?: boolean;
 }

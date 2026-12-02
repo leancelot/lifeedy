@@ -1,4 +1,141 @@
-import { DraftNote, FinanceCategory } from '../types';
+import { DraftColorId, DraftNote, FinanceCategory } from '../types';
+
+export interface DraftColorOption {
+  id: DraftColorId;
+  label: string;
+  swatchClass: string;
+  cardClass: string;
+  agendaRowClass: string;
+  iconBoxClass: string;
+  accentTextClass: string;
+}
+
+export const DRAFT_COLOR_OPTIONS: DraftColorOption[] = [
+  {
+    id: 'default',
+    label: 'Papel',
+    swatchClass: 'bg-[#FAF7F2] dark:bg-[#241E1B] border-[#D8CFC0] dark:border-[#4A403A]',
+    cardClass:
+      'bg-[#FFFFFF] dark:bg-[#191513] border-[#E5DEC9] dark:border-[#2C2522]',
+    agendaRowClass:
+      'bg-[#FFFFFF] dark:bg-[#191513] hover:bg-[#FAF7F2] dark:hover:bg-[#221D1A] border-[#E5DEC9] dark:border-[#2C2522]',
+    iconBoxClass: 'bg-[#F4E6DF] dark:bg-[#2B1F1B]',
+    accentTextClass: 'text-[#A9442E] dark:text-[#E07A5F]',
+  },
+  {
+    id: 'amber',
+    label: 'Âmbar',
+    swatchClass: 'bg-[#F6E2BE] dark:bg-[#5E451E] border-[#DFBA78] dark:border-[#9E7432]',
+    cardClass:
+      'bg-[#FDF6E8] dark:bg-[#221B11] border-[#EAD5AE] dark:border-[#4A3A20]',
+    agendaRowClass:
+      'bg-[#FDF6E8] dark:bg-[#221B11] hover:bg-[#F9EED7] dark:hover:bg-[#2B2216] border-[#EAD5AE] dark:border-[#4A3A20]',
+    iconBoxClass: 'bg-[#F8ECD9] dark:bg-[#332613]',
+    accentTextClass: 'text-[#B46914] dark:text-[#E0A148]',
+  },
+  {
+    id: 'sage',
+    label: 'Sálvia',
+    swatchClass: 'bg-[#D6ECDF] dark:bg-[#204232] border-[#9BCBB0] dark:border-[#397358]',
+    cardClass:
+      'bg-[#F1F8F4] dark:bg-[#14201A] border-[#C9E2D3] dark:border-[#264234]',
+    agendaRowClass:
+      'bg-[#F1F8F4] dark:bg-[#14201A] hover:bg-[#E7F3EC] dark:hover:bg-[#1A2A22] border-[#C9E2D3] dark:border-[#264234]',
+    iconBoxClass: 'bg-[#E3F1E9] dark:bg-[#1D3529]',
+    accentTextClass: 'text-[#246A49] dark:text-[#4AA878]',
+  },
+  {
+    id: 'rose',
+    label: 'Terracota',
+    swatchClass: 'bg-[#F3D8D1] dark:bg-[#522721] border-[#DBA396] dark:border-[#8C4539]',
+    cardClass:
+      'bg-[#FCF2EF] dark:bg-[#231715] border-[#E8C9C1] dark:border-[#4A2E29]',
+    agendaRowClass:
+      'bg-[#FCF2EF] dark:bg-[#231715] hover:bg-[#F8E7E2] dark:hover:bg-[#2C1D1A] border-[#E8C9C1] dark:border-[#4A2E29]',
+    iconBoxClass: 'bg-[#F5E0DA] dark:bg-[#38211C]',
+    accentTextClass: 'text-[#A9442E] dark:text-[#E07A5F]',
+  },
+  {
+    id: 'slate',
+    label: 'Ardósia',
+    swatchClass: 'bg-[#DCE4EE] dark:bg-[#263242] border-[#A9BAD0] dark:border-[#455A75]',
+    cardClass:
+      'bg-[#F2F5F9] dark:bg-[#161B22] border-[#CDD7E4] dark:border-[#2B3544]',
+    agendaRowClass:
+      'bg-[#F2F5F9] dark:bg-[#161B22] hover:bg-[#E8EEF5] dark:hover:bg-[#1D242E] border-[#CDD7E4] dark:border-[#2B3544]',
+    iconBoxClass: 'bg-[#E4EBF4] dark:bg-[#222C3A]',
+    accentTextClass: 'text-[#435B78] dark:text-[#8FB0D6]',
+  },
+];
+
+export function normalizeDraftColor(color?: string): DraftColorId {
+  if (color === 'amber' || color === 'sage' || color === 'rose' || color === 'slate') {
+    return color;
+  }
+  return 'default';
+}
+
+export function getDraftColorMeta(color?: string, isPinned?: boolean): DraftColorOption {
+  const normalized = normalizeDraftColor(color);
+  if (normalized !== 'default') {
+    return (
+      DRAFT_COLOR_OPTIONS.find((opt) => opt.id === normalized) || DRAFT_COLOR_OPTIONS[0]
+    );
+  }
+  if (isPinned) {
+    return {
+      ...DRAFT_COLOR_OPTIONS[0],
+      cardClass:
+        'bg-[#F8EFE2]/55 dark:bg-[#241E15] border-[#E7D3B3] dark:border-[#4A3B26]',
+    };
+  }
+  return DRAFT_COLOR_OPTIONS[0];
+}
+
+export function formatDraftScheduledLabel(
+  scheduledDate: string | undefined,
+  todayStr: string
+): string | null {
+  if (!scheduledDate || !/^\d{4}-\d{2}-\d{2}$/.test(scheduledDate)) return null;
+  if (scheduledDate === todayStr) return 'Hoje';
+
+  const todayMs = new Date(`${todayStr}T12:00:00`).getTime();
+  const targetMs = new Date(`${scheduledDate}T12:00:00`).getTime();
+  const diffDays = Math.round((targetMs - todayMs) / 86_400_000);
+  if (diffDays === 1) return 'Amanhã';
+  if (diffDays === -1) return 'Ontem';
+
+  return new Date(`${scheduledDate}T12:00:00`).toLocaleDateString('pt-BR', {
+    day: '2-digit',
+    month: 'short',
+  });
+}
+
+export function formatDraftForClipboard(draft: DraftNote): string {
+  const sections: string[] = [];
+  const title = (draft.title || '').trim();
+  const content = (draft.content || '').trim();
+
+  if (title) {
+    sections.push(title);
+  }
+  if (draft.scheduledDate && /^\d{4}-\d{2}-\d{2}$/.test(draft.scheduledDate)) {
+    const formattedDate = new Date(`${draft.scheduledDate}T12:00:00`).toLocaleDateString('pt-BR');
+    sections.push(`Agenda: ${formattedDate}`);
+  }
+  if (content && content !== title) {
+    sections.push(content);
+  }
+
+  const items = draft.checklistItems || [];
+  if (items.length > 0) {
+    sections.push(
+      items.map((item) => `${item.completed ? '[x]' : '[ ]'} ${item.text}`).join('\n')
+    );
+  }
+
+  return sections.join('\n\n').trim();
+}
 
 export function matchesDraftSearch(draft: DraftNote, query: string): boolean {
   const q = query.trim().toLowerCase();

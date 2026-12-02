@@ -307,6 +307,14 @@ function normalizeDraftNote(raw: unknown): DraftNote | null {
 
   const title = typeof r.title === 'string' ? r.title : 'Rascunho';
   const content = typeof r.content === 'string' ? r.content : '';
+  const scheduledDate =
+    typeof r.scheduledDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.scheduledDate)
+      ? r.scheduledDate
+      : undefined;
+  const normalizedColor =
+    r.color === 'amber' || r.color === 'sage' || r.color === 'rose' || r.color === 'slate'
+      ? r.color
+      : undefined;
 
   return {
     id: r.id,
@@ -319,7 +327,8 @@ function normalizeDraftNote(raw: unknown): DraftNote | null {
     checklistItems: checklistItems && checklistItems.length > 0 ? checklistItems : undefined,
     images: images && images.length > 0 ? images : undefined,
     audios: audios && audios.length > 0 ? audios : undefined,
-    color: typeof r.color === 'string' ? r.color : undefined,
+    color: normalizedColor,
+    scheduledDate,
     updatedAt: typeof r.updatedAt === 'string' ? r.updatedAt : new Date().toISOString(),
     isPinned: typeof r.isPinned === 'boolean' ? r.isPinned : undefined,
   };

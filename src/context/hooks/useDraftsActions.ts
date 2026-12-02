@@ -132,6 +132,11 @@ export function useDraftsActions({
         d.getDate()
       ).padStart(2, '0')}`;
 
+      const targetDate =
+        draft.scheduledDate && /^\d{4}-\d{2}-\d{2}$/.test(draft.scheduledDate)
+          ? draft.scheduledDate
+          : todayStr;
+
       const subtasks = (draft.checklistItems || []).map((item, idx) => ({
         id: `st-draft-${Date.now()}-${idx}`,
         title: item.text,
@@ -145,17 +150,25 @@ export function useDraftsActions({
           draft.content.trim() && draft.content.trim() !== draft.title.trim()
             ? draft.content.trim()
             : undefined,
-        dueDate: todayStr,
+        dueDate: targetDate,
         priority: 'medium',
         category: 'pessoal',
         completed: false,
         subtasks,
       };
 
+      const feedbackDateLabel =
+        targetDate === todayStr
+          ? 'de hoje'
+          : `de ${new Date(`${targetDate}T12:00:00`).toLocaleDateString('pt-BR', {
+              day: '2-digit',
+              month: 'short',
+            })}`;
+
       hapticSuccess();
       setTasks((prev) => [newTask, ...prev]);
       onDataChanged();
-      showUndoToast(`"${newTask.title}" adicionada às tarefas de hoje.`, () => {
+      showUndoToast(`"${newTask.title}" adicionada às tarefas ${feedbackDateLabel}.`, () => {
         setTasks((prev) => prev.filter((t) => t.id !== newTask.id));
         onDataChanged();
       });

@@ -125,7 +125,17 @@ describe('sanitizeLegacyPayload', () => {
             },
           ],
           isPinned: true,
+          color: 'sage',
+          scheduledDate: '2026-11-20',
           updatedAt: '2026-11-17T08:00:00.000Z',
+        },
+        {
+          id: 'draft-invalid-meta',
+          title: 'Sem data válida',
+          content: 'Teste',
+          color: 'neon-invalid',
+          scheduledDate: '20/11/2026',
+          updatedAt: '2026-11-17T09:00:00.000Z',
         },
       ],
       specialDates: [
@@ -144,6 +154,10 @@ describe('sanitizeLegacyPayload', () => {
     expect(sanitized.draftNotes?.[0].checklistItems).toHaveLength(1);
     expect(sanitized.draftNotes?.[0].images).toHaveLength(1);
     expect(sanitized.draftNotes?.[0].audios?.[0].durationSec).toBe(12);
+    expect(sanitized.draftNotes?.[0].color).toBe('sage');
+    expect(sanitized.draftNotes?.[0].scheduledDate).toBe('2026-11-20');
+    expect(sanitized.draftNotes?.[1].color).toBeUndefined();
+    expect(sanitized.draftNotes?.[1].scheduledDate).toBeUndefined();
     expect(sanitized.specialDates?.[0].title).toBe('Aniversário da Ana');
   });
 

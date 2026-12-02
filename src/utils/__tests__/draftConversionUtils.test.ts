@@ -2,8 +2,12 @@ import { describe, expect, it } from 'vitest';
 import {
   buildDraftSummaryNote,
   extractAmountFromDraftText,
+  formatDraftForClipboard,
+  formatDraftScheduledLabel,
+  getDraftColorMeta,
   guessFinanceCategoryFromText,
   matchesDraftSearch,
+  normalizeDraftColor,
 } from '../draftConversionUtils';
 import { DraftNote } from '../../types';
 
@@ -54,5 +58,38 @@ describe('draftConversionUtils', () => {
     expect(res.title).toBe('Mercado');
     expect(res.notes).toContain('Levar sacola reutilizável');
     expect(res.notes).toContain('[ ] Arroz');
+  });
+
+  it('formats draft with title, scheduled date, content, and checklist for clipboard copy', () => {
+    const draft: DraftNote = {
+      id: 'd3',
+      title: 'Lista de viagem',
+      content: 'Separar na véspera',
+      scheduledDate: '2026-12-10',
+      checklistItems: [
+        { id: '1', text: 'Passaporte', completed: true },
+        { id: '2', text: 'Carregador', completed: false },
+      ],
+      updatedAt: '2026-12-01T10:00:00Z',
+    };
+
+    const copied = formatDraftForClipboard(draft);
+    expect(copied).toContain('Lista de viagem');
+    expect(copied).toContain('Agenda: 10/12/2026');
+    expect(copied).toContain('Separar na véspera');
+    expect(copied).toContain('[x] Passaporte');
+    expect(copied).toContain('[ ] Carregador');
+  });
+
+  it('formats scheduled draft labels relative to today and normalizes subtle colors', () => {
+    expect(formatDraftScheduledLabel('2026-12-02', '2026-12-02')).toBe('Hoje');
+    expect(formatDraftScheduledLabel('2026-12-03', '2026-12-02')).toBe('Amanhã');
+    expect(formatDraftScheduledLabel('2026-12-01', '2026-12-02')).toBe('Ontem');
+    expect(formatDraftScheduledLabel(undefined, '2026-12-02')).toBeNull();
+
+    expect(normalizeDraftColor('sage')).toBe('sage');
+    expect(normalizeDraftColor('unknown')).toBe('default');
+    expect(getDraftColorMeta('amber').id).toBe('amber');
+    expect(getDraftColorMeta(undefined, true).cardClass).toContain('#F8EFE2');
   });
 });

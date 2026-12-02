@@ -1,10 +1,7 @@
 import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  CalendarPlus,
+  Calendar,
   Check,
-  CheckSquare,
-  DollarSign,
-  Edit3,
   Image as ImageIcon,
   ListChecks,
   Maximize2,
@@ -15,12 +12,10 @@ import {
   Search,
   Square,
   StickyNote,
-  Trash2,
   X,
 } from 'lucide-react';
 import { usePlanner } from '../../context/AppContext';
-import { useBackHandler } from '../../context/BackNavigationContext';
-import { DraftNote } from '../../types';
+import { DraftColorId, DraftNote } from '../../types';
 import { hapticImpactLight, hapticSelection, hapticSuccess } from '../../services/hapticsService';
 import {
   blobToDataUrl,
@@ -37,15 +32,17 @@ import {
 } from '../../services/appHealthBridge';
 import {
   buildDraftSummaryNote,
+  DRAFT_COLOR_OPTIONS,
   extractAmountFromDraftText,
+  formatDraftScheduledLabel,
+  getDraftColorMeta,
   guessFinanceCategoryFromText,
   matchesDraftSearch,
 } from '../../utils/draftConversionUtils';
 import { formatLocalDateIso } from '../../utils/dateUtils';
 import { lazyWithRetry } from '../../utils/lazyWithRetry';
-import { DraftAudioPlayer } from './DraftAudioPlayer';
-import { ModalPortal } from '../Common/ModalPortal';
 import type { QuickCreateRequest } from '../Common/QuickCreateModal';
+import { DraftDetailModal } from './DraftDetailModal';
 
 const RichDraftModal = lazyWithRetry(
   () => import('./RichDraftModal').then((m) => ({ default: m.RichDraftModal })),
@@ -55,26 +52,27 @@ const RichDraftModal = lazyWithRetry(
 interface DraftsSectionProps {
   quickFocusToken?: number;
   onOpenQuickCreate?: (req: QuickCreateRequest) => void;
+  onOpenAgendaDate?: (dateStr: string) => void;
 }
 
 export const DraftsSection: React.FC<DraftsSectionProps> = ({
   quickFocusToken = 0,
   onOpenQuickCreate,
+  onOpenAgendaDate,
 }) => {
   const {
     draftNotes,
     addDraftNote,
     updateDraftNote,
-    deleteDraftNote,
     togglePinDraft,
-    toggleDraftChecklistItem,
-    addDraftChecklistItem,
     convertDraftToTask,
   } = usePlanner();
 
-  const [filterMode, setFilterMode] = useState<'all' | 'pinned' | 'lists' | 'media'>('all');
+  const [filterMode, setFilterMode] = useState<'all' | 'today' | 'pinned' | 'lists' | 'media'>(
+    'all'
+  );
   const [searchQuery, setSearchQuery] = useState('');
-  const [expandedDrafts, setExpandedDrafts] = useState<Record<string, boolean>>({});
+  const [selectedDraftId, setSelectedDraftId] = useState<string | null>(null);
   const [conversionFeedback, setConversionFeedback] = useState<string | null>(null);
 
   // Keep-style unified capture bar state
@@ -83,9 +81,8 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
   const [quickText, setQuickText] = useState('');
   const [quickListDraft, setQuickListDraft] = useState<string[]>([]);
   const [quickListInput, setQuickListInput] = useState('');
-
-  // Inline checklist addition per card
-  const [cardItemInputs, setCardItemInputs] = useState<Record<string, string>>({});
+  const [quickScheduledDate, setQuickScheduledDate] = useState('');
+  const [quickColor, setQuickColor] = useState<DraftColorId>('default');
 
   // Rich Editor Modal state (for mixed/editing)
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -93,9 +90,6 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
   const [modalInitialMode, setModalInitialMode] = useState<'text' | 'list' | 'image' | 'audio'>(
     'text'
   );
-
-  // Full-screen image preview Lightbox
-  const [previewImage, setPreviewImage] = useState<{ dataUrl: string; title: string } | null>(null);
 
   // One-tap inline audio recording right from the Keep bar
   const [isQuickRecording, setIsQuickRecording] = useState(false);
@@ -110,10 +104,7 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
   const feedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const recStartRef = useRef<number>(0);
 
-  useBackHandler(Boolean(previewImage), () => {
-    setPreviewImage(null);
-    return true;
-  });
+  const todayStr = formatLocalDateIso();
 
   const showTempFeedback = (msg: string) => {
     setConversionFeedback(msg);
@@ -142,7 +133,7 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
         title,
         amount: detectedAmount !== null ? detectedAmount : 0,
         category: guessedCategory,
-        date: formatLocalDateIso(),
+        date: draft.scheduledDate || formatLocalDateIso(),
         paymentMethod: 'pix',
         notes: notes || undefined,
       },
@@ -157,7 +148,7 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
       eventPrefill: {
         summary: title,
         description: notes || undefined,
-        date: formatLocalDateIso(),
+        date: draft.scheduledDate || formatLocalDateIso(),
       },
     });
   };
@@ -172,6 +163,9 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
         return (b.updatedAt || '').localeCompare(a.updatedAt || '');
       });
 
+    if (filterMode === 'today') {
+      return base.filter((d) => d.scheduledDate === todayStr);
+    }
     if (filterMode === 'pinned') return base.filter((d) => d.isPinned);
     if (filterMode === 'lists') {
       return base.filter((d) => (d.checklistItems?.length || 0) > 0);
@@ -180,7 +174,7 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
       return base.filter((d) => (d.images?.length || 0) > 0 || (d.audios?.length || 0) > 0);
     }
     return base;
-  }, [draftNotes, filterMode, searchQuery]);
+  }, [draftNotes, filterMode, searchQuery, todayStr]);
 
   const stopQuickAudioTracks = () => {
     if (timerRef.current) {
@@ -222,11 +216,16 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
     setQuickText('');
     setQuickListDraft([]);
     setQuickListInput('');
+    setQuickScheduledDate('');
+    setQuickColor('default');
     setComposerMode('idle');
   };
 
   const handleSaveInlineComposer = (e: React.FormEvent) => {
     e.preventDefault();
+    const normalizedColor = quickColor === 'default' ? undefined : quickColor;
+    const normalizedDate = quickScheduledDate || undefined;
+
     if (composerMode === 'list') {
       const extra = quickListInput.trim();
       const lines = extra ? [...quickListDraft, extra] : quickListDraft;
@@ -241,6 +240,8 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
           text,
           completed: false,
         })),
+        color: normalizedColor,
+        scheduledDate: normalizedDate,
         isPinned: true,
       });
       resetComposer();
@@ -255,6 +256,8 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
       title: title || content.split('\n')[0].slice(0, 44) || 'Rascunho',
       content: content || title,
       kind: 'text',
+      color: normalizedColor,
+      scheduledDate: normalizedDate,
       isPinned: true,
     });
     resetComposer();
@@ -277,6 +280,8 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
             height: compressed.height,
           },
         ],
+        color: quickColor === 'default' ? undefined : quickColor,
+        scheduledDate: quickScheduledDate || undefined,
         isPinned: true,
       });
       resetComposer();
@@ -356,6 +361,8 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
                 createdAt: new Date().toISOString(),
               },
             ],
+            color: quickColor === 'default' ? undefined : quickColor,
+            scheduledDate: quickScheduledDate || undefined,
             isPinned: true,
           });
           resetComposer();
@@ -416,10 +423,11 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
         </div>
 
         {draftNotes.length > 0 && (
-          <div className="inline-flex items-center gap-3 border-b border-[#E5DEC9] dark:border-[#2C2522] text-[11px]">
+          <div className="inline-flex items-center gap-3 border-b border-[#E5DEC9] dark:border-[#2C2522] text-[11px] overflow-x-auto no-scrollbar">
             {(
               [
                 { id: 'all', label: 'Todos' },
+                { id: 'today', label: 'Do dia' },
                 { id: 'pinned', label: 'Fixos' },
                 { id: 'lists', label: 'Listas' },
                 { id: 'media', label: 'Mídia' },
@@ -626,21 +634,69 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
               placeholder="Escreva sua nota..."
               className="lifeedy-field min-h-0 px-3 py-2 text-xs sm:text-sm resize-none"
             />
-            <div className="flex items-center justify-end gap-1.5">
-              <button
-                type="button"
-                onClick={resetComposer}
-                className="min-h-[36px] px-3 rounded-lg text-xs font-medium text-[#5C534E] dark:text-[#AFA69F] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] cursor-pointer"
-              >
-                Cancelar
-              </button>
-              <button
-                type="submit"
-                disabled={!quickText.trim() && !quickTitle.trim()}
-                className="pressable min-h-[36px] px-3.5 rounded-lg bg-[#A9442E] hover:bg-[#933824] dark:bg-[#E07A5F] dark:text-[#13100E] text-white text-xs font-semibold disabled:opacity-40 cursor-pointer"
-              >
-                Salvar
-              </button>
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    hapticSelection();
+                    setQuickScheduledDate((prev) => (prev === todayStr ? '' : todayStr));
+                  }}
+                  className={`min-h-[30px] px-2 rounded-lg text-[11px] font-semibold border cursor-pointer whitespace-nowrap ${
+                    quickScheduledDate === todayStr
+                      ? 'bg-[#A9442E] dark:bg-[#E07A5F] border-[#A9442E] dark:border-[#E07A5F] text-white dark:text-[#13100E]'
+                      : 'border-[#E5DEC9] dark:border-[#2C2522] text-[#5C534E] dark:text-[#AFA69F]'
+                  }`}
+                >
+                  Hoje
+                </button>
+                <input
+                  type="date"
+                  value={quickScheduledDate}
+                  onChange={(e) => setQuickScheduledDate(e.target.value)}
+                  aria-label="Dia na Agenda"
+                  className="h-[30px] px-1.5 rounded-lg border border-[#E5DEC9] dark:border-[#2C2522] bg-[#FAF7F2] dark:bg-[#13100E] text-[11px] font-mono tabular-nums text-[#1D1816] dark:text-[#F5EFE6]"
+                />
+                <div className="flex items-center gap-1 pl-1">
+                  {DRAFT_COLOR_OPTIONS.map((opt) => {
+                    const selected = quickColor === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        title={opt.label}
+                        aria-label={`Cor ${opt.label}`}
+                        aria-pressed={selected}
+                        onClick={() => {
+                          hapticSelection();
+                          setQuickColor(opt.id);
+                        }}
+                        className={`w-6 h-6 rounded-md border flex items-center justify-center cursor-pointer ${
+                          opt.swatchClass
+                        } ${selected ? 'ring-2 ring-[#A9442E] dark:ring-[#E07A5F]' : 'opacity-80'}`}
+                      >
+                        {selected && <Check className="w-2.5 h-2.5 text-[#1D1816] dark:text-[#F5EFE6]" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+              <div className="flex items-center gap-1.5 ml-auto">
+                <button
+                  type="button"
+                  onClick={resetComposer}
+                  className="min-h-[36px] px-3 rounded-lg text-xs font-medium text-[#5C534E] dark:text-[#AFA69F] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] cursor-pointer"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  disabled={!quickText.trim() && !quickTitle.trim()}
+                  className="pressable min-h-[36px] px-3.5 rounded-lg bg-[#A9442E] hover:bg-[#933824] dark:bg-[#E07A5F] dark:text-[#13100E] text-white text-xs font-semibold disabled:opacity-40 cursor-pointer"
+                >
+                  Salvar
+                </button>
+              </div>
             </div>
           </form>
         ) : (
@@ -717,21 +773,69 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
               </button>
             </div>
 
-            <div className="flex items-center justify-end gap-1.5">
-              <button
-                type="button"
-                onClick={resetComposer}
-                className="min-h-[36px] px-3 rounded-lg text-xs font-medium text-[#5C534E] dark:text-[#AFA69F] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] cursor-pointer"
-              >
-                Cancelar
-              </button>
-              <button
-                type="submit"
-                disabled={quickListDraft.length === 0 && !quickListInput.trim()}
-                className="pressable min-h-[36px] px-3.5 rounded-lg bg-[#A9442E] hover:bg-[#933824] dark:bg-[#E07A5F] dark:text-[#13100E] text-white text-xs font-semibold disabled:opacity-40 cursor-pointer"
-              >
-                Salvar lista
-              </button>
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    hapticSelection();
+                    setQuickScheduledDate((prev) => (prev === todayStr ? '' : todayStr));
+                  }}
+                  className={`min-h-[30px] px-2 rounded-lg text-[11px] font-semibold border cursor-pointer whitespace-nowrap ${
+                    quickScheduledDate === todayStr
+                      ? 'bg-[#A9442E] dark:bg-[#E07A5F] border-[#A9442E] dark:border-[#E07A5F] text-white dark:text-[#13100E]'
+                      : 'border-[#E5DEC9] dark:border-[#2C2522] text-[#5C534E] dark:text-[#AFA69F]'
+                  }`}
+                >
+                  Hoje
+                </button>
+                <input
+                  type="date"
+                  value={quickScheduledDate}
+                  onChange={(e) => setQuickScheduledDate(e.target.value)}
+                  aria-label="Dia na Agenda"
+                  className="h-[30px] px-1.5 rounded-lg border border-[#E5DEC9] dark:border-[#2C2522] bg-[#FAF7F2] dark:bg-[#13100E] text-[11px] font-mono tabular-nums text-[#1D1816] dark:text-[#F5EFE6]"
+                />
+                <div className="flex items-center gap-1 pl-1">
+                  {DRAFT_COLOR_OPTIONS.map((opt) => {
+                    const selected = quickColor === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        title={opt.label}
+                        aria-label={`Cor ${opt.label}`}
+                        aria-pressed={selected}
+                        onClick={() => {
+                          hapticSelection();
+                          setQuickColor(opt.id);
+                        }}
+                        className={`w-6 h-6 rounded-md border flex items-center justify-center cursor-pointer ${
+                          opt.swatchClass
+                        } ${selected ? 'ring-2 ring-[#A9442E] dark:ring-[#E07A5F]' : 'opacity-80'}`}
+                      >
+                        {selected && <Check className="w-2.5 h-2.5 text-[#1D1816] dark:text-[#F5EFE6]" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+              <div className="flex items-center gap-1.5 ml-auto">
+                <button
+                  type="button"
+                  onClick={resetComposer}
+                  className="min-h-[36px] px-3 rounded-lg text-xs font-medium text-[#5C534E] dark:text-[#AFA69F] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] cursor-pointer"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  disabled={quickListDraft.length === 0 && !quickListInput.trim()}
+                  className="pressable min-h-[36px] px-3.5 rounded-lg bg-[#A9442E] hover:bg-[#933824] dark:bg-[#E07A5F] dark:text-[#13100E] text-white text-xs font-semibold disabled:opacity-40 cursor-pointer"
+                >
+                  Salvar lista
+                </button>
+              </div>
             </div>
           </form>
         )}
@@ -780,33 +884,34 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
           )}
         </div>
       ) : (
-        <div className="grid grid-cols-2 grid-flow-dense gap-2.5 items-stretch">
+        <div className="grid grid-cols-2 xl:grid-cols-3 gap-2.5 items-stretch">
           {sortedDrafts.map((draft) => {
             const items = draft.checklistItems || [];
             const completedCount = items.filter((i) => i.completed).length;
-            const checklistPct = items.length > 0 ? Math.round((completedCount / items.length) * 100) : 0;
+            const checklistPct =
+              items.length > 0 ? Math.round((completedCount / items.length) * 100) : 0;
             const images = draft.images || [];
             const audios = draft.audios || [];
-            const inlineInputVal = cardItemInputs[draft.id] || '';
-            const isExpanded = Boolean(expandedDrafts[draft.id]);
+            const colorMeta = getDraftColorMeta(draft.color, draft.isPinned);
+            const scheduledLabel = formatDraftScheduledLabel(draft.scheduledDate, todayStr);
 
             return (
               <article
                 key={draft.id}
+                role="button"
+                tabIndex={0}
                 onClick={() => {
                   hapticSelection();
-                  setExpandedDrafts((prev) => ({ ...prev, [draft.id]: !prev[draft.id] }));
+                  setSelectedDraftId(draft.id);
                 }}
-                aria-expanded={isExpanded}
-                className={`p-3 sm:p-3.5 rounded-2xl border flex flex-col gap-2 transition-colors cursor-pointer min-w-0 ${
-                  isExpanded
-                    ? 'col-span-2 ring-1 ring-[#A9442E]/40 border-[#A9442E]/60 dark:border-[#E07A5F]/60'
-                    : 'col-span-1 hover:border-[#D8CFC0] dark:hover:border-[#3A322D]'
-                } ${
-                  draft.isPinned
-                    ? 'bg-[#F8EFE2]/55 dark:bg-[#241E15] border-[#E7D3B3] dark:border-[#4A3B26]'
-                    : 'bg-[#FFFFFF] dark:bg-[#191513] border-[#E5DEC9] dark:border-[#2C2522]'
-                }`}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    hapticSelection();
+                    setSelectedDraftId(draft.id);
+                  }
+                }}
+                className={`p-3 sm:p-3.5 rounded-2xl border flex flex-col gap-2 transition-colors cursor-pointer min-w-0 hover:brightness-[0.985] dark:hover:brightness-110 ${colorMeta.cardClass}`}
               >
                 {/* Cabeçalho do card */}
                 <div className="flex items-start justify-between gap-1.5">
@@ -869,6 +974,14 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
                   </button>
                 </div>
 
+                {/* Selo discreto da data vinculada na Agenda */}
+                {scheduledLabel && (
+                  <div className="flex items-center gap-1 text-[10px] sm:text-[11px] font-mono tabular-nums font-semibold text-[#A9442E] dark:text-[#E07A5F]">
+                    <Calendar className="w-3 h-3 shrink-0" />
+                    <span className="truncate">Agenda · {scheduledLabel}</span>
+                  </div>
+                )}
+
                 {/* Progresso visual de checklist */}
                 {items.length > 0 && (
                   <div className="w-full h-1 rounded-full bg-[#EFE9DF] dark:bg-[#241E1B] overflow-hidden">
@@ -879,181 +992,38 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
                   </div>
                 )}
 
-                {/* Texto */}
-                {draft.content && draft.content !== draft.title && (
-                  <p
-                    className={`text-xs text-[#5C534E] dark:text-[#AFA69F] whitespace-pre-wrap leading-relaxed ${
-                      !isExpanded ? 'line-clamp-2' : ''
-                    }`}
-                  >
+                {/* Prévia de Texto ou Checklist */}
+                {draft.content && draft.content !== draft.title ? (
+                  <p className="text-xs text-[#5C534E] dark:text-[#AFA69F] whitespace-pre-wrap leading-relaxed line-clamp-2">
                     {draft.content}
                   </p>
-                )}
-
-                {/* Conteúdo completo ao expandir */}
-                {isExpanded && (
-                  <>
-                    {/* Checklist Interativo */}
-                    {items.length > 0 && (
-                      <div className="space-y-0.5 pt-1" onClick={(e) => e.stopPropagation()}>
-                        {items.map((item) => (
-                          <button
-                            key={item.id}
-                            type="button"
-                            onClick={() => toggleDraftChecklistItem(draft.id, item.id)}
-                            className="w-[calc(100%+0.75rem)] min-h-[40px] py-1 px-1.5 -mx-1.5 rounded-lg hover:bg-[#EFE9DF]/70 dark:hover:bg-[#241E1B] flex items-center gap-2 text-left cursor-pointer transition-colors"
-                          >
-                            <span
-                              className={`w-4 h-4 rounded-sm flex items-center justify-center shrink-0 transition-colors border ${
-                                item.completed
-                                  ? 'bg-[#246A49] border-[#246A49] text-white animate-check-pop'
-                                  : 'border-[#D8CFC0] dark:border-[#3A322D]'
-                              }`}
-                            >
-                              {item.completed && <Check className="w-2.5 h-2.5 stroke-[3]" />}
-                            </span>
-                            <span
-                              className={`text-xs leading-snug ${
-                                item.completed
-                                  ? 'line-through text-[#8D827A]'
-                                  : 'text-[#1D1816] dark:text-[#F5EFE6]'
-                              }`}
-                            >
-                              {item.text}
-                            </span>
-                          </button>
-                        ))}
-
-                        <form
-                          onSubmit={(e) => {
-                            e.preventDefault();
-                            if (!inlineInputVal.trim()) return;
-                            addDraftChecklistItem(draft.id, inlineInputVal);
-                            setCardItemInputs((prev) => ({ ...prev, [draft.id]: '' }));
-                          }}
-                          className="flex items-center gap-1.5 pt-1"
-                        >
-                          <input
-                            type="text"
-                            value={inlineInputVal}
-                            onChange={(e) =>
-                              setCardItemInputs((prev) => ({ ...prev, [draft.id]: e.target.value }))
-                            }
-                            placeholder="+ Item..."
-                            className="lifeedy-field flex-1 min-w-0 min-h-0 h-9 px-2.5 text-xs"
-                          />
-                          {inlineInputVal.trim() && (
-                            <button
-                              type="submit"
-                              aria-label="Adicionar item"
-                              className="pressable h-9 px-2.5 rounded-xl bg-[#A9442E] hover:bg-[#933824] dark:bg-[#E07A5F] dark:text-[#13100E] text-white text-xs font-semibold cursor-pointer shrink-0"
-                            >
-                              <Plus className="w-3.5 h-3.5" />
-                            </button>
-                          )}
-                        </form>
-                      </div>
-                    )}
-
-                    {/* Miniaturas de Imagens */}
-                    {images.length > 0 && (
-                      <div className="grid grid-cols-3 gap-2" onClick={(e) => e.stopPropagation()}>
-                        {images.slice(0, 3).map((img) => (
-                          <button
-                            key={img.id}
-                            type="button"
-                            onClick={() =>
-                              setPreviewImage({ dataUrl: img.dataUrl, title: draft.title })
-                            }
-                            className="relative aspect-[4/3] rounded-xl overflow-hidden bg-[#EFE9DF] dark:bg-[#241E1B] ring-1 ring-black/5 dark:ring-white/10 cursor-pointer group"
-                          >
-                            <img
-                              src={img.dataUrl}
-                              alt={draft.title}
-                              referrerPolicy="no-referrer"
-                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-150"
-                            />
-                          </button>
-                        ))}
-                      </div>
-                    )}
-
-                    {/* Reprodutor de Áudio */}
-                    {audios.length > 0 && (
-                      <div className="space-y-1" onClick={(e) => e.stopPropagation()}>
-                        {audios.map((aud) => (
-                          <DraftAudioPlayer key={aud.id} audio={aud} />
-                        ))}
-                      </div>
-                    )}
-
-                    {/* Ações diretas compactas roteadas para o motor único */}
-                    <div
-                      className="flex flex-wrap items-center gap-1.5 pt-1.5 border-t border-[#E5DEC9]/70 dark:border-[#2C2522]"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      <button
-                        type="button"
-                        onClick={() => openEditor(draft, 'text')}
-                        className="pressable min-h-[36px] px-2.5 rounded-lg text-[11px] font-semibold text-[#5C534E] dark:text-[#AFA69F] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
-                      >
-                        <Edit3 className="w-3.5 h-3.5" />
-                        <span>Editar</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          hapticSuccess();
-                          convertDraftToTask(draft);
-                          showTempFeedback(`"${draft.title}" adicionado às Tarefas.`);
-                        }}
-                        title="Transformar em tarefa"
-                        className="pressable min-h-[36px] px-2.5 rounded-lg text-[11px] font-semibold text-[#A9442E] dark:text-[#E07A5F] hover:bg-[#F4E6DF] dark:hover:bg-[#2B1F1B] inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
-                      >
-                        <CheckSquare className="w-3.5 h-3.5" />
-                        <span>Tarefa</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => openFinanceConversion(draft)}
-                        title="Lançar em Finanças"
-                        className="pressable min-h-[36px] px-2.5 rounded-lg text-[11px] font-semibold text-[#246A49] dark:text-[#4AA878] hover:bg-[#E7F3EC] dark:hover:bg-[#172820] inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
-                      >
-                        <DollarSign className="w-3.5 h-3.5" />
-                        <span>Gasto</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => openEventConversion(draft)}
-                        title="Agendar compromisso"
-                        className="pressable min-h-[36px] px-2.5 rounded-lg text-[11px] font-semibold text-[#B46914] dark:text-[#E0A148] hover:bg-[#F8EFE2] dark:hover:bg-[#2C2317] inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
-                      >
-                        <CalendarPlus className="w-3.5 h-3.5" />
-                        <span>Evento</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          hapticSelection();
-                          deleteDraftNote(draft.id);
-                        }}
-                        aria-label={`Excluir ${draft.title}`}
-                        className="pressable ml-auto w-9 h-9 rounded-lg text-[#8D827A] hover:text-[#B93842] dark:hover:text-[#E06A72] hover:bg-[#F7E5E7] dark:hover:bg-[#2B1719] inline-flex items-center justify-center cursor-pointer shrink-0"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </>
-                )}
+                ) : items.length > 0 ? (
+                  <p className="text-xs text-[#5C534E] dark:text-[#AFA69F] leading-relaxed line-clamp-2">
+                    {items
+                      .slice(0, 2)
+                      .map((item) => `${item.completed ? '✓' : '•'} ${item.text}`)
+                      .join(' · ')}
+                  </p>
+                ) : null}
               </article>
             );
           })}
         </div>
       )}
+
+      {/* Modal de Detalhes no padrão dos Feriados da Agenda */}
+      <DraftDetailModal
+        draftId={selectedDraftId}
+        onClose={() => setSelectedDraftId(null)}
+        onEdit={(draft) => openEditor(draft, 'text')}
+        onConvertToTask={(draft) => {
+          convertDraftToTask(draft);
+          showTempFeedback(`"${draft.title}" adicionado às Tarefas.`);
+        }}
+        onConvertToFinance={openFinanceConversion}
+        onConvertToEvent={openEventConversion}
+        onOpenAgendaDate={onOpenAgendaDate}
+      />
 
       {/* Modal Completo (carregado sob demanda) */}
       {isModalOpen && (
@@ -1069,35 +1039,6 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
             onSave={handleSaveFromModal}
           />
         </Suspense>
-      )}
-
-      {/* Lightbox de Imagem */}
-      {previewImage && (
-        <ModalPortal>
-          <div
-            onClick={() => setPreviewImage(null)}
-            className="fixed inset-0 z-50 bg-black/85 backdrop-blur-xs flex flex-col items-center justify-center p-4 animate-backdrop-in"
-          >
-            <div className="w-full max-w-2xl flex items-center justify-between text-white pb-3">
-              <span className="text-sm font-semibold truncate">{previewImage.title}</span>
-              <button
-                type="button"
-                onClick={() => setPreviewImage(null)}
-                aria-label="Fechar visualização"
-                className="w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-            <img
-              src={previewImage.dataUrl}
-              alt={previewImage.title}
-              referrerPolicy="no-referrer"
-              onClick={(e) => e.stopPropagation()}
-              className="max-h-[80dvh] max-w-full rounded-2xl object-contain shadow-2xl"
-            />
-          </div>
-        </ModalPortal>
       )}
     </section>
   );

@@ -6,16 +6,21 @@ import {
   CalendarPlus,
   Check,
   Edit3,
+  Image as ImageIcon,
+  ListChecks,
   MapPin,
+  Mic,
   Pause,
   Play,
   RotateCcw,
   Sparkles,
+  StickyNote,
   Trash2,
   X,
 } from 'lucide-react';
 import { hapticImpactLight, hapticSelection, hapticSuccess } from '../../services/hapticsService';
-import { CalendarEventCategory, LocalCalendarEvent, TaskItem } from '../../types';
+import { CalendarEventCategory, DraftNote, LocalCalendarEvent, TaskItem } from '../../types';
+import { getDraftColorMeta } from '../../utils/draftConversionUtils';
 
 export const CATEGORY_LABELS: Record<string, string> = {
   trabalho: 'Trabalho',
@@ -442,6 +447,102 @@ export const AgendaEventRow: React.FC<AgendaEventRowProps> = ({
           </button>
         )}
       </div>
+    </div>
+  );
+};
+
+interface AgendaDraftRowProps {
+  draft: DraftNote;
+  compact?: boolean;
+  onSelectDraft: (draft: DraftNote) => void;
+}
+
+export const AgendaDraftRow: React.FC<AgendaDraftRowProps> = ({
+  draft,
+  compact = false,
+  onSelectDraft,
+}) => {
+  const items = draft.checklistItems || [];
+  const doneCount = items.filter((item) => item.completed).length;
+  const images = draft.images || [];
+  const audios = draft.audios || [];
+  const colorMeta = getDraftColorMeta(draft.color, draft.isPinned);
+
+  const renderIcon = () => {
+    if (audios.length > 0) {
+      return <Mic className={`w-4 h-4 ${colorMeta.accentTextClass}`} />;
+    }
+    if (images.length > 0) {
+      return <ImageIcon className={`w-4 h-4 ${colorMeta.accentTextClass}`} />;
+    }
+    if (items.length > 0) {
+      return <ListChecks className={`w-4 h-4 ${colorMeta.accentTextClass}`} />;
+    }
+    return <StickyNote className={`w-4 h-4 ${colorMeta.accentTextClass}`} />;
+  };
+
+  return (
+    <div
+      onClick={() => onSelectDraft(draft)}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onSelectDraft(draft);
+        }
+      }}
+      className={`${colorMeta.agendaRowClass} border rounded-2xl shadow-[0_1px_2px_rgba(29,24,22,0.04)] ${
+        compact ? 'p-3' : 'p-4'
+      } flex items-start justify-between gap-3 cursor-pointer transition-colors`}
+    >
+      <div className="flex items-start gap-3 min-w-0">
+        <div
+          className={`mt-0.5 w-9 h-9 rounded-xl ${colorMeta.iconBoxClass} flex items-center justify-center shrink-0`}
+        >
+          {renderIcon()}
+        </div>
+
+        <div className="min-w-0">
+          <p className="text-sm font-semibold text-[#1D1816] dark:text-[#F5EFE6] leading-snug">
+            {draft.title || 'Rascunho'}
+          </p>
+
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#5C534E] dark:text-[#AFA69F] mt-1">
+            <span className={`font-semibold ${colorMeta.accentTextClass}`}>Rascunho</span>
+            {items.length > 0 && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span className="font-mono tabular-nums">
+                  {doneCount}/{items.length} itens
+                </span>
+              </>
+            )}
+            {images.length > 0 && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span className="font-mono tabular-nums">{images.length} foto(s)</span>
+              </>
+            )}
+            {audios.length > 0 && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span className="font-mono tabular-nums">{audios.length} áudio(s)</span>
+              </>
+            )}
+          </div>
+
+          {!compact && draft.content && draft.content !== draft.title && (
+            <p className="text-xs text-[#5C534E] dark:text-[#AFA69F] mt-1.5 leading-relaxed line-clamp-2">
+              {draft.content}
+            </p>
+          )}
+        </div>
+      </div>
+
+      <span className="text-[11px] font-semibold text-[#5C534E] dark:text-[#AFA69F] self-center shrink-0">
+        Abrir
+      </span>
     </div>
   );
 };

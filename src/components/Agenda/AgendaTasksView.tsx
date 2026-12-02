@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
 import {
   AlertCircle,
@@ -12,17 +12,27 @@ import {
   MoreHorizontal,
   Plus,
   Search,
+  StickyNote,
   Upload,
 } from 'lucide-react';
-import { usePlanner } from '../../context/AppContext';
+import { usePlanner, useWorkspace } from '../../context/AppContext';
 import { useBackHandler } from '../../context/BackNavigationContext';
-import { LocalCalendarEvent, TaskItem } from '../../types';
+import { DraftNote, LocalCalendarEvent, TaskItem } from '../../types';
 import { hapticSelection, hapticSuccess } from '../../services/hapticsService';
 import { formatMonthYearTitle } from '../../utils/agendaMonthUtils';
 import { formatLocalDateIso } from '../../utils/dateUtils';
+import {
+  buildDraftSummaryNote,
+  extractAmountFromDraftText,
+  guessFinanceCategoryFromText,
+  matchesDraftSearch,
+} from '../../utils/draftConversionUtils';
+import { lazyWithRetry } from '../../utils/lazyWithRetry';
 import { QuickCreateRequest } from '../Common/QuickCreateModal';
+import { DraftDetailModal } from '../Dashboard/DraftDetailModal';
 import { AgendaEventDetailModal, AgendaSpecialDateModal } from './AgendaModals';
 import {
+  AgendaDraftRow,
   AgendaEventRow,
   AgendaFocusBar,
   AgendaTaskRow,
@@ -30,8 +40,15 @@ import {
 } from './AgendaTimelineComponents';
 import { MonthCalendarGrid } from './MonthCalendarGrid';
 
+const RichDraftModal = lazyWithRetry(
+  () => import('../Dashboard/RichDraftModal').then((m) => ({ default: m.RichDraftModal })),
+  'rich-draft-modal'
+);
+
 interface AgendaTasksViewProps {
   onOpenQuickCreate?: (req: QuickCreateRequest) => void;
+  initialFocusDate?: string | null;
+  onConsumeInitialFocusDate?: () => void;
 }
 
 const toLocalDateStr = (d: Date): string => formatLocalDateIso(d);
@@ -78,9 +95,15 @@ const getEventSortTime = (ev: LocalCalendarEvent): string => {
 
 type TimelineEntry =
   | { kind: 'event'; sortTime: string; hasTime: boolean; event: LocalCalendarEvent }
-  | { kind: 'task'; sortTime: string; hasTime: boolean; task: TaskItem };
+  | { kind: 'task'; sortTime: string; hasTime: boolean; task: TaskItem }
+  | { kind: 'draft'; sortTime: string; hasTime: boolean; draft: DraftNote };
 
-export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({ onOpenQuickCreate }) => {
+export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({
+  onOpenQuickCreate,
+  initialFocusDate,
+  onConsumeInitialFocusDate,
+}) => {
+  const { enabledModules } = useWorkspace();
   const {
     localEvents,
     calendarEvents,
@@ -97,12 +120,17 @@ export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({ onOpenQuickCre
     deleteTask,
     toggleSubtask,
     scheduleTaskInCalendar,
+    draftNotes,
+    updateDraftNote,
+    convertDraftToTask,
   } = usePlanner();
 
   const todayStr = toLocalDateStr(new Date());
   const [selectedDateStr, setSelectedDateStr] = useState<string>(todayStr);
   const [viewMode, setViewMode] = useState<'day' | 'week' | 'month'>('day');
-  const [typeFilter, setTypeFilter] = useState<'all' | 'events' | 'specials' | 'tasks'>('all');
+  const [typeFilter, setTypeFilter] = useState<'all' | 'events' | 'specials' | 'tasks' | 'drafts'>(
+    'all'
+  );
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [showCompleted, setShowCompleted] = useState<boolean>(true);
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -114,9 +142,11 @@ export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({ onOpenQuickCre
   const icsFileInputRef = useRef<HTMLInputElement>(null);
   const agendaMenuRef = useRef<HTMLDivElement>(null);
 
-  // Secondary Agenda modals (details + special dates)
+  // Secondary Agenda modals (details + special dates + scheduled drafts)
   const [isSpecialModalOpen, setIsSpecialModalOpen] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState<LocalCalendarEvent | null>(null);
+  const [selectedDraftId, setSelectedDraftId] = useState<string | null>(null);
+  const [editingDraft, setEditingDraft] = useState<DraftNote | null>(null);
 
   // Special date / Birthday form
   const [specialTitle, setSpecialTitle] = useState('');
@@ -146,6 +176,14 @@ export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({ onOpenQuickCre
     setIsAgendaMenuOpen(false);
     return true;
   });
+
+  useEffect(() => {
+    if (initialFocusDate && /^\d{4}-\d{2}-\d{2}$/.test(initialFocusDate)) {
+      setSelectedDateStr(initialFocusDate);
+      setViewMode('day');
+      onConsumeInitialFocusDate?.();
+    }
+  }, [initialFocusDate, onConsumeInitialFocusDate]);
 
   useEffect(() => {
     if (!isAgendaMenuOpen) return;
@@ -187,7 +225,7 @@ export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({ onOpenQuickCre
     const q = searchQuery.trim().toLowerCase();
     const entries: TimelineEntry[] = [];
 
-    if (typeFilter !== 'tasks') {
+    if (typeFilter !== 'tasks' && typeFilter !== 'drafts') {
       calendarEvents.forEach((ev) => {
         if (getEventDateStr(ev) !== dateStr) return;
         if (
@@ -214,7 +252,23 @@ export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({ onOpenQuickCre
       });
     }
 
-    if (typeFilter !== 'events' && typeFilter !== 'specials') {
+    if (
+      enabledModules.dashboardDrafts &&
+      (typeFilter === 'all' || typeFilter === 'drafts')
+    ) {
+      draftNotes.forEach((draft) => {
+        if (draft.scheduledDate !== dateStr) return;
+        if (!matchesDraftSearch(draft, searchQuery)) return;
+        entries.push({
+          kind: 'draft',
+          sortTime: '00:30',
+          hasTime: false,
+          draft,
+        });
+      });
+    }
+
+    if (typeFilter !== 'events' && typeFilter !== 'specials' && typeFilter !== 'drafts') {
       tasks.forEach((task) => {
         if (task.dueDate !== dateStr) return;
         if (!showCompleted && task.completed) return;
@@ -237,8 +291,9 @@ export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({ onOpenQuickCre
     return entries.sort((a, b) => {
       const rank = (entry: TimelineEntry) => {
         if (entry.kind === 'event' && !entry.hasTime) return 0;
-        if (entry.hasTime) return 1;
-        return 2;
+        if (entry.kind === 'draft') return 1;
+        if (entry.hasTime) return 2;
+        return 3;
       };
       const ra = rank(a);
       const rb = rank(b);
@@ -249,7 +304,17 @@ export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({ onOpenQuickCre
 
   const dayTimeline = useMemo(
     () => buildTimelineForDate(selectedDateStr),
-    [selectedDateStr, tasks, calendarEvents, typeFilter, selectedCategory, showCompleted, searchQuery]
+    [
+      selectedDateStr,
+      tasks,
+      calendarEvents,
+      draftNotes,
+      enabledModules.dashboardDrafts,
+      typeFilter,
+      selectedCategory,
+      showCompleted,
+      searchQuery,
+    ]
   );
 
   const overdueTasks = useMemo(() => {
@@ -257,7 +322,8 @@ export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({ onOpenQuickCre
       viewMode !== 'day' ||
       selectedDateStr !== todayStr ||
       typeFilter === 'events' ||
-      typeFilter === 'specials'
+      typeFilter === 'specials' ||
+      typeFilter === 'drafts'
     ) {
       return [];
     }
@@ -434,6 +500,44 @@ export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({ onOpenQuickCre
     onOpenQuickCreate?.({ mode: 'edit', tab: 'event', editingEvent: ev });
   };
 
+  const openDraftCreate = (dateStr: string) => {
+    onOpenQuickCreate?.({ mode: 'create', tab: 'draft', initialDate: dateStr });
+  };
+
+  const openDraftFinanceConversion = (draft: DraftNote) => {
+    const { title, notes } = buildDraftSummaryNote(draft);
+    const fullText = `${draft.title}\n${draft.content}\n${notes}`;
+    const detectedAmount = extractAmountFromDraftText(fullText);
+    const guessedCategory = guessFinanceCategoryFromText(fullText);
+    const guessedType =
+      guessedCategory === 'salario' || guessedCategory === 'freelance' ? 'receita' : 'despesa';
+
+    onOpenQuickCreate?.({
+      tab: 'transaction',
+      pastedBankPrefill: {
+        type: guessedType,
+        title,
+        amount: detectedAmount !== null ? detectedAmount : 0,
+        category: guessedCategory,
+        date: draft.scheduledDate || selectedDateStr,
+        paymentMethod: 'pix',
+        notes: notes || undefined,
+      },
+    });
+  };
+
+  const openDraftEventConversion = (draft: DraftNote) => {
+    const { title, notes } = buildDraftSummaryNote(draft);
+    onOpenQuickCreate?.({
+      tab: 'event',
+      eventPrefill: {
+        summary: title,
+        description: notes || undefined,
+        date: draft.scheduledDate || selectedDateStr,
+      },
+    });
+  };
+
   const renderTaskCard = (task: TaskItem, compact = false) => (
     <AgendaTaskRow
       key={`task-${task.id}`}
@@ -474,6 +578,18 @@ export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({ onOpenQuickCre
       />
     );
   };
+
+  const renderDraftCard = (draft: DraftNote, compact = false) => (
+    <AgendaDraftRow
+      key={`draft-${draft.id}`}
+      draft={draft}
+      compact={compact}
+      onSelectDraft={(selected) => {
+        hapticSelection();
+        setSelectedDraftId(selected.id);
+      }}
+    />
+  );
 
   return (
     <div className="space-y-5 pb-20">
@@ -587,6 +703,20 @@ export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({ onOpenQuickCre
                       <CalendarPlus className="w-4 h-4 text-[#A9442E] dark:text-[#E07A5F] shrink-0" />
                       <span>Novo Compromisso</span>
                     </button>
+                    {enabledModules.dashboardDrafts && (
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setIsAgendaMenuOpen(false);
+                          openDraftCreate(selectedDateStr);
+                        }}
+                        className="w-full min-h-[42px] px-3 rounded-xl text-left text-xs font-medium text-[#1D1816] dark:text-[#F5EFE6] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] flex items-center gap-2.5 cursor-pointer"
+                      >
+                        <StickyNote className="w-4 h-4 text-[#B46914] dark:text-[#E0A148] shrink-0" />
+                        <span>Novo Rascunho neste dia</span>
+                      </button>
+                    )}
                     <button
                       type="button"
                       role="menuitem"
@@ -686,7 +816,9 @@ export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({ onOpenQuickCre
                 const isToday = dStr === todayStr;
                 const hasItems =
                   tasks.some((t) => t.dueDate === dStr && !t.completed) ||
-                  calendarEvents.some((ev) => getEventDateStr(ev) === dStr);
+                  calendarEvents.some((ev) => getEventDateStr(ev) === dStr) ||
+                  (enabledModules.dashboardDrafts &&
+                    draftNotes.some((d) => d.scheduledDate === dStr));
 
                 return (
                   <button
@@ -749,6 +881,9 @@ export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({ onOpenQuickCre
                 { id: 'events', label: 'Compromissos' },
                 { id: 'specials', label: 'Aniv. & Feriados' },
                 { id: 'tasks', label: 'Tarefas' },
+                ...(enabledModules.dashboardDrafts
+                  ? [{ id: 'drafts' as const, label: 'Rascunhos' }]
+                  : []),
               ] as const
             ).map((t) => (
               <button
@@ -875,6 +1010,15 @@ export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({ onOpenQuickCre
                 >
                   Novo Evento
                 </button>
+                {enabledModules.dashboardDrafts && (
+                  <button
+                    type="button"
+                    onClick={() => openDraftCreate(selectedDateStr)}
+                    className="pressable min-h-[44px] px-4 py-2 rounded-xl border border-[#E5DEC9] dark:border-[#2C2522] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] text-[#1D1816] dark:text-[#F5EFE6] text-xs font-semibold cursor-pointer"
+                  >
+                    Novo Rascunho
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => {
@@ -894,6 +1038,8 @@ export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({ onOpenQuickCre
                   {dayTimeline.map((entry) =>
                     entry.kind === 'event'
                       ? renderEventCard(entry.event)
+                      : entry.kind === 'draft'
+                      ? renderDraftCard(entry.draft)
                       : renderTaskCard(entry.task)
                   )}
                 </div>
@@ -938,6 +1084,7 @@ export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({ onOpenQuickCre
               todayStr={todayStr}
               tasks={tasks}
               events={calendarEvents}
+              draftNotes={enabledModules.dashboardDrafts ? draftNotes : []}
               onSelectDate={(dStr) => setSelectedDateStr(dStr)}
             />
           </div>
@@ -995,6 +1142,8 @@ export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({ onOpenQuickCre
                 {dayTimeline.map((entry) =>
                   entry.kind === 'event'
                     ? renderEventCard(entry.event, true)
+                    : entry.kind === 'draft'
+                    ? renderDraftCard(entry.draft, true)
                     : renderTaskCard(entry.task, true)
                 )}
               </div>
@@ -1070,6 +1219,8 @@ export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({ onOpenQuickCre
                     {entries.map((entry) =>
                       entry.kind === 'event'
                         ? renderEventCard(entry.event, true)
+                        : entry.kind === 'draft'
+                        ? renderDraftCard(entry.draft, true)
                         : renderTaskCard(entry.task, true)
                     )}
                   </div>
@@ -1090,6 +1241,30 @@ export const AgendaTasksView: React.FC<AgendaTasksViewProps> = ({ onOpenQuickCre
         onCreateTaskFromEvent={createTaskFromCalendarEvent}
         onDeleteEvent={removeLocalEvent}
       />
+
+      <DraftDetailModal
+        draftId={selectedDraftId}
+        onClose={() => setSelectedDraftId(null)}
+        onEdit={(draft) => setEditingDraft(draft)}
+        onConvertToTask={convertDraftToTask}
+        onConvertToFinance={openDraftFinanceConversion}
+        onConvertToEvent={openDraftEventConversion}
+      />
+
+      {editingDraft && (
+        <Suspense fallback={null}>
+          <RichDraftModal
+            isOpen={Boolean(editingDraft)}
+            onClose={() => setEditingDraft(null)}
+            editingDraft={editingDraft}
+            onSave={(draftData, existingId) => {
+              if (existingId) {
+                updateDraftNote(existingId, draftData);
+              }
+            }}
+          />
+        </Suspense>
+      )}
 
       <AgendaSpecialDateModal
         isOpen={isSpecialModalOpen}

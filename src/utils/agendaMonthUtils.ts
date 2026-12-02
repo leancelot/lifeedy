@@ -1,4 +1,4 @@
-import { LocalCalendarEvent, TaskItem } from '../types';
+import { DraftNote, LocalCalendarEvent, TaskItem } from '../types';
 
 export interface MonthGridCell {
   dateStr: string;
@@ -12,7 +12,14 @@ export interface MonthDaySummary {
   regularEvents: number;
   birthdays: number;
   holidays: number;
+  drafts: number;
   total: number;
+}
+
+export interface NextHolidayMatch {
+  event: LocalCalendarEvent;
+  dateKey: string;
+  daysUntil: number;
 }
 
 const formatYmd = (d: Date): string => {
@@ -52,10 +59,35 @@ const getEventDateKey = (ev: LocalCalendarEvent): string => {
   return '';
 };
 
+export function getNextHolidayInMonth(
+  events: LocalCalendarEvent[],
+  todayStr: string
+): NextHolidayMatch | null {
+  const monthPrefix = todayStr.slice(0, 7);
+  const todayMs = new Date(`${todayStr}T12:00:00`).getTime();
+
+  const candidates = events
+    .filter((ev) => ev.eventCategory === 'holiday')
+    .map((ev) => {
+      const dateKey = getEventDateKey(ev);
+      if (!dateKey || !dateKey.startsWith(monthPrefix) || dateKey < todayStr) {
+        return null;
+      }
+      const targetMs = new Date(`${dateKey}T12:00:00`).getTime();
+      const daysUntil = Math.max(0, Math.round((targetMs - todayMs) / 86_400_000));
+      return { event: ev, dateKey, daysUntil };
+    })
+    .filter((item): item is NextHolidayMatch => Boolean(item))
+    .sort((a, b) => a.dateKey.localeCompare(b.dateKey));
+
+  return candidates[0] || null;
+}
+
 export function summarizeMonthDayItems(
   cells: MonthGridCell[],
   tasks: TaskItem[],
-  events: LocalCalendarEvent[]
+  events: LocalCalendarEvent[],
+  draftNotes: DraftNote[] = []
 ): Record<string, MonthDaySummary> {
   const map: Record<string, MonthDaySummary> = {};
   for (const cell of cells) {
@@ -65,6 +97,7 @@ export function summarizeMonthDayItems(
       regularEvents: 0,
       birthdays: 0,
       holidays: 0,
+      drafts: 0,
       total: 0,
     };
   }
@@ -91,6 +124,14 @@ export function summarizeMonthDayItems(
     } else {
       bucket.regularEvents += 1;
     }
+    bucket.total += 1;
+  }
+
+  for (const draft of draftNotes) {
+    if (!draft.scheduledDate) continue;
+    const bucket = map[draft.scheduledDate];
+    if (!bucket) continue;
+    bucket.drafts += 1;
     bucket.total += 1;
   }
 
