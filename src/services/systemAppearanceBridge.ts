@@ -61,8 +61,14 @@ export async function syncNativeSystemBars(
   if (!Capacitor.isNativePlatform()) return;
 
   const isDark = theme === 'dark';
-  const backgroundColor = isDark ? '#141110' : '#FAF6F1';
-  const barColor = isOnboarding ? backgroundColor : isDark ? '#1C1715' : '#FFFFFF';
+  const backgroundColor = isOnboarding
+    ? isDark
+      ? '#1E1914'
+      : '#F5E9D6'
+    : isDark
+      ? '#111215'
+      : '#F7F8FA';
+  const barColor = isOnboarding ? backgroundColor : isDark ? '#111215' : '#FFFFFF';
 
   try {
     await SystemBars.setStyle({

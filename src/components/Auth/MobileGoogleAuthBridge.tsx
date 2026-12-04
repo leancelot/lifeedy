@@ -91,7 +91,7 @@ export const MobileGoogleAuthBridge: React.FC = () => {
         if (!active || !result) return;
         const credential = GoogleAuthProvider.credentialFromResult(result);
         if (!credential?.accessToken) {
-          setErrorMsg('O Google não retornou permissão de acesso ao Google Drive.');
+          setErrorMsg('O Google não retornou permissão para o Google Drive e Google Agenda.');
           return;
         }
         completeWithUserAndToken(
@@ -129,7 +129,7 @@ export const MobileGoogleAuthBridge: React.FC = () => {
       const result = await signInWithPopup(auth, provider, browserPopupRedirectResolver);
       const credential = GoogleAuthProvider.credentialFromResult(result);
       if (!credential?.accessToken) {
-        setErrorMsg('O Google autenticou a conta, mas não liberou acesso ao Google Drive.');
+        setErrorMsg('O Google autenticou a conta, mas não liberou acesso ao Google Drive e Google Agenda.');
         return;
       }
       completeWithUserAndToken(
@@ -170,18 +170,18 @@ export const MobileGoogleAuthBridge: React.FC = () => {
     : 'com.vidaorganizada.app://google-auth';
 
   return (
-    <div className="min-h-screen bg-[#FAF7F2] dark:bg-[#13100E] text-[#1D1816] dark:text-[#F5EFE6] flex items-center justify-center p-4">
-      <div className="w-full max-w-md bg-[#FFFFFF] dark:bg-[#191513] border border-[#E5DEC9] dark:border-[#2C2522] rounded-3xl p-6 sm:p-7 shadow-sm space-y-5">
+    <div className="min-h-screen bg-[#F7F8FA] dark:bg-[#111215] text-[#1A1B1E] dark:text-[#F4F5F7] flex items-center justify-center p-4">
+      <div className="w-full max-w-md bg-white dark:bg-[#1A1C21] border border-[#E6E8EE] dark:border-[#2A2D35] rounded-3xl p-6 sm:p-7 shadow-sm space-y-5">
         <div className="flex items-center gap-2.5">
-          <div className="w-10 h-10 rounded-xl bg-[#A9442E] dark:bg-[#E07A5F] text-white dark:text-[#13100E] flex items-center justify-center">
+          <div className="w-10 h-10 rounded-2xl bg-[#1A1B1E] dark:bg-[#F4F5F7] text-white dark:text-[#111215] flex items-center justify-center">
             <Sparkles className="w-4 h-4" />
           </div>
           <div>
-            <h1 className="font-display text-base font-semibold text-[#1D1816] dark:text-[#F5EFE6]">
+            <h1 className="font-display text-base font-semibold text-[#1A1B1E] dark:text-[#F4F5F7]">
               Conectar Conta Google
             </h1>
-            <p className="text-xs text-[#5C534E] dark:text-[#AFA69F]">
-              Retorno seguro para o aplicativo Livedia
+            <p className="text-xs text-[#6B7280] dark:text-[#9CA3AF]">
+              Retorno seguro para o aplicativo
             </p>
           </div>
         </div>
@@ -194,15 +194,15 @@ export const MobileGoogleAuthBridge: React.FC = () => {
             </div>
             <a
               href={callbackUrl}
-              className="pressable w-full min-h-[46px] px-4 rounded-xl bg-[#A9442E] hover:bg-[#8E3624] text-white text-xs font-semibold flex items-center justify-center gap-2"
+              className="pressable w-full min-h-[46px] px-4 rounded-full bg-[#1A1B1E] hover:bg-[#2A2D34] dark:bg-[#F4F5F7] dark:hover:bg-[#E5E7EB] text-white dark:text-[#111215] text-xs font-semibold flex items-center justify-center gap-2"
             >
-              <span>Voltar ao Livedia</span>
+              <span>Voltar ao aplicativo</span>
             </a>
           </div>
         ) : (
           <div className="space-y-4">
             <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
-              Escolha sua conta Google para liberar acesso ao backup cifrado (<span className="font-mono">.lifeedy</span>) no seu Google Drive e retornar ao aplicativo.
+              Escolha sua conta Google para conectar seu Google Agenda e manter backup cifrado (<span className="font-mono">.lifeedy</span>) no seu Google Drive.
             </p>
 
             {errorMsg && (

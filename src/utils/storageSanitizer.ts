@@ -92,6 +92,38 @@ function deduplicateById<T extends { id?: string }>(items: T[]): T[] {
   return result;
 }
 
+function normalizeImagesList(raw: unknown): DraftImageAttachment[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  const normalized = raw
+    .filter(
+      (img): img is Record<string, unknown> =>
+        Boolean(img && typeof img === 'object' && typeof (img as Record<string, unknown>).dataUrl === 'string')
+    )
+    .slice(0, 10)
+    .map((img, idx) => ({
+      id: typeof img.id === 'string' && img.id ? img.id : `img-${idx}-${Date.now()}`,
+      dataUrl: String(img.dataUrl),
+      caption: typeof img.caption === 'string' ? img.caption : undefined,
+      width: typeof img.width === 'number' ? img.width : undefined,
+      height: typeof img.height === 'number' ? img.height : undefined,
+    }));
+  return normalized.length > 0 ? normalized : undefined;
+}
+
+function normalizeEventPhotosMap(raw: unknown): Record<string, DraftImageAttachment[]> | undefined {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
+  const result: Record<string, DraftImageAttachment[]> = {};
+  for (const [key, val] of Object.entries(raw as Record<string, unknown>)) {
+    const trimmedKey = key.trim();
+    if (!trimmedKey) continue;
+    const imgs = normalizeImagesList(val);
+    if (imgs) {
+      result[trimmedKey] = imgs;
+    }
+  }
+  return Object.keys(result).length > 0 ? result : undefined;
+}
+
 function normalizeTaskItem(raw: unknown): TaskItem | null {
   if (!raw || typeof raw !== 'object') return null;
   const r = raw as Record<string, unknown>;
@@ -107,6 +139,8 @@ function normalizeTaskItem(raw: unknown): TaskItem | null {
         }))
         .filter((s) => s.title.trim().length > 0)
     : [];
+
+  const images = normalizeImagesList(r.images);
 
   return {
     id: r.id.trim(),
@@ -132,6 +166,7 @@ function normalizeTaskItem(raw: unknown): TaskItem | null {
         : typeof r.googleCalendarEventId === 'string'
         ? r.googleCalendarEventId
         : undefined,
+    ...(images ? { images } : {}),
   };
 }
 
@@ -162,6 +197,7 @@ function normalizeTransaction(raw: unknown): Transaction | null {
   const instNum = Number(r.installmentNumber);
   const instTotal = Number(r.installmentTotal);
   const totalPurchase = Number(r.totalPurchaseAmount);
+  const images = normalizeImagesList(r.images);
 
   return {
     id: r.id.trim(),
@@ -190,6 +226,7 @@ function normalizeTransaction(raw: unknown): Transaction | null {
     installmentTotal: Number.isFinite(instTotal) && instTotal >= 1 ? Math.round(instTotal) : undefined,
     totalPurchaseAmount:
       Number.isFinite(totalPurchase) && totalPurchase > 0 ? totalPurchase : undefined,
+    ...(images ? { images } : {}),
   };
 }
 
@@ -274,20 +311,7 @@ function normalizeDraftNote(raw: unknown): DraftNote | null {
         .filter((item) => item.text.trim().length > 0)
     : undefined;
 
-  const images: DraftImageAttachment[] | undefined = Array.isArray(r.images)
-    ? r.images
-        .filter(
-          (img): img is Record<string, unknown> =>
-            Boolean(img && typeof img === 'object' && typeof (img as Record<string, unknown>).dataUrl === 'string')
-        )
-        .map((img, idx) => ({
-          id: typeof img.id === 'string' && img.id ? img.id : `img-${idx}-${Date.now()}`,
-          dataUrl: String(img.dataUrl),
-          caption: typeof img.caption === 'string' ? img.caption : undefined,
-          width: typeof img.width === 'number' ? img.width : undefined,
-          height: typeof img.height === 'number' ? img.height : undefined,
-        }))
-    : undefined;
+  const images = normalizeImagesList(r.images);
 
   const audios: DraftAudioAttachment[] | undefined = Array.isArray(r.audios)
     ? r.audios
@@ -387,6 +411,8 @@ function normalizeLocalEvent(raw: unknown): LocalCalendarEvent | null {
       ? 'local_special'
       : 'local';
 
+  const images = normalizeImagesList(r.images);
+
   return {
     id: r.id.trim(),
     summary: r.summary,
@@ -408,6 +434,7 @@ function normalizeLocalEvent(raw: unknown): LocalCalendarEvent | null {
     recurringYearly: typeof r.recurringYearly === 'boolean' ? r.recurringYearly : undefined,
     specialDateId: typeof r.specialDateId === 'string' ? r.specialDateId : undefined,
     externalUid: typeof r.externalUid === 'string' ? r.externalUid : undefined,
+    ...(images ? { images } : {}),
   };
 }
 
@@ -733,6 +760,7 @@ export function sanitizeLegacyPayload(parsed: unknown): Partial<AppDataPayload> 
     record.enabledModules && typeof record.enabledModules === 'object' && !Array.isArray(record.enabledModules)
       ? normalizeEnabledModules(record.enabledModules)
       : undefined;
+  const eventPhotos = normalizeEventPhotosMap(record.eventPhotos);
 
   if (!isPreSanitizedSeedVersion) {
     return {
@@ -748,6 +776,7 @@ export function sanitizeLegacyPayload(parsed: unknown): Partial<AppDataPayload> 
       creditCards,
       customCategories,
       draftNotes: rawDrafts,
+      ...(eventPhotos ? { eventPhotos } : {}),
       specialDates,
       pendingBankNotifications,
       ...(bankNotificationHistory ? { bankNotificationHistory } : {}),
@@ -789,6 +818,7 @@ export function sanitizeLegacyPayload(parsed: unknown): Partial<AppDataPayload> 
     creditCards,
     customCategories,
     draftNotes,
+    ...(eventPhotos ? { eventPhotos } : {}),
     specialDates,
     pendingBankNotifications,
     ...(bankNotificationHistory ? { bankNotificationHistory } : {}),

@@ -726,7 +726,7 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
         currentAmount: isNaN(currentNum) ? 0 : currentNum,
         targetDate: goalDate,
         category: 'investimentos',
-        color: '#A9442E',
+        color: '#1A1B1E',
       });
     }
 
@@ -793,17 +793,17 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex flex-wrap items-center gap-2">
-            <div className="flex items-center h-10 bg-[#FFFFFF] dark:bg-[#191513] border border-[#E5DEC9] dark:border-[#2C2522] rounded-xl p-0.5">
+            <div className="flex items-center h-10 bg-white dark:bg-[#1A1C21] border border-[#E5E7EB] dark:border-[#2A2D35] rounded-full p-0.5">
               <button
                 type="button"
                 onClick={prevPeriod}
                 title="Período anterior"
                 aria-label="Período anterior"
-                className="pressable w-9 h-9 flex items-center justify-center rounded-lg text-[#5C534E] dark:text-[#AFA69F] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] cursor-pointer"
+                className="pressable w-9 h-9 flex items-center justify-center rounded-full text-[#6B7280] dark:text-[#9CA3AF] hover:bg-[#F2F3F5] dark:hover:bg-[#24272E] cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
-              <span className="font-display px-2.5 text-sm sm:text-base font-semibold text-[#1D1816] dark:text-[#F5EFE6] whitespace-nowrap">
+              <span className="font-display px-2.5 text-xs sm:text-sm font-semibold text-[#1A1B1E] dark:text-[#F4F5F7] whitespace-nowrap">
                 {spendingAnalytics.bounds.label}
               </span>
               <button
@@ -811,7 +811,7 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
                 onClick={nextPeriod}
                 title="Próximo período"
                 aria-label="Próximo período"
-                className="pressable w-9 h-9 flex items-center justify-center rounded-lg text-[#5C534E] dark:text-[#AFA69F] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] cursor-pointer"
+                className="pressable w-9 h-9 flex items-center justify-center rounded-full text-[#6B7280] dark:text-[#9CA3AF] hover:bg-[#F2F3F5] dark:hover:bg-[#24272E] cursor-pointer"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -820,7 +820,7 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
             <div
               role="group"
               aria-label="Janela de tempo de Finanças"
-              className="inline-flex items-center h-10 p-1 rounded-xl bg-[#EFE9DF]/80 dark:bg-[#241E1B] border border-[#E5DEC9] dark:border-[#2C2522]"
+              className="inline-flex items-center h-10 p-1 rounded-full bg-[#F2F3F5] dark:bg-[#24272E] border border-[#E5E7EB] dark:border-[#2A2D35]"
             >
               {(
                 [
@@ -839,10 +839,10 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
                       setPeriodMode(opt.id);
                     }}
                     aria-pressed={active}
-                    className={`px-2.5 h-8 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                    className={`px-3 h-8 rounded-full text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                       active
-                        ? 'bg-[#FFFFFF] dark:bg-[#191513] text-[#1D1816] dark:text-[#F5EFE6] shadow-xs'
-                        : 'text-[#5C534E] dark:text-[#AFA69F] hover:text-[#1D1816] dark:hover:text-[#F5EFE6]'
+                        ? 'bg-[#1A1B1E] dark:bg-[#F4F5F7] text-white dark:text-[#111215] shadow-xs'
+                        : 'text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#1A1B1E] dark:hover:text-[#F4F5F7]'
                     }`}
                   >
                     {opt.label}
@@ -857,10 +857,10 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
               title={hideValues ? 'Mostrar valores' : 'Ocultar valores'}
               aria-label={hideValues ? 'Mostrar valores' : 'Ocultar valores'}
               aria-pressed={hideValues}
-              className={`pressable w-10 h-10 flex items-center justify-center rounded-xl border cursor-pointer shrink-0 transition-colors ${
+              className={`pressable w-10 h-10 flex items-center justify-center rounded-full border cursor-pointer shrink-0 transition-colors ${
                 hideValues
-                  ? 'bg-[#F4E6DF] dark:bg-[#2B1F1B] text-[#A9442E] dark:text-[#E07A5F] border-[#E5CBBF] dark:border-[#4A3229]'
-                  : 'bg-[#FFFFFF] dark:bg-[#191513] text-[#5C534E] dark:text-[#AFA69F] border-[#E5DEC9] dark:border-[#2C2522] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B]'
+                  ? 'bg-[#FAF2E4] dark:bg-[#231D16] text-[#8C5E22] dark:text-[#E2C8A0] border-[#E9D9BE] dark:border-[#4A3B26]'
+                  : 'bg-white dark:bg-[#1A1C21] text-[#6B7280] dark:text-[#9CA3AF] border-[#E5E7EB] dark:border-[#2A2D35] hover:bg-[#F2F3F5] dark:hover:bg-[#24272E]'
               }`}
             >
               {hideValues ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -877,9 +877,9 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
                   setIsScannerOpen(true);
                 }}
                 title="Ler Nota Fiscal (QR Code SEFAZ ou Foto)"
-                className="pressable h-10 px-3 rounded-xl border border-[#E5DEC9] dark:border-[#2C2522] bg-[#FFFFFF] dark:bg-[#191513] text-[#1D1816] dark:text-[#F5EFE6] hover:border-[#A9442E]/50 dark:hover:border-[#E07A5F]/50 font-semibold text-xs inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 transition-colors"
+                className="pressable h-10 px-3.5 rounded-full border border-[#E5E7EB] dark:border-[#2A2D35] bg-white dark:bg-[#1A1C21] text-[#1A1B1E] dark:text-[#F4F5F7] hover:bg-[#F2F3F5] dark:hover:bg-[#24272E] font-semibold text-xs inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 transition-colors"
               >
-                <QrCode className="w-3.5 h-3.5 text-[#A9442E] dark:text-[#E07A5F] shrink-0" />
+                <QrCode className="w-3.5 h-3.5 text-[#E05A47] dark:text-[#F08070] shrink-0" />
                 <span>Ler Nota / QR</span>
               </button>
             )}
@@ -887,7 +887,7 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
             <button
               type="button"
               onClick={() => openNewTransaction('despesa')}
-              className="pressable h-10 px-3.5 rounded-xl bg-[#A9442E] hover:bg-[#933824] dark:bg-[#E07A5F] dark:text-[#13100E] text-white font-semibold text-xs inline-flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0 transition-colors"
+              className="pressable h-10 px-4 rounded-full bg-[#1A1B1E] hover:bg-[#2C2E33] dark:bg-[#F4F5F7] dark:hover:bg-[#E5E7EB] dark:text-[#111215] text-white font-semibold text-xs inline-flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0 transition-colors"
             >
               <Plus className="w-4 h-4 shrink-0" />
               <span>Nova</span>
@@ -904,7 +904,7 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
                 aria-label="Mais ações"
                 aria-expanded={isMoreActionsOpen}
                 aria-haspopup="menu"
-                className="pressable w-10 h-10 rounded-xl bg-[#FFFFFF] dark:bg-[#191513] border border-[#E5DEC9] dark:border-[#2C2522] text-[#5C534E] dark:text-[#AFA69F] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] flex items-center justify-center cursor-pointer shrink-0"
+                className="pressable w-10 h-10 rounded-full bg-white dark:bg-[#1A1C21] border border-[#E5E7EB] dark:border-[#2A2D35] text-[#6B7280] dark:text-[#9CA3AF] hover:bg-[#F2F3F5] dark:hover:bg-[#24272E] flex items-center justify-center cursor-pointer shrink-0"
               >
                 <MoreHorizontal className="w-4 h-4" />
               </button>
@@ -912,7 +912,7 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
               {isMoreActionsOpen && (
                 <div
                   role="menu"
-                  className="absolute right-0 mt-1.5 w-56 bg-[#FFFFFF] dark:bg-[#191513] border border-[#E5DEC9] dark:border-[#2C2522] rounded-2xl shadow-xl p-1.5 z-30 space-y-0.5 animate-sheet-up"
+                  className="absolute right-0 mt-1.5 w-56 bg-white dark:bg-[#1A1C21] border border-[#E5E7EB] dark:border-[#2A2D35] rounded-2xl shadow-xl p-1.5 z-30 space-y-0.5 animate-sheet-up"
                 >
                   {enabledModules.receiptAndStatementImport && (
                     <button
@@ -922,9 +922,9 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
                         setIsMoreActionsOpen(false);
                         setIsStatementImportOpen(true);
                       }}
-                      className="w-full min-h-[40px] px-3 rounded-xl text-left text-xs font-medium text-[#1D1816] dark:text-[#F5EFE6] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] flex items-center gap-2.5 cursor-pointer"
+                      className="w-full min-h-[40px] px-3 rounded-xl text-left text-xs font-medium text-[#1A1B1E] dark:text-[#F4F5F7] hover:bg-[#F2F3F5] dark:hover:bg-[#24272E] flex items-center gap-2.5 cursor-pointer"
                     >
-                      <FileSpreadsheet className="w-4 h-4 text-[#A9442E] dark:text-[#E07A5F] shrink-0" />
+                      <FileSpreadsheet className="w-4 h-4 text-[#E05A47] dark:text-[#F08070] shrink-0" />
                       <span>Importar extrato (OFX/CSV)</span>
                     </button>
                   )}
@@ -937,9 +937,9 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
                         setIsMoreActionsOpen(false);
                         setIsCardManagerOpen(true);
                       }}
-                      className="w-full min-h-[40px] px-3 rounded-xl text-left text-xs font-medium text-[#1D1816] dark:text-[#F5EFE6] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] flex items-center gap-2.5 cursor-pointer"
+                      className="w-full min-h-[40px] px-3 rounded-xl text-left text-xs font-medium text-[#1A1B1E] dark:text-[#F4F5F7] hover:bg-[#F2F3F5] dark:hover:bg-[#24272E] flex items-center gap-2.5 cursor-pointer"
                     >
-                      <CreditCard className="w-4 h-4 text-[#5C534E] dark:text-[#AFA69F] shrink-0" />
+                      <CreditCard className="w-4 h-4 text-[#6B7280] dark:text-[#9CA3AF] shrink-0" />
                       <span>Cartões de crédito</span>
                     </button>
                   )}
@@ -951,9 +951,9 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
                       setIsMoreActionsOpen(false);
                       setIsCategoryManagerOpen(true);
                     }}
-                    className="w-full min-h-[40px] px-3 rounded-xl text-left text-xs font-medium text-[#1D1816] dark:text-[#F5EFE6] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] flex items-center gap-2.5 cursor-pointer"
+                    className="w-full min-h-[40px] px-3 rounded-xl text-left text-xs font-medium text-[#1A1B1E] dark:text-[#F4F5F7] hover:bg-[#F2F3F5] dark:hover:bg-[#24272E] flex items-center gap-2.5 cursor-pointer"
                   >
-                    <Tag className="w-4 h-4 text-[#5C534E] dark:text-[#AFA69F] shrink-0" />
+                    <Tag className="w-4 h-4 text-[#6B7280] dark:text-[#9CA3AF] shrink-0" />
                     <span>Categorias próprias</span>
                   </button>
 
@@ -965,9 +965,9 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
                         setIsMoreActionsOpen(false);
                         openBudgetModal();
                       }}
-                      className="w-full min-h-[40px] px-3 rounded-xl text-left text-xs font-medium text-[#1D1816] dark:text-[#F5EFE6] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] flex items-center gap-2.5 cursor-pointer"
+                      className="w-full min-h-[40px] px-3 rounded-xl text-left text-xs font-medium text-[#1A1B1E] dark:text-[#F4F5F7] hover:bg-[#F2F3F5] dark:hover:bg-[#24272E] flex items-center gap-2.5 cursor-pointer"
                     >
-                      <SlidersHorizontal className="w-4 h-4 text-[#5C534E] dark:text-[#AFA69F] shrink-0" />
+                      <SlidersHorizontal className="w-4 h-4 text-[#6B7280] dark:text-[#9CA3AF] shrink-0" />
                       <span>Limites de orçamento</span>
                     </button>
                   )}
@@ -979,9 +979,9 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
                       setIsMoreActionsOpen(false);
                       void exportToCSV();
                     }}
-                    className="w-full min-h-[40px] px-3 rounded-xl text-left text-xs font-medium text-[#1D1816] dark:text-[#F5EFE6] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] flex items-center gap-2.5 cursor-pointer"
+                    className="w-full min-h-[40px] px-3 rounded-xl text-left text-xs font-medium text-[#1A1B1E] dark:text-[#F4F5F7] hover:bg-[#F2F3F5] dark:hover:bg-[#24272E] flex items-center gap-2.5 cursor-pointer"
                   >
-                    <Download className="w-4 h-4 text-[#5C534E] dark:text-[#AFA69F] shrink-0" />
+                    <Download className="w-4 h-4 text-[#6B7280] dark:text-[#9CA3AF] shrink-0" />
                     <span>Exportar CSV do mês</span>
                   </button>
 
@@ -994,9 +994,9 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
                         hapticImpactLight();
                         onRelockFinance();
                       }}
-                      className="w-full min-h-[40px] px-3 rounded-xl text-left text-xs font-medium text-[#1D1816] dark:text-[#F5EFE6] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] flex items-center gap-2.5 cursor-pointer"
+                      className="w-full min-h-[40px] px-3 rounded-xl text-left text-xs font-medium text-[#1A1B1E] dark:text-[#F4F5F7] hover:bg-[#F2F3F5] dark:hover:bg-[#24272E] flex items-center gap-2.5 cursor-pointer"
                     >
-                      <Lock className="w-4 h-4 text-[#5C534E] dark:text-[#AFA69F] shrink-0" />
+                      <Lock className="w-4 h-4 text-[#6B7280] dark:text-[#9CA3AF] shrink-0" />
                       <span>Bloquear Finanças</span>
                     </button>
                   )}
@@ -1010,7 +1010,7 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
         <div
           role="tablist"
           aria-label="Seções de Finanças"
-          className="flex items-center gap-5 border-b border-[#E5DEC9] dark:border-[#2C2522] overflow-x-auto no-scrollbar"
+          className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"
         >
           <button
             type="button"
@@ -1020,10 +1020,10 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
               hapticSelection();
               setActiveSubTab('visao_geral');
             }}
-            className={`relative min-h-[42px] px-1 text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0 flex items-center justify-center transition-colors border-b-2 -mb-px ${
+            className={`min-h-[38px] px-4 rounded-full text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0 flex items-center justify-center transition-colors ${
               activeSubTab === 'visao_geral'
-                ? 'border-[#A9442E] dark:border-[#E07A5F] text-[#1D1816] dark:text-[#F5EFE6]'
-                : 'border-transparent text-[#5C534E] dark:text-[#AFA69F] hover:text-[#1D1816] dark:hover:text-[#F5EFE6]'
+                ? 'bg-[#1A1B1E] text-white dark:bg-[#F4F5F7] dark:text-[#111215]'
+                : 'bg-[#F2F3F5] text-[#6B7280] hover:bg-[#E5E7EB] dark:bg-[#24272E] dark:text-[#9CA3AF] dark:hover:bg-[#2F333C]'
             }`}
           >
             Visão Geral
@@ -1037,15 +1037,15 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
               hapticSelection();
               setActiveSubTab('movimentos');
             }}
-            className={`relative min-h-[42px] px-1 text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0 flex items-center justify-center gap-1.5 transition-colors border-b-2 -mb-px ${
+            className={`min-h-[38px] px-4 rounded-full text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0 flex items-center justify-center gap-1.5 transition-colors ${
               activeSubTab === 'movimentos'
-                ? 'border-[#A9442E] dark:border-[#E07A5F] text-[#1D1816] dark:text-[#F5EFE6]'
-                : 'border-transparent text-[#5C534E] dark:text-[#AFA69F] hover:text-[#1D1816] dark:hover:text-[#F5EFE6]'
+                ? 'bg-[#1A1B1E] text-white dark:bg-[#F4F5F7] dark:text-[#111215]'
+                : 'bg-[#F2F3F5] text-[#6B7280] hover:bg-[#E5E7EB] dark:bg-[#24272E] dark:text-[#9CA3AF] dark:hover:bg-[#2F333C]'
             }`}
           >
             <span>Movimentos</span>
             {enabledModules.bankAutoCapture && pendingBankNotifications.length > 0 && (
-              <span className="inline-flex items-center justify-center px-1.5 min-w-[18px] h-[18px] rounded-md bg-[#A9442E] dark:bg-[#E07A5F] text-white dark:text-[#13100E] text-[10px] font-bold tabular-nums">
+              <span className="inline-flex items-center justify-center px-1.5 min-w-[18px] h-[18px] rounded-full bg-[#E05A47] dark:bg-[#F08070] text-white dark:text-[#111215] text-[10px] font-bold tabular-nums">
                 {pendingBankNotifications.length}
               </span>
             )}
@@ -1054,7 +1054,7 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
       </div>
 
       {csvFeedback && (
-        <div className="px-3.5 py-2 rounded-xl bg-[#F8EFE2] dark:bg-[#241E15] border border-[#E7D3B3] dark:border-[#4A3B26] text-xs font-medium text-[#7D470B] dark:text-[#E0A148]">
+        <div className="px-3.5 py-2 rounded-2xl bg-[#FAF2E4] dark:bg-[#231D16] border border-[#E9D9BE] dark:border-[#4A3B26] text-xs font-medium text-[#8C5E22] dark:text-[#E2C8A0]">
           {csvFeedback}
         </div>
       )}

@@ -13,25 +13,25 @@ export interface DraftColorOption {
 export const DRAFT_COLOR_OPTIONS: DraftColorOption[] = [
   {
     id: 'default',
-    label: 'Papel',
-    swatchClass: 'bg-[#FAF7F2] dark:bg-[#241E1B] border-[#D8CFC0] dark:border-[#4A403A]',
+    label: 'Branco',
+    swatchClass: 'bg-[#FFFFFF] dark:bg-[#1A1C21] border-[#D1D5DB] dark:border-[#363A45]',
     cardClass:
-      'bg-[#FFFFFF] dark:bg-[#191513] border-[#E5DEC9] dark:border-[#2C2522]',
+      'bg-[#FFFFFF] dark:bg-[#1A1C21] border-[#E5E7EB] dark:border-[#2A2D35]',
     agendaRowClass:
-      'bg-[#FFFFFF] dark:bg-[#191513] hover:bg-[#FAF7F2] dark:hover:bg-[#221D1A] border-[#E5DEC9] dark:border-[#2C2522]',
-    iconBoxClass: 'bg-[#F4E6DF] dark:bg-[#2B1F1B]',
-    accentTextClass: 'text-[#A9442E] dark:text-[#E07A5F]',
+      'bg-[#FFFFFF] dark:bg-[#1A1C21] hover:bg-[#F7F8FA] dark:hover:bg-[#24272E] border-[#E5E7EB] dark:border-[#2A2D35]',
+    iconBoxClass: 'bg-[#F2F3F5] dark:bg-[#24272E]',
+    accentTextClass: 'text-[#1A1B1E] dark:text-[#F4F5F7]',
   },
   {
     id: 'amber',
-    label: 'Âmbar',
+    label: 'Areia',
     swatchClass: 'bg-[#F6E2BE] dark:bg-[#5E451E] border-[#DFBA78] dark:border-[#9E7432]',
     cardClass:
-      'bg-[#FDF6E8] dark:bg-[#221B11] border-[#EAD5AE] dark:border-[#4A3A20]',
+      'bg-[#FAF2E4] dark:bg-[#231D16] border-[#EAD5AE] dark:border-[#4A3A20]',
     agendaRowClass:
-      'bg-[#FDF6E8] dark:bg-[#221B11] hover:bg-[#F9EED7] dark:hover:bg-[#2B2216] border-[#EAD5AE] dark:border-[#4A3A20]',
-    iconBoxClass: 'bg-[#F8ECD9] dark:bg-[#332613]',
-    accentTextClass: 'text-[#B46914] dark:text-[#E0A148]',
+      'bg-[#FAF2E4] dark:bg-[#231D16] hover:bg-[#F5E8D1] dark:hover:bg-[#2B2216] border-[#EAD5AE] dark:border-[#4A3A20]',
+    iconBoxClass: 'bg-[#F3E5CE] dark:bg-[#332613]',
+    accentTextClass: 'text-[#8C5E22] dark:text-[#E2C8A0]',
   },
   {
     id: 'sage',
@@ -46,14 +46,14 @@ export const DRAFT_COLOR_OPTIONS: DraftColorOption[] = [
   },
   {
     id: 'rose',
-    label: 'Terracota',
-    swatchClass: 'bg-[#F3D8D1] dark:bg-[#522721] border-[#DBA396] dark:border-[#8C4539]',
+    label: 'Coral',
+    swatchClass: 'bg-[#F5D6D2] dark:bg-[#522723] border-[#DEA29B] dark:border-[#8C453E]',
     cardClass:
-      'bg-[#FCF2EF] dark:bg-[#231715] border-[#E8C9C1] dark:border-[#4A2E29]',
+      'bg-[#FCF2F1] dark:bg-[#231716] border-[#EBCAC6] dark:border-[#4A2E2B]',
     agendaRowClass:
-      'bg-[#FCF2EF] dark:bg-[#231715] hover:bg-[#F8E7E2] dark:hover:bg-[#2C1D1A] border-[#E8C9C1] dark:border-[#4A2E29]',
-    iconBoxClass: 'bg-[#F5E0DA] dark:bg-[#38211C]',
-    accentTextClass: 'text-[#A9442E] dark:text-[#E07A5F]',
+      'bg-[#FCF2F1] dark:bg-[#231716] hover:bg-[#F8E7E5] dark:hover:bg-[#2C1D1B] border-[#EBCAC6] dark:border-[#4A2E2B]',
+    iconBoxClass: 'bg-[#F6DFDC] dark:bg-[#38211E]',
+    accentTextClass: 'text-[#C24535] dark:text-[#E87A6B]',
   },
   {
     id: 'slate',
@@ -86,7 +86,7 @@ export function getDraftColorMeta(color?: string, isPinned?: boolean): DraftColo
     return {
       ...DRAFT_COLOR_OPTIONS[0],
       cardClass:
-        'bg-[#F8EFE2]/55 dark:bg-[#241E15] border-[#E7D3B3] dark:border-[#4A3B26]',
+        'bg-[#FAF2E4]/75 dark:bg-[#231D16] border-[#E9D9BE] dark:border-[#4A3B26]',
     };
   }
   return DRAFT_COLOR_OPTIONS[0];

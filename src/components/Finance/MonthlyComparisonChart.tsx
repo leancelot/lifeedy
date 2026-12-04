@@ -29,23 +29,23 @@ export const MonthlyComparisonChart: React.FC<MonthlyComparisonChartProps> = ({
   const isAnnual = periodMode === 'annual' && points.length === 12;
 
   return (
-    <section className="bg-white dark:bg-[#191513] border border-[#E5DEC9] dark:border-[#2C2522] rounded-2xl p-4 sm:p-5 space-y-3.5">
+    <section className="bg-white dark:bg-[#1A1C21] border border-[#E5E7EB] dark:border-[#2A2D35] rounded-2xl p-4 sm:p-5 space-y-3.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
-          <BarChart3 className="w-4 h-4 text-[#A9442E] dark:text-[#E07A5F] shrink-0" />
+          <BarChart3 className="w-4 h-4 text-[#E05A47] dark:text-[#F08070] shrink-0" />
           <div className="min-w-0">
-            <h3 className="font-display text-base font-semibold text-[#1D1816] dark:text-[#F5EFE6]">
+            <h3 className="font-display text-base font-semibold text-[#1A1B1E] dark:text-[#F4F5F7]">
               {isAnnual
                 ? `Evolução Anual (${selectedYear ?? selectedPoint?.year ?? ''})`
                 : 'Evolução dos Últimos 6 Meses'}
             </h3>
-            <p className="text-[11px] text-[#5C534E] dark:text-[#AFA69F]">
+            <p className="text-[11px] text-[#6B7280] dark:text-[#9CA3AF]">
               Toque em um mês para inspecionar gastos, investimentos e entradas
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-3 text-[11px] font-medium text-[#5C534E] dark:text-[#AFA69F] shrink-0 flex-wrap">
+        <div className="flex items-center gap-3 text-[11px] font-medium text-[#6B7280] dark:text-[#9CA3AF] shrink-0 flex-wrap">
           <span className="inline-flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-sm bg-[#246A49] dark:bg-[#4AA878] inline-block" />
             Entradas
@@ -55,14 +55,14 @@ export const MonthlyComparisonChart: React.FC<MonthlyComparisonChartProps> = ({
             Gastos
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-sm bg-[#E28065] inline-block" />
+            <span className="w-2.5 h-2.5 rounded-sm bg-[#D9B88C] dark:bg-[#E2C8A0] inline-block" />
             Investido
           </span>
         </div>
       </div>
 
       {!hasAnyData ? (
-        <div className="py-6 text-center text-xs text-[#5C534E] dark:text-[#AFA69F]">
+        <div className="py-6 text-center text-xs text-[#6B7280] dark:text-[#9CA3AF]">
           Registre ou importe transações para acompanhar a evolução entre meses.
         </div>
       ) : (
@@ -97,8 +97,8 @@ export const MonthlyComparisonChart: React.FC<MonthlyComparisonChartProps> = ({
                   } · Entradas ${formatMoney(pt.income)}`}
                   className={`pressable group flex flex-col items-center gap-1.5 p-1.5 rounded-xl transition-colors cursor-pointer ${
                     pt.isSelected
-                      ? 'bg-[#A9442E]/8 dark:bg-[#E07A5F]/15 ring-1 ring-[#A9442E]/40 dark:ring-[#E07A5F]/45'
-                      : 'hover:bg-[#F3EDE2]/70 dark:hover:bg-[#231D1A]'
+                      ? 'bg-[#FAF2E4] dark:bg-[#231D16] ring-1 ring-[#D9B88C] dark:ring-[#5C4930]'
+                      : 'hover:bg-[#F2F3F5] dark:hover:bg-[#24272E]'
                   }`}
                 >
                   <div className="w-full h-24 sm:h-28 flex items-end justify-center gap-0.5 sm:gap-1 px-0.5">
@@ -108,7 +108,7 @@ export const MonthlyComparisonChart: React.FC<MonthlyComparisonChartProps> = ({
                           ? pt.isSelected
                             ? 'bg-[#246A49] dark:bg-[#4AA878]'
                             : 'bg-[#246A49]/75 dark:bg-[#4AA878]/75 group-hover:bg-[#246A49]'
-                          : 'bg-[#F3EDE2] dark:bg-[#231D1A]'
+                          : 'bg-[#F2F3F5] dark:bg-[#24272E]'
                       }`}
                       style={{ height: `${pt.income > 0 ? incHeightPct : 4}%` }}
                     />
@@ -118,13 +118,13 @@ export const MonthlyComparisonChart: React.FC<MonthlyComparisonChartProps> = ({
                           ? pt.isSelected
                             ? 'bg-[#B93842] dark:bg-[#E06A72]'
                             : 'bg-[#B93842]/75 dark:bg-[#E06A72]/75 group-hover:bg-[#B93842]'
-                          : 'bg-[#F3EDE2] dark:bg-[#231D1A]'
+                          : 'bg-[#F2F3F5] dark:bg-[#24272E]'
                       }`}
                       style={{ height: `${pt.routineExpense > 0 ? spendHeightPct : 4}%` }}
                     />
                     {pt.invested > 0 && (
                       <div
-                        className="w-1.5 sm:w-2 rounded-t-md transition-all duration-300 bg-[#E28065]"
+                        className="w-1.5 sm:w-2 rounded-t-md transition-all duration-300 bg-[#D9B88C] dark:bg-[#E2C8A0]"
                         style={{ height: `${invHeightPct}%` }}
                       />
                     )}
@@ -134,8 +134,8 @@ export const MonthlyComparisonChart: React.FC<MonthlyComparisonChartProps> = ({
                     <span
                       className={`block text-[11px] font-semibold truncate ${
                         pt.isSelected
-                          ? 'text-[#A9442E] dark:text-[#E07A5F]'
-                          : 'text-[#5C534E] dark:text-[#AFA69F]'
+                          ? 'text-[#1A1B1E] dark:text-[#F4F5F7]'
+                          : 'text-[#6B7280] dark:text-[#9CA3AF]'
                       }`}
                     >
                       {pt.shortLabel}
@@ -143,7 +143,7 @@ export const MonthlyComparisonChart: React.FC<MonthlyComparisonChartProps> = ({
                     <span
                       className={`block text-[10px] font-mono tabular-nums truncate ${
                         pt.incomeCommitmentPct === null
-                          ? 'text-[#8D827A]'
+                          ? 'text-[#9CA3AF]'
                           : pt.incomeCommitmentPct > 95
                             ? 'text-[#B93842] dark:text-[#E06A72]'
                             : pt.incomeCommitmentPct > 75
@@ -165,8 +165,8 @@ export const MonthlyComparisonChart: React.FC<MonthlyComparisonChartProps> = ({
 
           {/* Comparative Footer Strip */}
           {selectedPoint && (
-            <div className="pt-2.5 border-t border-[#E5DEC9]/80 dark:border-[#2C2522] flex flex-wrap items-center justify-between gap-2 text-[11px]">
-              <div className="flex items-center gap-3 flex-wrap text-[#5C534E] dark:text-[#AFA69F] font-mono tabular-nums">
+            <div className="pt-2.5 border-t border-[#F3F4F6] dark:border-[#22252C] flex flex-wrap items-center justify-between gap-2 text-[11px]">
+              <div className="flex items-center gap-3 flex-wrap text-[#6B7280] dark:text-[#9CA3AF] font-mono tabular-nums">
                 {routineDeltaPct !== null && (
                   <span
                     className={`inline-flex items-center gap-1 font-semibold ${
@@ -203,15 +203,15 @@ export const MonthlyComparisonChart: React.FC<MonthlyComparisonChartProps> = ({
                 )}
               </div>
 
-              <span className="font-mono tabular-nums text-[#5C534E] dark:text-[#AFA69F]">
+              <span className="font-mono tabular-nums text-[#6B7280] dark:text-[#9CA3AF]">
                 Gastos ({selectedPoint.fullLabel}):{' '}
-                <strong className="text-[#1D1816] dark:text-[#F5EFE6]">
+                <strong className="text-[#1A1B1E] dark:text-[#F4F5F7]">
                   {formatMoney(selectedPoint.routineExpense)}
                 </strong>
                 {selectedPoint.incomeCommitmentPct !== null && (
                   <>
                     {' · '}
-                    <span className="text-[#A9442E] dark:text-[#E07A5F] font-semibold">
+                    <span className="text-[#E05A47] dark:text-[#F08070] font-semibold">
                       {selectedPoint.incomeCommitmentPct}% das entradas
                     </span>
                   </>

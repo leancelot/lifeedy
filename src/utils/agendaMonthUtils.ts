@@ -59,14 +59,15 @@ const getEventDateKey = (ev: LocalCalendarEvent): string => {
   return '';
 };
 
-export function getNextHolidayInMonth(
+export function getHolidaysInMonthWindow(
   events: LocalCalendarEvent[],
-  todayStr: string
-): NextHolidayMatch | null {
-  const monthPrefix = todayStr.slice(0, 7);
+  todayStr: string,
+  targetMonthPrefix?: string
+): NextHolidayMatch[] {
+  const monthPrefix = (targetMonthPrefix || todayStr.slice(0, 7)).slice(0, 7);
   const todayMs = new Date(`${todayStr}T12:00:00`).getTime();
 
-  const candidates = events
+  return events
     .filter((ev) => ev.eventCategory === 'holiday')
     .map((ev) => {
       const dateKey = getEventDateKey(ev);
@@ -79,8 +80,34 @@ export function getNextHolidayInMonth(
     })
     .filter((item): item is NextHolidayMatch => Boolean(item))
     .sort((a, b) => a.dateKey.localeCompare(b.dateKey));
+}
 
-  return candidates[0] || null;
+export function getNextHolidayInMonth(
+  events: LocalCalendarEvent[],
+  todayStr: string
+): NextHolidayMatch | null {
+  return getHolidaysInMonthWindow(events, todayStr, todayStr.slice(0, 7))[0] || null;
+}
+
+export function getAllUpcomingHolidays(
+  events: LocalCalendarEvent[],
+  todayStr: string
+): NextHolidayMatch[] {
+  const todayMs = new Date(`${todayStr}T12:00:00`).getTime();
+
+  return events
+    .filter((ev) => ev.eventCategory === 'holiday')
+    .map((ev) => {
+      const dateKey = getEventDateKey(ev);
+      if (!dateKey || dateKey < todayStr) {
+        return null;
+      }
+      const targetMs = new Date(`${dateKey}T12:00:00`).getTime();
+      const daysUntil = Math.max(0, Math.round((targetMs - todayMs) / 86_400_000));
+      return { event: ev, dateKey, daysUntil };
+    })
+    .filter((item): item is NextHolidayMatch => Boolean(item))
+    .sort((a, b) => a.dateKey.localeCompare(b.dateKey));
 }
 
 export function summarizeMonthDayItems(

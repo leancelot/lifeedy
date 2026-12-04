@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   buildMonthGrid,
   formatMonthYearTitle,
+  getAllUpcomingHolidays,
+  getHolidaysInMonthWindow,
   getNextHolidayInMonth,
   summarizeMonthDayItems,
 } from '../agendaMonthUtils';
@@ -137,6 +139,16 @@ describe('agendaMonthUtils', () => {
     expect(match?.daysUntil).toBe(10);
 
     expect(getNextHolidayInMonth(events, '2026-11-25')).toBeNull();
+
+    const novRemaining = getHolidaysInMonthWindow(events, '2026-11-10', '2026-11');
+    expect(novRemaining.map((item) => item.event.id)).toEqual(['h-next']);
+
+    const decSelected = getHolidaysInMonthWindow(events, '2026-11-10', '2026-12');
+    expect(decSelected.map((item) => item.event.id)).toEqual(['h-dec']);
+
+    const allUpcoming = getAllUpcomingHolidays(events, '2026-11-10');
+    expect(allUpcoming.map((item) => item.event.id)).toEqual(['h-next', 'h-dec']);
+    expect(allUpcoming[1].daysUntil).toBe(45);
   });
 
   it('formats month and year title capitalized in pt-BR', () => {

@@ -13,10 +13,8 @@ import {
 import { useFinance, usePlanner } from '../../context/AppContext';
 import { useBackHandler } from '../../context/BackNavigationContext';
 import { hapticImpactLight, hapticSuccess, hapticWarning } from '../../services/hapticsService';
-import {
-  analyzeUserAssistantMessage,
-  AssistantMessage,
-} from '../../services/localAiAssistantEngine';
+import { askAssistantWithGemini } from '../../services/aiAssistantService';
+import { AssistantMessage } from '../../services/localAiAssistantEngine';
 import { ModalPortal } from '../Common/ModalPortal';
 
 const STORAGE_KEY_ASSISTANT_CHAT = 'vidaorganizada_assistant_chat_v1';
@@ -27,8 +25,15 @@ interface AIAssistantModalProps {
 }
 
 export const AIAssistantModal: React.FC<AIAssistantModalProps> = ({ isOpen, onClose }) => {
-  const { transactions, addTransaction } = useFinance();
-  const { tasks, addTask } = usePlanner();
+  const { transactions, addTransaction, customCategories } = useFinance();
+  const {
+    tasks,
+    addTask,
+    calendarEvents,
+    addLocalEvent,
+    googleCalendarState,
+    createGoogleEvent,
+  } = usePlanner();
 
   const [messages, setMessages] = useState<AssistantMessage[]>(() => {
     try {
@@ -44,7 +49,7 @@ export const AIAssistantModal: React.FC<AIAssistantModalProps> = ({ isOpen, onCl
       {
         id: 'msg-welcome',
         sender: 'assistant',
-        text: 'Olá! Sou o assistente inteligente do Livedia. Como posso ajudar com suas finanças ou agenda hoje?',
+        text: 'Olá! Sou o seu assistente inteligente. Como posso ajudar com suas finanças ou agenda hoje?',
         timestamp: new Date().toISOString(),
       },
     ];
@@ -92,7 +97,7 @@ export const AIAssistantModal: React.FC<AIAssistantModalProps> = ({ isOpen, onCl
         const speechText = event.results[0]?.[0]?.transcript || '';
         if (speechText.trim()) {
           setInputText(speechText);
-          handleSendMessage(speechText);
+          void handleSendMessage(speechText);
         }
         setIsListening(false);
       };
@@ -131,10 +136,10 @@ export const AIAssistantModal: React.FC<AIAssistantModalProps> = ({ isOpen, onCl
     }
   };
 
-  const handleSendMessage = (textToSend?: string) => {
+  const handleSendMessage = async (textToSend?: string) => {
     const rawText = textToSend !== undefined ? textToSend : inputText;
     const cleanText = rawText.trim();
-    if (!cleanText) return;
+    if (!cleanText || isTyping) return;
 
     hapticImpactLight();
     const userMsg: AssistantMessage = {
@@ -151,8 +156,13 @@ export const AIAssistantModal: React.FC<AIAssistantModalProps> = ({ isOpen, onCl
 
     setIsTyping(true);
 
-    setTimeout(() => {
-      const analysis = analyzeUserAssistantMessage(cleanText, { transactions, tasks });
+    try {
+      const analysis = await askAssistantWithGemini(cleanText, {
+        transactions,
+        tasks,
+        calendarEvents,
+        customCategoryNames: customCategories.map((c) => c.name),
+      });
       const assistantMsg: AssistantMessage = {
         id: 'msg-reply-' + Date.now(),
         sender: 'assistant',
@@ -162,12 +172,28 @@ export const AIAssistantModal: React.FC<AIAssistantModalProps> = ({ isOpen, onCl
       };
 
       setMessages((prev) => [...prev, assistantMsg]);
-      setIsTyping(false);
       hapticSuccess();
-    }, 450);
+    } catch (err) {
+      const errMsg =
+        err instanceof Error && err.message.trim()
+          ? err.message.trim()
+          : 'Não foi possível consultar o assistente agora.';
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: 'msg-err-' + Date.now(),
+          sender: 'assistant',
+          text: errMsg,
+          timestamp: new Date().toISOString(),
+        },
+      ]);
+      hapticWarning();
+    } finally {
+      setIsTyping(false);
+    }
   };
 
-  const handleExecuteAction = (msgId: string, payload: AssistantMessage['actionPayload']) => {
+  const handleExecuteAction = async (msgId: string, payload: AssistantMessage['actionPayload']) => {
     if (!payload) return;
     hapticSuccess();
 
@@ -192,6 +218,26 @@ export const AIAssistantModal: React.FC<AIAssistantModalProps> = ({ isOpen, onCl
             ? {
                 ...m,
                 text: `${m.text}\n\nTarefa criada com sucesso na sua Agenda.`,
+                actionPayload: undefined,
+              }
+            : m
+        )
+      );
+    } else if (payload.type === 'event' && payload.event) {
+      if (googleCalendarState.isConnectedAccount && googleCalendarState.hasLiveSession) {
+        const res = await createGoogleEvent(payload.event);
+        if (!res.ok) {
+          addLocalEvent(payload.event);
+        }
+      } else {
+        addLocalEvent(payload.event);
+      }
+      setMessages((prev) =>
+        prev.map((m) =>
+          m.id === msgId
+            ? {
+                ...m,
+                text: `${m.text}\n\nCompromisso salvo na sua Agenda.`,
                 actionPayload: undefined,
               }
             : m
@@ -227,25 +273,25 @@ export const AIAssistantModal: React.FC<AIAssistantModalProps> = ({ isOpen, onCl
         role="dialog"
         aria-modal="true"
         aria-labelledby="ai-assistant-title"
-        className="bg-[#FAF7F2] dark:bg-[#191513] w-full sm:max-w-xl h-[88dvh] sm:h-[620px] rounded-t-3xl sm:rounded-3xl border-t sm:border border-[#E5DEC9] dark:border-[#2C2522] shadow-2xl flex flex-col overflow-hidden keyboard-modal-sheet animate-bottom-sheet"
+        className="bg-[#FFFFFF] dark:bg-[#1A1C21] w-full sm:max-w-xl h-[88dvh] sm:h-[620px] rounded-t-3xl sm:rounded-3xl border-t sm:border border-[#E5E7EB] dark:border-[#2A2D35] shadow-2xl flex flex-col overflow-hidden keyboard-modal-sheet animate-bottom-sheet"
       >
-        <div className="sm:hidden w-10 h-1 rounded-full bg-[#D8CFC0] dark:bg-[#3A322D] mx-auto mt-3 shrink-0" />
+        <div className="sm:hidden w-10 h-1 rounded-full bg-[#D1D5DB] dark:bg-[#363A45] mx-auto mt-3 shrink-0" />
 
         {/* Header */}
-        <div className="px-4 sm:px-5 py-3.5 border-b border-[#E5DEC9] dark:border-[#2C2522] flex items-center justify-between gap-2 bg-[#FAF7F2] dark:bg-[#191513] shrink-0">
+        <div className="px-4 sm:px-5 py-3.5 border-b border-[#E5E7EB] dark:border-[#2A2D35] flex items-center justify-between gap-2 bg-[#FFFFFF] dark:bg-[#1A1C21] shrink-0">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-[#A9442E] dark:bg-[#E07A5F] text-white dark:text-[#191513] flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-[#FAF2E4] dark:bg-[#231D16] text-[#8C5E22] dark:text-[#E2C8A0] border border-[#E9D9BE] dark:border-[#4A3B26] flex items-center justify-center shrink-0">
               <Sparkles className="w-5 h-5" />
             </div>
             <div className="min-w-0">
               <h2
                 id="ai-assistant-title"
-                className="font-display text-base font-semibold text-[#1D1816] dark:text-[#F5EFE6] truncate"
+                className="font-display text-base font-semibold text-[#1A1B1E] dark:text-[#F4F5F7] truncate"
               >
-                Livedia Copilot
+                Assistente Inteligente
               </h2>
-              <p className="text-xs text-[#847870] dark:text-[#AFA69F] truncate">
-                Assistente local para finanças e agenda
+              <p className="text-xs text-[#9CA3AF] dark:text-[#A1A6B3] truncate">
+                Assistente para finanças e agenda
               </p>
             </div>
           </div>
@@ -273,7 +319,7 @@ export const AIAssistantModal: React.FC<AIAssistantModalProps> = ({ isOpen, onCl
         </div>
 
         {/* Quick Suggestions */}
-        <div className="px-4 py-2.5 bg-[#EFE9DF]/70 dark:bg-[#241E1B]/70 border-b border-[#E5DEC9] dark:border-[#2C2522] flex items-center gap-2 overflow-x-auto shrink-0 no-scrollbar">
+        <div className="px-4 py-2.5 bg-[#F7F8FA] dark:bg-[#111215] border-b border-[#E5E7EB] dark:border-[#2A2D35] flex items-center gap-2 overflow-x-auto shrink-0 no-scrollbar">
           {[
             'Quanto gastei no mês?',
             'Gastei R$ 40 em almoço',
@@ -283,8 +329,8 @@ export const AIAssistantModal: React.FC<AIAssistantModalProps> = ({ isOpen, onCl
             <button
               key={pill}
               type="button"
-              onClick={() => handleSendMessage(pill)}
-              className="pressable min-h-[36px] px-3 py-1.5 rounded-xl bg-white dark:bg-[#191513] border border-[#E5DEC9] dark:border-[#2C2522] text-xs font-medium text-[#1D1816] dark:text-[#F5EFE6] hover:border-[#A9442E] dark:hover:border-[#E07A5F] hover:text-[#A9442E] dark:hover:text-[#E07A5F] shrink-0 cursor-pointer transition-colors whitespace-nowrap"
+              onClick={() => void handleSendMessage(pill)}
+              className="pressable min-h-[36px] px-3.5 py-1.5 rounded-full bg-white dark:bg-[#1A1C21] border border-[#E5E7EB] dark:border-[#2A2D35] text-xs font-medium text-[#1A1B1E] dark:text-[#F4F5F7] hover:bg-[#1A1B1E] hover:text-white dark:hover:bg-[#F4F5F7] dark:hover:text-[#111215] shrink-0 cursor-pointer transition-colors whitespace-nowrap"
             >
               {pill}
             </button>
@@ -292,7 +338,7 @@ export const AIAssistantModal: React.FC<AIAssistantModalProps> = ({ isOpen, onCl
         </div>
 
         {/* Chat Messages */}
-        <div className="flex-1 p-4 sm:p-5 overflow-y-auto overscroll-contain space-y-4">
+        <div className="flex-1 p-4 sm:p-5 overflow-y-auto overscroll-contain space-y-4 bg-[#F7F8FA] dark:bg-[#111215]">
           {messages.map((msg) => {
             const isUser = msg.sender === 'user';
             return (
@@ -301,10 +347,10 @@ export const AIAssistantModal: React.FC<AIAssistantModalProps> = ({ isOpen, onCl
                 className={`flex items-start gap-2.5 sm:gap-3 ${isUser ? 'flex-row-reverse' : ''}`}
               >
                 <div
-                  className={`w-8 h-8 rounded-xl shrink-0 flex items-center justify-center text-xs font-bold ${
+                  className={`w-8 h-8 rounded-full shrink-0 flex items-center justify-center text-xs font-bold ${
                     isUser
-                      ? 'bg-[#1D1816] dark:bg-[#F5EFE6] text-white dark:text-[#191513]'
-                      : 'bg-[#A9442E] dark:bg-[#E07A5F] text-white dark:text-[#191513]'
+                      ? 'bg-[#1A1B1E] dark:bg-[#F4F5F7] text-white dark:text-[#111215]'
+                      : 'bg-[#FAF2E4] dark:bg-[#231D16] text-[#8C5E22] dark:text-[#E2C8A0] border border-[#E9D9BE] dark:border-[#4A3B26]'
                   }`}
                 >
                   {isUser ? 'EU' : <Bot className="w-4 h-4" />}
@@ -313,23 +359,25 @@ export const AIAssistantModal: React.FC<AIAssistantModalProps> = ({ isOpen, onCl
                 <div
                   className={`max-w-[82%] sm:max-w-md rounded-2xl px-3.5 sm:px-4 py-3 text-xs sm:text-sm leading-relaxed ${
                     isUser
-                      ? 'bg-[#A9442E] dark:bg-[#E07A5F] text-white dark:text-[#191513] rounded-tr-xs'
-                      : 'bg-[#EFE9DF] dark:bg-[#241E1B] text-[#1D1816] dark:text-[#F5EFE6] rounded-tl-xs border border-[#E5DEC9] dark:border-[#2C2522]'
+                      ? 'bg-[#1A1B1E] dark:bg-[#F4F5F7] text-white dark:text-[#111215] rounded-tr-xs'
+                      : 'bg-[#FFFFFF] dark:bg-[#1A1C21] text-[#1A1B1E] dark:text-[#F4F5F7] rounded-tl-xs border border-[#E5E7EB] dark:border-[#2A2D35]'
                   }`}
                 >
                   <p className="whitespace-pre-wrap break-words">{msg.text}</p>
 
                   {msg.actionPayload && (
-                    <div className="mt-3 pt-3 border-t border-[#E5DEC9] dark:border-[#2C2522] flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-[11px] font-semibold text-[#A9442E] dark:text-[#E07A5F]">
+                    <div className="mt-3 pt-3 border-t border-[#E5E7EB] dark:border-[#2A2D35] flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-[11px] font-semibold text-[#E05A47] dark:text-[#F08070]">
                         {msg.actionPayload.type === 'transaction'
                           ? 'Gerenciar Lançamento'
-                          : 'Adicionar à Agenda'}
+                          : msg.actionPayload.type === 'event'
+                            ? 'Compromisso na Agenda'
+                            : 'Adicionar à Agenda'}
                       </span>
                       <button
                         type="button"
-                        onClick={() => handleExecuteAction(msg.id, msg.actionPayload)}
-                        className="pressable min-h-[36px] px-3 py-1.5 rounded-xl bg-[#246A49] hover:bg-[#1D563B] dark:bg-[#4AA878] dark:hover:bg-[#3C9166] text-white dark:text-[#13100E] text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap shrink-0"
+                        onClick={() => void handleExecuteAction(msg.id, msg.actionPayload)}
+                        className="pressable min-h-[36px] px-3.5 py-1.5 rounded-full bg-[#246A49] hover:bg-[#1D563B] dark:bg-[#4AA878] dark:hover:bg-[#3C9166] text-white dark:text-[#111215] text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap shrink-0"
                       >
                         <Check className="w-3.5 h-3.5" />
                         <span>Confirmar no App</span>
@@ -339,7 +387,7 @@ export const AIAssistantModal: React.FC<AIAssistantModalProps> = ({ isOpen, onCl
 
                   <span
                     className={`block mt-1.5 text-[10px] font-mono tabular-nums ${
-                      isUser ? 'text-white/80 dark:text-[#191513]/75 text-right' : 'text-[#5C534E] dark:text-[#AFA69F]'
+                      isUser ? 'text-white/75 dark:text-[#111215]/70 text-right' : 'text-[#6B7280] dark:text-[#A1A6B3]'
                     }`}
                   >
                     {new Date(msg.timestamp).toLocaleTimeString('pt-BR', {
@@ -354,17 +402,17 @@ export const AIAssistantModal: React.FC<AIAssistantModalProps> = ({ isOpen, onCl
 
           {isTyping && (
             <div className="flex items-start gap-2.5 sm:gap-3">
-              <div className="w-8 h-8 rounded-xl bg-[#A9442E] dark:bg-[#E07A5F] text-white dark:text-[#191513] flex items-center justify-center shrink-0">
+              <div className="w-8 h-8 rounded-full bg-[#FAF2E4] dark:bg-[#231D16] text-[#8C5E22] dark:text-[#E2C8A0] border border-[#E9D9BE] dark:border-[#4A3B26] flex items-center justify-center shrink-0">
                 <Bot className="w-4 h-4" />
               </div>
-              <div className="bg-[#EFE9DF] dark:bg-[#241E1B] rounded-2xl px-4 py-3 text-xs text-[#5C534E] dark:text-[#AFA69F] flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-[#A9442E] dark:bg-[#E07A5F] animate-bounce" />
+              <div className="bg-[#FFFFFF] dark:bg-[#1A1C21] border border-[#E5E7EB] dark:border-[#2A2D35] rounded-2xl px-4 py-3 text-xs text-[#6B7280] dark:text-[#A1A6B3] flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-[#1A1B1E] dark:bg-[#F4F5F7] animate-bounce" />
                 <span
-                  className="w-2 h-2 rounded-full bg-[#A9442E] dark:bg-[#E07A5F] animate-bounce"
+                  className="w-2 h-2 rounded-full bg-[#1A1B1E] dark:bg-[#F4F5F7] animate-bounce"
                   style={{ animationDelay: '0.15s' }}
                 />
                 <span
-                  className="w-2 h-2 rounded-full bg-[#A9442E] dark:bg-[#E07A5F] animate-bounce"
+                  className="w-2 h-2 rounded-full bg-[#1A1B1E] dark:bg-[#F4F5F7] animate-bounce"
                   style={{ animationDelay: '0.3s' }}
                 />
               </div>
@@ -375,7 +423,7 @@ export const AIAssistantModal: React.FC<AIAssistantModalProps> = ({ isOpen, onCl
         </div>
 
         {/* Input Bar */}
-        <div className="p-3 sm:p-4 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] sm:pb-4 bg-white dark:bg-zinc-900 border-t border-zinc-200/80 dark:border-zinc-800 shrink-0 space-y-2">
+        <div className="p-3 sm:p-4 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] sm:pb-4 bg-white dark:bg-[#1A1C21] border-t border-[#E5E7EB] dark:border-[#2A2D35] shrink-0 space-y-2">
           {voiceError && (
             <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 text-xs text-amber-800 dark:text-amber-200">
               <span>{voiceError}</span>
@@ -393,7 +441,7 @@ export const AIAssistantModal: React.FC<AIAssistantModalProps> = ({ isOpen, onCl
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              handleSendMessage();
+              void handleSendMessage();
             }}
             className="flex items-center gap-2"
           >
@@ -402,10 +450,10 @@ export const AIAssistantModal: React.FC<AIAssistantModalProps> = ({ isOpen, onCl
               onClick={toggleListening}
               title="Falar por voz"
               aria-label={isListening ? 'Parar ditado por voz' : 'Falar por voz'}
-              className={`pressable w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
+              className={`pressable w-11 h-11 rounded-full border flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
                 isListening
                   ? 'bg-rose-500 border-rose-600 text-white animate-pulse'
-                  : 'bg-zinc-100 dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700'
+                  : 'bg-[#F2F3F5] dark:bg-[#24272E] border-[#E5E7EB] dark:border-[#2A2D35] text-[#6B7280] dark:text-[#A1A6B3] hover:bg-[#E5E7EB] dark:hover:bg-[#2F333C]'
               }`}
             >
               {isListening ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
@@ -417,14 +465,14 @@ export const AIAssistantModal: React.FC<AIAssistantModalProps> = ({ isOpen, onCl
               onChange={(e) => setInputText(e.target.value)}
               placeholder={isListening ? 'Ouvindo sua voz...' : 'Digite seu comando ou dúvida...'}
               aria-label="Mensagem para o assistente"
-              className="flex-1 min-w-0 min-h-[44px] px-4 rounded-2xl bg-[#EFE9DF] dark:bg-[#241E1B] border border-[#E5DEC9] dark:border-[#2C2522] text-sm text-[#1D1816] dark:text-[#F5EFE6] placeholder-[#847870] focus:outline-hidden focus:ring-2 focus:ring-[#A9442E] dark:focus:ring-[#E07A5F]"
+              className="flex-1 min-w-0 min-h-[44px] px-4 rounded-full bg-[#F2F3F5] dark:bg-[#24272E] border border-[#E5E7EB] dark:border-[#2A2D35] text-sm text-[#1A1B1E] dark:text-[#F4F5F7] placeholder-[#9CA3AF] focus:outline-hidden focus:ring-2 focus:ring-[#1A1B1E] dark:focus:ring-[#F4F5F7]"
             />
 
             <button
               type="submit"
               disabled={!inputText.trim()}
               aria-label="Enviar mensagem"
-              className="pressable w-11 h-11 rounded-2xl bg-[#A9442E] hover:bg-[#8E3624] dark:bg-[#E07A5F] dark:hover:bg-[#C9674D] text-white dark:text-[#191513] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition-colors flex items-center justify-center shrink-0"
+              className="pressable w-11 h-11 rounded-full bg-[#1A1B1E] hover:bg-[#2C2E33] dark:bg-[#F4F5F7] dark:hover:bg-[#E5E7EB] text-white dark:text-[#111215] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition-colors flex items-center justify-center shrink-0"
             >
               <Send className="w-5 h-5" />
             </button>

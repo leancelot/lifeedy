@@ -82,26 +82,51 @@ function idbGetAll<T>(db: IDBDatabase, storeName: string): Promise<T[]> {
   });
 }
 
-function extractDraftMediaForStorage(draftNotes: DraftNote[]): {
-  dehydratedDrafts: DraftNote[];
+function dehydrateImageArray(
+  prefix: string,
+  ownerId: string,
+  images: DraftImageAttachment[] | undefined,
+  now: number,
+  mediaRecords: MediaRecord[]
+): DraftImageAttachment[] | undefined {
+  if (!Array.isArray(images) || images.length === 0) return undefined;
+  return images.map((img) => {
+    if (img.dataUrl && !img.dataUrl.startsWith(MEDIA_REF_PREFIX)) {
+      const mediaId = `${prefix}:${ownerId}:${img.id}`;
+      mediaRecords.push({ id: mediaId, dataUrl: img.dataUrl, updatedAt: now });
+      return { ...img, dataUrl: `${MEDIA_REF_PREFIX}${mediaId}` };
+    }
+    return img;
+  });
+}
+
+function rehydrateImageArray(
+  images: DraftImageAttachment[] | undefined,
+  mediaById: Map<string, string>
+): DraftImageAttachment[] | undefined {
+  if (!Array.isArray(images)) return undefined;
+  const resolved = images
+    .map((img) => {
+      if (img.dataUrl?.startsWith(MEDIA_REF_PREFIX)) {
+        const id = img.dataUrl.slice(MEDIA_REF_PREFIX.length);
+        const raw = mediaById.get(id);
+        return raw ? { ...img, dataUrl: raw } : null;
+      }
+      return img;
+    })
+    .filter((img): img is DraftImageAttachment => Boolean(img));
+  return resolved.length > 0 ? resolved : undefined;
+}
+
+function extractAllMediaForStorage(payload: AppDataPayload): {
+  stateToStore: AppDataPayload;
   mediaRecords: MediaRecord[];
 } {
   const now = Date.now();
   const mediaRecords: MediaRecord[] = [];
 
-  const dehydratedDrafts = draftNotes.map((draft) => {
-    let images: DraftImageAttachment[] | undefined = draft.images;
-    if (Array.isArray(draft.images) && draft.images.length > 0) {
-      images = draft.images.map((img) => {
-        if (img.dataUrl && !img.dataUrl.startsWith(MEDIA_REF_PREFIX)) {
-          const mediaId = `img:${draft.id}:${img.id}`;
-          mediaRecords.push({ id: mediaId, dataUrl: img.dataUrl, updatedAt: now });
-          return { ...img, dataUrl: `${MEDIA_REF_PREFIX}${mediaId}` };
-        }
-        return img;
-      });
-    }
-
+  const dehydratedDrafts: DraftNote[] = (payload.draftNotes || []).map((draft) => {
+    const images = dehydrateImageArray('img', draft.id, draft.images, now, mediaRecords);
     let audios: DraftAudioAttachment[] | undefined = draft.audios;
     if (Array.isArray(draft.audios) && draft.audios.length > 0) {
       audios = draft.audios.map((aud) => {
@@ -121,46 +146,103 @@ function extractDraftMediaForStorage(draftNotes: DraftNote[]): {
     };
   });
 
-  return { dehydratedDrafts, mediaRecords };
+  const dehydratedTasks = (payload.tasks || []).map((task) => {
+    const images = dehydrateImageArray('taskimg', task.id, task.images, now, mediaRecords);
+    return images ? { ...task, images } : task;
+  });
+
+  const dehydratedEvents = (payload.events || []).map((ev) => {
+    const images = dehydrateImageArray('evimg', ev.id, ev.images, now, mediaRecords);
+    return images ? { ...ev, images } : ev;
+  });
+
+  const dehydratedTransactions = (payload.transactions || []).map((tx) => {
+    const images = dehydrateImageArray('tximg', tx.id, tx.images, now, mediaRecords);
+    return images ? { ...tx, images } : tx;
+  });
+
+  let dehydratedEventPhotos: Record<string, DraftImageAttachment[]> | undefined;
+  if (payload.eventPhotos && Object.keys(payload.eventPhotos).length > 0) {
+    dehydratedEventPhotos = {};
+    for (const [evId, imgs] of Object.entries(payload.eventPhotos)) {
+      const next = dehydrateImageArray('epimg', evId, imgs, now, mediaRecords);
+      if (next && next.length > 0) {
+        dehydratedEventPhotos[evId] = next;
+      }
+    }
+  }
+
+  return {
+    stateToStore: {
+      ...payload,
+      tasks: dehydratedTasks,
+      events: dehydratedEvents,
+      transactions: dehydratedTransactions,
+      draftNotes: dehydratedDrafts,
+      ...(dehydratedEventPhotos ? { eventPhotos: dehydratedEventPhotos } : {}),
+    },
+    mediaRecords,
+  };
 }
 
-function rehydrateDraftMedia(
-  draftNotes: DraftNote[],
+function rehydrateAllPayloadMedia(
+  sanitized: Partial<AppDataPayload>,
   mediaById: Map<string, string>
-): DraftNote[] {
-  return draftNotes.map((draft) => {
-    const images = Array.isArray(draft.images)
-      ? draft.images
-          .map((img) => {
-            if (img.dataUrl?.startsWith(MEDIA_REF_PREFIX)) {
-              const id = img.dataUrl.slice(MEDIA_REF_PREFIX.length);
-              const resolved = mediaById.get(id);
-              return resolved ? { ...img, dataUrl: resolved } : null;
-            }
-            return img;
-          })
-          .filter((img): img is DraftImageAttachment => Boolean(img))
-      : undefined;
+): void {
+  if (sanitized.draftNotes) {
+    sanitized.draftNotes = sanitized.draftNotes.map((draft) => {
+      const images = rehydrateImageArray(draft.images, mediaById);
+      const audios = Array.isArray(draft.audios)
+        ? draft.audios
+            .map((aud) => {
+              if (aud.dataUrl?.startsWith(MEDIA_REF_PREFIX)) {
+                const id = aud.dataUrl.slice(MEDIA_REF_PREFIX.length);
+                const resolved = mediaById.get(id);
+                return resolved ? { ...aud, dataUrl: resolved } : null;
+              }
+              return aud;
+            })
+            .filter((aud): aud is DraftAudioAttachment => Boolean(aud))
+        : undefined;
+      return {
+        ...draft,
+        ...(images ? { images } : {}),
+        ...(audios ? { audios } : {}),
+      };
+    });
+  }
 
-    const audios = Array.isArray(draft.audios)
-      ? draft.audios
-          .map((aud) => {
-            if (aud.dataUrl?.startsWith(MEDIA_REF_PREFIX)) {
-              const id = aud.dataUrl.slice(MEDIA_REF_PREFIX.length);
-              const resolved = mediaById.get(id);
-              return resolved ? { ...aud, dataUrl: resolved } : null;
-            }
-            return aud;
-          })
-          .filter((aud): aud is DraftAudioAttachment => Boolean(aud))
-      : undefined;
+  if (sanitized.tasks) {
+    sanitized.tasks = sanitized.tasks.map((task) => {
+      const images = rehydrateImageArray(task.images, mediaById);
+      return images ? { ...task, images } : { ...task, images: undefined };
+    });
+  }
 
-    return {
-      ...draft,
-      ...(images ? { images } : {}),
-      ...(audios ? { audios } : {}),
-    };
-  });
+  if (sanitized.events) {
+    sanitized.events = sanitized.events.map((ev) => {
+      const images = rehydrateImageArray(ev.images, mediaById);
+      return images ? { ...ev, images } : { ...ev, images: undefined };
+    });
+  }
+
+  if (sanitized.transactions) {
+    sanitized.transactions = sanitized.transactions.map((tx) => {
+      const images = rehydrateImageArray(tx.images, mediaById);
+      return images ? { ...tx, images } : { ...tx, images: undefined };
+    });
+  }
+
+  if (sanitized.eventPhotos) {
+    const nextMap: Record<string, DraftImageAttachment[]> = {};
+    for (const [evId, imgs] of Object.entries(sanitized.eventPhotos)) {
+      const rehydrated = rehydrateImageArray(imgs, mediaById);
+      if (rehydrated && rehydrated.length > 0) {
+        nextMap[evId] = rehydrated;
+      }
+    }
+    sanitized.eventPhotos = Object.keys(nextMap).length > 0 ? nextMap : undefined;
+  }
 }
 
 function writeCompactLocalStorageShadow(payload: AppDataPayload, fullJson?: string): boolean {
@@ -176,6 +258,19 @@ function writeCompactLocalStorageShadow(payload: AppDataPayload, fullJson?: stri
     // rescue and fast boot stay within WebView localStorage limits (~5 MB).
     const compactPayload: AppDataPayload = {
       ...payload,
+      tasks: (payload.tasks || []).map((task) => ({
+        ...task,
+        images: undefined,
+      })),
+      events: (payload.events || []).map((ev) => ({
+        ...ev,
+        images: undefined,
+      })),
+      transactions: (payload.transactions || []).map((tx) => ({
+        ...tx,
+        images: undefined,
+      })),
+      eventPhotos: undefined,
       draftNotes: (payload.draftNotes || []).map((draft) => ({
         ...draft,
         images: undefined,
@@ -237,9 +332,7 @@ export async function loadPersistedAppPayload(): Promise<PersistenceReadResult> 
           mediaMap.set(rec.id, rec.dataUrl);
         }
       }
-      if (sanitized.draftNotes) {
-        sanitized.draftNotes = rehydrateDraftMedia(sanitized.draftNotes, mediaMap);
-      }
+      rehydrateAllPayloadMedia(sanitized, mediaMap);
       return {
         payload: sanitized,
         source: 'indexeddb',
@@ -279,11 +372,7 @@ export async function savePersistedAppPayload(
     };
   }
 
-  const { dehydratedDrafts, mediaRecords } = extractDraftMediaForStorage(payload.draftNotes || []);
-  const stateToStore: AppDataPayload = {
-    ...payload,
-    draftNotes: dehydratedDrafts,
-  };
+  const { stateToStore, mediaRecords } = extractAllMediaForStorage(payload);
 
   let db: IDBDatabase | null = null;
   try {

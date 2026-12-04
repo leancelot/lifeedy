@@ -15,7 +15,15 @@ import {
 import firebaseConfig from '../../firebase-applet-config.json';
 import { getConfiguredAppServerUrl } from '../utils/appServerUrl';
 
-export const GOOGLE_DRIVE_SCOPES = ['https://www.googleapis.com/auth/drive.file'] as const;
+export const GOOGLE_CALENDAR_SCOPES = [
+  'https://www.googleapis.com/auth/calendar.events',
+  'https://www.googleapis.com/auth/calendar.calendarlist.readonly',
+] as const;
+
+export const GOOGLE_DRIVE_SCOPES = [
+  'https://www.googleapis.com/auth/drive.file',
+  ...GOOGLE_CALENDAR_SCOPES,
+] as const;
 export const DRIVE_BACKUP_FILE_NAME = 'Lifeedy_Backup.lifeedy';
 export const DRIVE_BACKUP_APP_TAG = 'lifeedy';
 export const DRIVE_BACKUP_FORMAT_TAG = 'lifeedy-encrypted-backup';

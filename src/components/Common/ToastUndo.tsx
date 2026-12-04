@@ -10,7 +10,7 @@ export const ToastUndo: React.FC = () => {
 
   return (
     <div className="fixed keyboard-toast-offset left-1/2 -translate-x-1/2 z-50 animate-sheet-up">
-      <div className="bg-[#1D1816] dark:bg-[#F5EFE6] text-[#FAF7F2] dark:text-[#13100E] px-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-3 border border-[#3A322D] dark:border-[#D8CFC0]">
+      <div className="bg-[#1A1B1E] dark:bg-[#F4F5F7] text-[#F4F5F7] dark:text-[#111215] px-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-3 border border-[#363A45] dark:border-[#E5E7EB]">
         <span className="text-xs font-medium max-w-[210px] sm:max-w-xs truncate">
           {undoToast.message}
         </span>
@@ -21,7 +21,7 @@ export const ToastUndo: React.FC = () => {
             undoToast.onUndo();
             clearUndoToast();
           }}
-          className="pressable flex items-center gap-1 px-3 h-8 bg-[#A9442E] hover:bg-[#933824] dark:bg-[#E07A5F] dark:text-[#13100E] text-white rounded-xl text-xs font-bold cursor-pointer shrink-0"
+          className="pressable flex items-center gap-1 px-3.5 h-8 bg-[#FAF2E4] hover:bg-[#F3E5CE] text-[#1A1B1E] dark:bg-[#1A1B1E] dark:hover:bg-[#2C2E33] dark:text-[#F4F5F7] rounded-full text-xs font-bold cursor-pointer shrink-0"
         >
           <RotateCcw className="w-3.5 h-3.5" />
           <span>Desfazer</span>
@@ -33,7 +33,7 @@ export const ToastUndo: React.FC = () => {
             clearUndoToast();
           }}
           aria-label="Fechar aviso"
-          className="pressable text-[#AFA69F] hover:text-white dark:text-[#5C534E] dark:hover:text-[#13100E] p-1.5 rounded-lg cursor-pointer"
+          className="pressable text-[#9CA3AF] hover:text-white dark:text-[#6B7280] dark:hover:text-[#111215] p-1.5 rounded-full cursor-pointer"
         >
           <X className="w-3.5 h-3.5" />
         </button>

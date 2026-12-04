@@ -371,7 +371,7 @@ export const ReceiptScannerModal: React.FC<ReceiptScannerModalProps> = ({
             <button
               type="button"
               onClick={handleCopyLog}
-              className="inline-flex items-center gap-1 px-2.5 py-1 min-h-[30px] rounded-lg border border-current/25 bg-white/80 dark:bg-zinc-900/70 text-[11px] font-semibold cursor-pointer hover:bg-white dark:hover:bg-zinc-900 transition-colors"
+              className="inline-flex items-center gap-1 px-2.5 py-1 min-h-[30px] rounded-full border border-current/25 bg-white/80 dark:bg-[#1A1C21]/80 text-[11px] font-semibold cursor-pointer hover:bg-white dark:hover:bg-[#1A1C21] transition-colors"
             >
               {copiedLog ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
               <span>{copiedLog ? 'Copiado!' : 'Copiar log'}</span>
@@ -380,7 +380,7 @@ export const ReceiptScannerModal: React.FC<ReceiptScannerModalProps> = ({
             <button
               type="button"
               onClick={handleReportLog}
-              className="inline-flex items-center gap-1 px-2.5 py-1 min-h-[30px] rounded-lg border border-current/25 bg-white/80 dark:bg-zinc-900/70 text-[11px] font-semibold cursor-pointer hover:bg-white dark:hover:bg-zinc-900 transition-colors"
+              className="inline-flex items-center gap-1 px-2.5 py-1 min-h-[30px] rounded-full border border-current/25 bg-white/80 dark:bg-[#1A1C21]/80 text-[11px] font-semibold cursor-pointer hover:bg-white dark:hover:bg-[#1A1C21] transition-colors"
             >
               <Send className="w-3 h-3" />
               <span>Reportar</span>
@@ -389,7 +389,7 @@ export const ReceiptScannerModal: React.FC<ReceiptScannerModalProps> = ({
         </div>
 
         {isLogExpanded && (
-          <div className="p-3 rounded-xl bg-white/90 dark:bg-zinc-950/70 border border-zinc-200 dark:border-zinc-800 font-mono text-[11px] text-zinc-700 dark:text-zinc-300 space-y-1 break-all tabular-nums">
+          <div className="p-3 rounded-xl bg-white/90 dark:bg-[#111215]/80 border border-[#E5E7EB] dark:border-[#2A2D35] font-mono text-[11px] text-[#1A1B1E] dark:text-[#F4F5F7] space-y-1 break-all tabular-nums">
             <div>
               <strong>Plataforma:</strong> {diagnostics.platform}
             </div>
@@ -423,8 +423,8 @@ export const ReceiptScannerModal: React.FC<ReceiptScannerModalProps> = ({
   const renderSourceBadge = () => {
     if (scanSource === 'manual') {
       return (
-        <div className="p-3 bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-700/70 rounded-2xl flex items-center gap-2 text-xs font-medium text-zinc-700 dark:text-zinc-300">
-          <Pencil className="w-4 h-4 text-zinc-500 shrink-0" />
+        <div className="p-3 bg-[#F7F8FA] dark:bg-[#111215] border border-[#E5E7EB] dark:border-[#2A2D35] rounded-2xl flex items-center gap-2 text-xs font-medium text-[#1A1B1E] dark:text-[#F4F5F7]">
+          <Pencil className="w-4 h-4 text-[#6B7280] dark:text-[#9CA3AF] shrink-0" />
           <span>Preenchimento manual · Confira e complete os dados da nota</span>
         </div>
       );
@@ -516,12 +516,12 @@ export const ReceiptScannerModal: React.FC<ReceiptScannerModalProps> = ({
         <div
           role="dialog"
           aria-modal="true"
-          className="w-full sm:max-w-xl bg-white dark:bg-zinc-900 border-t sm:border border-zinc-200 dark:border-zinc-800 rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 sm:p-8 pb-[max(1.25rem,env(safe-area-inset-bottom,0px))] sm:pb-8 keyboard-modal-sheet overflow-y-auto overscroll-contain relative animate-bottom-sheet"
+          className="w-full sm:max-w-xl bg-white dark:bg-[#1A1C21] border-t sm:border border-[#E5E7EB] dark:border-[#2A2D35] rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 sm:p-8 pb-[max(1.25rem,env(safe-area-inset-bottom,0px))] sm:pb-8 keyboard-modal-sheet overflow-y-auto overscroll-contain relative animate-bottom-sheet"
         >
-        <div className="sm:hidden w-10 h-1 rounded-full bg-zinc-300 dark:bg-zinc-700 mx-auto mb-3 shrink-0" />
+        <div className="sm:hidden w-10 h-1 rounded-full bg-[#D1D5DB] dark:bg-[#363A45] mx-auto mb-3 shrink-0" />
         <button
           onClick={handleClose}
-          className="pressable absolute top-4 right-4 w-10 h-10 rounded-full text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-center cursor-pointer"
+          className="pressable absolute top-4 right-4 w-10 h-10 rounded-full text-[#9CA3AF] hover:text-[#1A1B1E] dark:hover:text-[#F4F5F7] hover:bg-[#F2F3F5] dark:hover:bg-[#24272E] flex items-center justify-center cursor-pointer"
           aria-label="Fechar"
         >
           <X className="w-5 h-5" />
@@ -529,14 +529,14 @@ export const ReceiptScannerModal: React.FC<ReceiptScannerModalProps> = ({
 
         {/* Modal Header */}
         <div className="flex items-center gap-3 mb-5">
-          <div className="w-12 h-12 rounded-2xl bg-[#F4E6DF] dark:bg-[#2B1F1B] border border-[#E5CBBF] dark:border-[#4A3229] text-[#A9442E] dark:text-[#E07A5F] flex items-center justify-center shrink-0">
+          <div className="w-12 h-12 rounded-2xl bg-[#FAF2E4] dark:bg-[#231D16] border border-[#E9D9BE] dark:border-[#4A3B26] text-[#8C5E22] dark:text-[#E2C8A0] flex items-center justify-center shrink-0">
             {step === 'qr' ? <QrCode className="w-6 h-6" /> : <Receipt className="w-6 h-6" />}
           </div>
           <div>
-            <h3 className="text-xl font-bold text-zinc-900 dark:text-zinc-100">
+            <h3 className="text-xl font-bold text-[#1A1B1E] dark:text-[#F4F5F7]">
               {step === 'qr' ? 'QR Code da Nota Fiscal' : 'Leitor de Nota Fiscal'}
             </h3>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
+            <p className="text-xs text-[#6B7280] dark:text-[#9CA3AF]">
               {step === 'qr'
                 ? 'Escaneie o QR da NFC-e para puxar os dados da Receita Federal / SEFAZ'
                 : 'Leia pelo QR Code da Receita Federal ou envie a foto do comprovante'}
@@ -560,7 +560,7 @@ export const ReceiptScannerModal: React.FC<ReceiptScannerModalProps> = ({
                   <button
                     type="button"
                     onClick={handleRetryScan}
-                    className="pressable inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold cursor-pointer"
+                    className="pressable inline-flex items-center gap-1.5 px-3.5 py-1.5 min-h-[36px] rounded-full bg-rose-600 hover:bg-rose-700 text-white font-semibold cursor-pointer"
                   >
                     <RefreshCw className="w-3.5 h-3.5" />
                     <span>Tentar novamente</span>
@@ -569,7 +569,7 @@ export const ReceiptScannerModal: React.FC<ReceiptScannerModalProps> = ({
                 <button
                   type="button"
                   onClick={handleManualFallback}
-                  className="pressable inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-xl border border-rose-300 dark:border-rose-700 bg-white dark:bg-zinc-900 text-rose-700 dark:text-rose-300 hover:bg-rose-100/60 dark:hover:bg-rose-950/50 font-semibold cursor-pointer"
+                  className="pressable inline-flex items-center gap-1.5 px-3.5 py-1.5 min-h-[36px] rounded-full border border-rose-300 dark:border-rose-700 bg-white dark:bg-[#1A1C21] text-rose-700 dark:text-rose-300 hover:bg-rose-100/60 dark:hover:bg-rose-950/50 font-semibold cursor-pointer"
                 >
                   <Pencil className="w-3.5 h-3.5" />
                   <span>Preencher manualmente</span>
@@ -592,38 +592,38 @@ export const ReceiptScannerModal: React.FC<ReceiptScannerModalProps> = ({
                 hapticSelection();
                 setStep('qr');
               }}
-              className="pressable w-full flex items-center justify-between gap-3 p-4 rounded-2xl bg-gradient-to-r from-[#B6543C] to-[#9C432E] hover:from-[#9C432E] hover:to-[#8B3F2D] text-white shadow-md shadow-[#B6543C]/20 cursor-pointer text-left"
+              className="pressable w-full flex items-center justify-between gap-3 p-4 rounded-2xl bg-[#1A1B1E] hover:bg-[#2C2E33] dark:bg-[#F4F5F7] dark:hover:bg-[#E5E7EB] text-white dark:text-[#111215] shadow-md cursor-pointer text-left"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-white/15 dark:bg-black/10 flex items-center justify-center shrink-0">
                   <QrCode className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
                   <span className="block text-sm font-bold truncate">
                     Ler QR Code da Nota (Receita Federal)
                   </span>
-                  <span className="block text-[11px] text-white/85 truncate">
+                  <span className="block text-[11px] opacity-80 truncate">
                     Puxa estabelecimento, valor, itens e categoria direto da SEFAZ
                   </span>
                 </div>
               </div>
-              <span className="px-2.5 py-1 rounded-lg bg-white/20 text-[11px] font-bold shrink-0">
+              <span className="px-3 py-1 rounded-full bg-white/15 dark:bg-black/10 text-[11px] font-bold shrink-0">
                 Abrir
               </span>
             </button>
 
             <div
               onClick={() => fileInputRef.current?.click()}
-              className="border-2 border-dashed border-[#D8CFC0] dark:border-[#3A322D] hover:border-[#A9442E] dark:hover:border-[#E07A5F] rounded-3xl p-7 text-center cursor-pointer transition-colors bg-[#FAF7F2] dark:bg-[#241E1B]/50 flex flex-col items-center justify-center gap-3"
+              className="border-2 border-dashed border-[#D1D5DB] dark:border-[#363A45] hover:border-[#1A1B1E] dark:hover:border-[#F4F5F7] rounded-3xl p-7 text-center cursor-pointer transition-colors bg-[#F7F8FA] dark:bg-[#111215] flex flex-col items-center justify-center gap-3"
             >
-              <div className="w-12 h-12 rounded-2xl bg-[#F4E6DF] dark:bg-[#2B1F1B] text-[#A9442E] dark:text-[#E07A5F] flex items-center justify-center">
+              <div className="w-12 h-12 rounded-2xl bg-[#FAF2E4] dark:bg-[#231D16] text-[#8C5E22] dark:text-[#E2C8A0] flex items-center justify-center">
                 <Upload className="w-6 h-6" />
               </div>
               <div>
-                <p className="text-sm font-bold text-zinc-800 dark:text-zinc-200">
+                <p className="text-sm font-bold text-[#1A1B1E] dark:text-[#F4F5F7]">
                   Ou clique para enviar foto da Nota Fiscal
                 </p>
-                <p className="text-xs text-zinc-400 mt-1">
+                <p className="text-xs text-[#6B7280] dark:text-[#9CA3AF] mt-1">
                   Suporta cupons (NFC-e, SAT), DANFE e recibos em PNG, JPG ou WEBP
                 </p>
               </div>
@@ -634,7 +634,7 @@ export const ReceiptScannerModal: React.FC<ReceiptScannerModalProps> = ({
                 <button
                   type="button"
                   onClick={() => void openAndroidPermissionSettings('appDetails')}
-                  className="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold shrink-0 cursor-pointer"
+                  className="px-3 py-1 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold shrink-0 cursor-pointer"
                 >
                   Abrir ajustes de câmera
                 </button>
@@ -655,7 +655,7 @@ export const ReceiptScannerModal: React.FC<ReceiptScannerModalProps> = ({
                   }
                   cameraInputRef.current?.click();
                 }}
-                className="pressable flex items-center justify-center gap-2 py-3 px-4 min-h-[44px] rounded-2xl bg-[#A9442E] hover:bg-[#8E3624] dark:bg-[#E07A5F] dark:hover:bg-[#C9674D] text-white dark:text-[#191513] text-xs font-semibold cursor-pointer"
+                className="pressable flex items-center justify-center gap-2 py-3 px-4 min-h-[44px] rounded-full bg-[#1A1B1E] hover:bg-[#2C2E33] dark:bg-[#F4F5F7] dark:hover:bg-[#E5E7EB] text-white dark:text-[#111215] text-xs font-semibold cursor-pointer"
               >
                 <Camera className="w-4 h-4" />
                 <span>Tirar Foto Agora</span>
@@ -664,9 +664,9 @@ export const ReceiptScannerModal: React.FC<ReceiptScannerModalProps> = ({
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="pressable flex items-center justify-center gap-2 py-3 px-4 min-h-[44px] rounded-2xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 text-xs font-semibold cursor-pointer"
+                className="pressable flex items-center justify-center gap-2 py-3 px-4 min-h-[44px] rounded-full border border-[#E5E7EB] dark:border-[#2A2D35] bg-[#F2F3F5] hover:bg-[#E5E7EB] dark:bg-[#24272E] dark:hover:bg-[#2F333C] text-[#1A1B1E] dark:text-[#F4F5F7] text-xs font-semibold cursor-pointer"
               >
-                <ImageIcon className="w-4 h-4 text-zinc-500" />
+                <ImageIcon className="w-4 h-4 text-[#6B7280] dark:text-[#9CA3AF]" />
                 <span>Escolher da Galeria</span>
               </button>
             </div>
@@ -709,23 +709,23 @@ export const ReceiptScannerModal: React.FC<ReceiptScannerModalProps> = ({
         {/* STEP 2: Scanning in Progress */}
         {step === 'scanning' && (
           <div className="py-12 flex flex-col items-center justify-center text-center space-y-4">
-            <div className="w-16 h-16 rounded-2xl bg-[#F4E6DF] dark:bg-[#2B1F1B] text-[#A9442E] dark:text-[#E07A5F] flex items-center justify-center">
-              <Loader2 className="w-8 h-8 text-[#A9442E] dark:text-[#E07A5F] animate-spin" />
+            <div className="w-16 h-16 rounded-2xl bg-[#FAF2E4] dark:bg-[#231D16] text-[#8C5E22] dark:text-[#E2C8A0] flex items-center justify-center">
+              <Loader2 className="w-8 h-8 text-[#8C5E22] dark:text-[#E2C8A0] animate-spin" />
             </div>
             <div>
-              <h4 className="text-base font-bold text-zinc-900 dark:text-zinc-100">
+              <h4 className="text-base font-bold text-[#1A1B1E] dark:text-[#F4F5F7]">
                 {scanningMode === 'sefaz'
                   ? 'Consultando Receita Federal / SEFAZ...'
                   : 'Analisando sua Nota Fiscal...'}
               </h4>
-              <p className="text-xs text-zinc-500 max-w-sm mx-auto mt-1">
+              <p className="text-xs text-[#6B7280] dark:text-[#9CA3AF] max-w-sm mx-auto mt-1">
                 {scanningMode === 'sefaz'
                   ? 'Buscando estabelecimento, valor total, itens e categoria fiscal da NFC-e.'
                   : 'Extraindo estabelecimento, valor total, data de emissão e categoria da despesa.'}
               </p>
             </div>
             {selectedImagePreview && (
-              <div className="w-32 h-32 rounded-xl overflow-hidden border border-zinc-200 dark:border-zinc-700 shadow-xs opacity-60">
+              <div className="w-32 h-32 rounded-xl overflow-hidden border border-[#E5E7EB] dark:border-[#2A2D35] shadow-xs opacity-60">
                 <img
                   src={selectedImagePreview}
                   alt="Prévia da nota"
@@ -743,7 +743,7 @@ export const ReceiptScannerModal: React.FC<ReceiptScannerModalProps> = ({
 
             <div className="flex items-start gap-3.5">
               {selectedImagePreview && (
-                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border border-zinc-200 dark:border-zinc-700 shadow-xs shrink-0">
+                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border border-[#E5E7EB] dark:border-[#2A2D35] shadow-xs shrink-0">
                   <img
                     src={selectedImagePreview}
                     alt="Nota Fiscal"
@@ -753,7 +753,7 @@ export const ReceiptScannerModal: React.FC<ReceiptScannerModalProps> = ({
               )}
 
               <div className="flex-1 min-w-0">
-                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
+                <label className="block text-xs font-semibold text-[#1A1B1E] dark:text-[#F4F5F7] mb-1.5">
                   Estabelecimento / Loja *
                 </label>
                 <input
@@ -769,7 +769,7 @@ export const ReceiptScannerModal: React.FC<ReceiptScannerModalProps> = ({
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
+                <label className="block text-xs font-semibold text-[#1A1B1E] dark:text-[#F4F5F7] mb-1.5">
                   Valor Total Pago (R$) *
                 </label>
                 <input
@@ -780,12 +780,12 @@ export const ReceiptScannerModal: React.FC<ReceiptScannerModalProps> = ({
                   placeholder="0,00"
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
-                  className="lifeedy-field text-base font-mono tabular-nums font-bold text-rose-600 dark:text-rose-400"
+                  className="lifeedy-field text-base font-mono tabular-nums font-bold text-[#B93842] dark:text-[#E06A72]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
+                <label className="block text-xs font-semibold text-[#1A1B1E] dark:text-[#F4F5F7] mb-1.5">
                   Data da Compra *
                 </label>
                 <input
@@ -800,7 +800,7 @@ export const ReceiptScannerModal: React.FC<ReceiptScannerModalProps> = ({
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
+                <label className="block text-xs font-semibold text-[#1A1B1E] dark:text-[#F4F5F7] mb-1.5">
                   Categoria Sugerida
                 </label>
                 <select
@@ -817,7 +817,7 @@ export const ReceiptScannerModal: React.FC<ReceiptScannerModalProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
+                <label className="block text-xs font-semibold text-[#1A1B1E] dark:text-[#F4F5F7] mb-1.5">
                   Forma de Pagamento
                 </label>
                 <select
@@ -837,7 +837,7 @@ export const ReceiptScannerModal: React.FC<ReceiptScannerModalProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
+              <label className="block text-xs font-semibold text-[#1A1B1E] dark:text-[#F4F5F7] mb-1.5">
                 Itens e Dados Fiscais Identificados
               </label>
               <textarea
@@ -849,29 +849,29 @@ export const ReceiptScannerModal: React.FC<ReceiptScannerModalProps> = ({
               />
             </div>
 
-            <div className="rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-800/40 p-3 flex items-start gap-2.5">
+            <div className="rounded-xl border border-[#E5E7EB] dark:border-[#2A2D35] bg-[#F7F8FA] dark:bg-[#111215] p-3 flex items-start gap-2.5">
               <input
                 type="checkbox"
                 id="scannerIgnoreInBalanceCheckbox"
                 checked={ignoreInBalance}
                 onChange={(e) => setIgnoreInBalance(e.target.checked)}
-                className="w-4 h-4 mt-0.5 rounded accent-amber-600 cursor-pointer shrink-0"
+                className="w-4 h-4 mt-0.5 rounded accent-[#1A1B1E] dark:accent-[#F4F5F7] cursor-pointer shrink-0"
               />
               <label htmlFor="scannerIgnoreInBalanceCheckbox" className="cursor-pointer space-y-0.5">
-                <span className="block text-xs font-semibold text-zinc-800 dark:text-zinc-200">
+                <span className="block text-xs font-semibold text-[#1A1B1E] dark:text-[#F4F5F7]">
                   Apenas guardar nota (não somar nos gastos do mês)
                 </span>
-                <span className="block text-[11px] text-zinc-500 dark:text-zinc-400 leading-relaxed">
+                <span className="block text-[11px] text-[#6B7280] dark:text-[#9CA3AF] leading-relaxed">
                   Salva em Lançamentos para histórico e controle, sem contar nos totais do período.
                 </span>
               </label>
             </div>
 
-            <div className="pt-3 border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-between gap-2">
+            <div className="pt-3 border-t border-[#F3F4F6] dark:border-[#22252C] flex items-center justify-between gap-2">
               <button
                 type="button"
                 onClick={() => resetAll(scanSource === 'sefaz_qr' || scanSource === 'pix_qr' ? 'qr' : 'upload')}
-                className="pressable min-h-[44px] px-2 text-xs font-medium text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 cursor-pointer whitespace-nowrap"
+                className="pressable min-h-[44px] px-2 text-xs font-medium text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#1A1B1E] dark:hover:text-[#F4F5F7] cursor-pointer whitespace-nowrap"
               >
                 {scanSource === 'sefaz_qr' || scanSource === 'pix_qr' ? 'Ler outro QR' : 'Ler outra foto'}
               </button>
@@ -880,13 +880,13 @@ export const ReceiptScannerModal: React.FC<ReceiptScannerModalProps> = ({
                 <button
                   type="button"
                   onClick={handleClose}
-                  className="pressable min-h-[44px] px-4 py-2 rounded-xl text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
+                  className="pressable min-h-[44px] px-4 py-2 rounded-full text-xs font-medium text-[#6B7280] dark:text-[#9CA3AF] bg-[#F2F3F5] hover:bg-[#E5E7EB] dark:bg-[#24272E] dark:hover:bg-[#2F333C] cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
-                  className="pressable min-h-[44px] px-5 py-2 rounded-xl text-xs font-bold text-white dark:text-[#191513] bg-[#A9442E] hover:bg-[#8E3624] dark:bg-[#E07A5F] dark:hover:bg-[#C9674D] cursor-pointer flex items-center gap-1.5 whitespace-nowrap"
+                  className="pressable min-h-[44px] px-5 py-2 rounded-full text-xs font-bold text-white dark:text-[#111215] bg-[#1A1B1E] hover:bg-[#2C2E33] dark:bg-[#F4F5F7] dark:hover:bg-[#E5E7EB] cursor-pointer flex items-center gap-1.5 whitespace-nowrap"
                 >
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
                   <span>Confirmar e Lançar</span>

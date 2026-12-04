@@ -141,24 +141,15 @@ export const OnboardingView: React.FC = () => {
   const visibleCloudError = driveActionError || authError || driveError;
 
   return (
-    <div className="min-h-screen bg-[#FAF7F2] dark:bg-[#110E0D] text-[#1D1816] dark:text-[#F5EFE6] flex flex-col overflow-y-auto px-4 pt-[calc(max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px))+2rem)] pb-[calc(max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px))+var(--keyboard-inset,0px)+2rem)] transition-colors">
-      <div className="w-full max-w-lg mx-auto my-auto bg-white dark:bg-[#191513] border border-[#E5DEC9] dark:border-[#2C2522] rounded-3xl p-6 sm:p-8 space-y-6">
-        {/* Marca & Boas-vindas */}
-        <header className="space-y-3">
-          <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-xl border border-[#D8CFC0] dark:border-[#3A322D] bg-[#FAF7F2] dark:bg-[#231D1A] text-[#A9442E] dark:text-[#E07A5F] flex items-center justify-center font-display text-lg font-semibold leading-none">
-              L
-            </div>
-            <span className="font-display text-lg font-semibold tracking-tight text-[#1D1816] dark:text-[#F5EFE6]">
-              Livedia
-            </span>
-          </div>
-
-          <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#1D1816] dark:text-[#F5EFE6] text-balance">
+    <div className="min-h-screen bg-linear-to-b from-[#FBF6EE] via-[#F2E4CE] to-[#E2CBA8] dark:from-[#211B16] dark:via-[#171411] dark:to-[#111215] text-[#1A1B1E] dark:text-[#F4F5F7] flex flex-col overflow-y-auto px-4 pt-[calc(max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px))+2rem)] pb-[calc(max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px))+var(--keyboard-inset,0px)+2rem)] transition-colors">
+      <div className="w-full max-w-lg mx-auto my-auto bg-white/95 dark:bg-[#1A1C21]/95 backdrop-blur-md border border-[#EADBC3] dark:border-[#2A2D35] rounded-3xl p-6 sm:p-8 space-y-6 shadow-xl">
+        {/* Boas-vindas */}
+        <header className="space-y-2.5">
+          <h1 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-[#1A1B1E] dark:text-[#F4F5F7] text-balance">
             Seu espaço privado e offline
           </h1>
-          <p className="text-sm text-[#5C534E] dark:text-[#AFA69F] leading-relaxed">
-            Funciona offline no cofre do aparelho e permite conectar sua conta Google para restaurar ou guardar backup cifrado (.lifeedy) no Drive.
+          <p className="text-sm text-[#5F6368] dark:text-[#9CA3AF] leading-relaxed">
+            Funciona offline no cofre do aparelho e permite conectar sua conta Google para sincronizar o Google Agenda e restaurar ou guardar backup cifrado (.lifeedy) no Drive.
           </p>
         </header>
 
@@ -167,12 +158,12 @@ export const OnboardingView: React.FC = () => {
           <div className="space-y-2">
             <label
               htmlFor="onboarding-name"
-              className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300"
+              className="block text-xs font-semibold text-[#1A1B1E] dark:text-[#E2E4E9]"
             >
               Como gostaria de ser chamado? *
             </label>
             <div className="relative">
-              <User className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <User className="w-4 h-4 text-[#80868B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 id="onboarding-name"
                 type="text"
@@ -188,7 +179,7 @@ export const OnboardingView: React.FC = () => {
 
           {/* 2. Tema Visual */}
           <div className="space-y-2">
-            <span className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+            <span className="block text-xs font-semibold text-[#1A1B1E] dark:text-[#E2E4E9]">
               Tema visual
             </span>
             <div className="grid grid-cols-2 gap-3">
@@ -200,15 +191,15 @@ export const OnboardingView: React.FC = () => {
                 }}
                 className={`pressable min-h-[56px] p-3.5 rounded-2xl border flex items-center justify-between transition-colors cursor-pointer ${
                   theme === 'light'
-                    ? 'border-[#A9442E] dark:border-[#E07A5F] bg-[#F4E6DF]/70 dark:bg-[#2B1F1B]/70 text-[#A9442E] dark:text-[#E07A5F]'
-                    : 'border-[#E5DEC9] dark:border-[#2C2522] bg-[#FAF7F2] dark:bg-[#241E1B]/60 text-[#1D1816] dark:text-[#F5EFE6] hover:border-[#D8CFC0] dark:hover:border-[#3A322D]'
+                    ? 'border-[#1A1B1E] dark:border-[#F4F5F7] bg-[#1A1B1E] dark:bg-[#F4F5F7] text-white dark:text-[#111215]'
+                    : 'border-[#E5E7EB] dark:border-[#2A2D35] bg-[#F7F8FA] dark:bg-[#24272E] text-[#1A1B1E] dark:text-[#F4F5F7] hover:border-[#D1D5DB] dark:hover:border-[#3A3F4B]'
                 }`}
               >
                 <span className="flex items-center gap-2.5 text-sm font-semibold">
-                  <Sun className="w-4 h-4 text-[#B46914] dark:text-[#E0A148]" />
+                  <Sun className="w-4 h-4 text-[#E0A148]" />
                   Claro
                 </span>
-                {theme === 'light' && <Check className="w-4 h-4 text-[#A9442E] dark:text-[#E07A5F]" />}
+                {theme === 'light' && <Check className="w-4 h-4" />}
               </button>
 
               <button
@@ -219,15 +210,15 @@ export const OnboardingView: React.FC = () => {
                 }}
                 className={`pressable min-h-[56px] p-3.5 rounded-2xl border flex items-center justify-between transition-colors cursor-pointer ${
                   theme === 'dark'
-                    ? 'border-[#A9442E] dark:border-[#E07A5F] bg-[#F4E6DF]/70 dark:bg-[#2B1F1B]/70 text-[#A9442E] dark:text-[#E07A5F]'
-                    : 'border-[#E5DEC9] dark:border-[#2C2522] bg-[#FAF7F2] dark:bg-[#241E1B]/60 text-[#1D1816] dark:text-[#F5EFE6] hover:border-[#D8CFC0] dark:hover:border-[#3A322D]'
+                    ? 'border-[#1A1B1E] dark:border-[#F4F5F7] bg-[#1A1B1E] dark:bg-[#F4F5F7] text-white dark:text-[#111215]'
+                    : 'border-[#E5E7EB] dark:border-[#2A2D35] bg-[#F7F8FA] dark:bg-[#24272E] text-[#1A1B1E] dark:text-[#F4F5F7] hover:border-[#D1D5DB] dark:hover:border-[#3A3F4B]'
                 }`}
               >
                 <span className="flex items-center gap-2.5 text-sm font-semibold">
-                  <Moon className="w-4 h-4 text-[#A9442E] dark:text-[#E07A5F]" />
+                  <Moon className="w-4 h-4" />
                   Escuro
                 </span>
-                {theme === 'dark' && <Check className="w-4 h-4 text-[#A9442E] dark:text-[#E07A5F]" />}
+                {theme === 'dark' && <Check className="w-4 h-4" />}
               </button>
             </div>
           </div>
@@ -246,7 +237,7 @@ export const OnboardingView: React.FC = () => {
                 {isNativeApk && !hasServerUrl ? (
                   <div className="space-y-2 pt-1">
                     <p className="text-[11px] text-amber-700 dark:text-amber-300 leading-relaxed">
-                      No APK Android, informe a URL Web pública onde o Livedia foi publicado para abrir o login Google seguro pelo Chrome.
+                      No APK Android, informe a URL Web pública onde o servidor foi publicado para abrir o login Google seguro pelo Chrome.
                     </p>
                     <div className="flex gap-2">
                       <input
@@ -284,7 +275,7 @@ export const OnboardingView: React.FC = () => {
                             }
                           })();
                         }}
-                        className="pressable h-10 px-3.5 rounded-xl bg-[#A9442E] hover:bg-[#8E3624] dark:bg-[#E07A5F] dark:hover:bg-[#C9674D] disabled:opacity-40 text-white dark:text-[#191513] text-xs font-semibold cursor-pointer shrink-0 whitespace-nowrap"
+                        className="pressable h-10 px-4 rounded-full bg-[#1A1B1E] hover:bg-[#2D2F34] dark:bg-[#F4F5F7] dark:hover:bg-[#E2E4E9] disabled:opacity-40 text-white dark:text-[#111215] text-xs font-semibold cursor-pointer shrink-0 whitespace-nowrap"
                       >
                         {isTestingServerUrl ? 'Testando...' : 'Salvar URL'}
                       </button>
@@ -306,7 +297,7 @@ export const OnboardingView: React.FC = () => {
                           setDriveActionError(null);
                           setHasServerUrl(false);
                         }}
-                        className="text-[11px] font-semibold text-[#A9442E] dark:text-[#E07A5F] hover:underline cursor-pointer"
+                        className="text-[11px] font-semibold text-[#1A1B1E] dark:text-[#F4F5F7] hover:underline cursor-pointer"
                       >
                         Alterar URL Web configurada
                       </button>
@@ -327,7 +318,7 @@ export const OnboardingView: React.FC = () => {
                         className="w-10 h-10 rounded-full object-cover border border-zinc-200 dark:border-zinc-700 shrink-0"
                       />
                     ) : (
-                      <div className="w-10 h-10 rounded-full bg-[#F4E6DF] dark:bg-[#2B1F1B] text-[#A9442E] dark:text-[#E07A5F] flex items-center justify-center text-sm font-bold shrink-0">
+                      <div className="w-10 h-10 rounded-full bg-[#FAF2E4] dark:bg-[#231D16] text-[#1A1B1E] dark:text-[#F4F5F7] flex items-center justify-center text-sm font-bold shrink-0">
                         {(googleUser.displayName || googleUser.email || 'G').charAt(0).toUpperCase()}
                       </div>
                     )}
@@ -365,24 +356,24 @@ export const OnboardingView: React.FC = () => {
                     <GoogleSignInButton
                       onClick={() => void handleGoogleSignIn()}
                       loading={isAuthBusy}
-                      label="Reconectar Google Drive"
+                      label="Reconectar Google"
                       className="w-full"
                     />
                   </div>
                 ) : isCheckingDrive ? (
-                  <div className="pt-2.5 border-t border-[#E5DEC9]/80 dark:border-[#2C2522] flex items-center gap-2 text-xs text-[#5C534E] dark:text-[#AFA69F]">
-                    <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#A9442E] dark:text-[#E07A5F] shrink-0" />
+                  <div className="pt-2.5 border-t border-[#E5E7EB] dark:border-[#2A2D35] flex items-center gap-2 text-xs text-[#5F6368] dark:text-[#9CA3AF]">
+                    <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#1A1B1E] dark:text-[#F4F5F7] shrink-0" />
                     <span>Procurando backup .lifeedy no Google Drive...</span>
                   </div>
                 ) : driveBackupFile ? (
-                  <div className="pt-2.5 border-t border-[#E5DEC9]/80 dark:border-[#2C2522] space-y-2.5">
+                  <div className="pt-2.5 border-t border-[#E5E7EB] dark:border-[#2A2D35] space-y-2.5">
                     <div className="flex items-start gap-2.5">
-                      <Cloud className="w-4 h-4 text-[#A9442E] dark:text-[#E07A5F] shrink-0 mt-0.5" />
+                      <Cloud className="w-4 h-4 text-[#1A1B1E] dark:text-[#F4F5F7] shrink-0 mt-0.5" />
                       <div className="min-w-0">
-                        <span className="text-xs font-semibold text-[#1D1816] dark:text-[#F5EFE6] block">
+                        <span className="text-xs font-semibold text-[#1A1B1E] dark:text-[#F4F5F7] block">
                           Backup encontrado no Google Drive
                         </span>
-                        <span className="text-[11px] font-mono tabular-nums text-[#5C534E] dark:text-[#AFA69F] block truncate">
+                        <span className="text-[11px] font-mono tabular-nums text-[#5F6368] dark:text-[#9CA3AF] block truncate">
                           {driveBackupFile.name} ·{' '}
                           {new Date(driveBackupFile.modifiedTime).toLocaleDateString('pt-BR')} ·{' '}
                           {formatBytesLabel(driveBackupFile.size)}
@@ -394,7 +385,7 @@ export const OnboardingView: React.FC = () => {
                       type="button"
                       disabled={isDownloadingDrive}
                       onClick={() => void handleRestoreFromDrive()}
-                      className="pressable w-full min-h-[44px] px-4 rounded-xl border border-[#E5CBBF] dark:border-[#4A3229] bg-[#F4E6DF]/70 dark:bg-[#2B1F1B]/70 hover:bg-[#F4E6DF] dark:hover:bg-[#2B1F1B] text-[#A9442E] dark:text-[#E07A5F] text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-55"
+                      className="pressable w-full min-h-[44px] px-4 rounded-full border border-[#E5E7EB] dark:border-[#2A2D35] bg-[#F2F3F5] dark:bg-[#24272E] hover:bg-[#E5E7EB] dark:hover:bg-[#2E323B] text-[#1A1B1E] dark:text-[#F4F5F7] text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-55"
                     >
                       {isDownloadingDrive ? (
                         <>
@@ -440,19 +431,19 @@ export const OnboardingView: React.FC = () => {
               className="pressable w-full min-h-[56px] px-4 py-3 rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50/80 dark:bg-zinc-800/60 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-9 h-9 rounded-xl bg-[#F4E6DF] dark:bg-[#2B1F1B] text-[#A9442E] dark:text-[#E07A5F] flex items-center justify-center shrink-0">
+                <div className="w-9 h-9 rounded-xl bg-[#FAF2E4] dark:bg-[#231D16] text-[#8A5A19] dark:text-[#E0A148] flex items-center justify-center shrink-0">
                   <Upload className="w-4 h-4" />
                 </div>
                 <div className="min-w-0">
-                  <span className="text-xs font-semibold text-[#1D1816] dark:text-[#F5EFE6] block">
+                  <span className="text-xs font-semibold text-[#1A1B1E] dark:text-[#F4F5F7] block">
                     Restaurar arquivo salvo
                   </span>
-                  <span className="text-[11px] text-[#5C534E] dark:text-[#AFA69F] block truncate">
+                  <span className="text-[11px] text-[#5F6368] dark:text-[#9CA3AF] block truncate">
                     Aceita arquivo cifrado (.lifeedy) ou legado (.json)
                   </span>
                 </div>
               </div>
-              <span className="text-xs font-semibold text-[#A9442E] dark:text-[#E07A5F] shrink-0">
+              <span className="text-xs font-semibold text-[#1A1B1E] dark:text-[#F4F5F7] shrink-0">
                 Selecionar
               </span>
             </button>
@@ -476,7 +467,7 @@ export const OnboardingView: React.FC = () => {
           <button
             type="submit"
             disabled={!nameInput.trim()}
-            className="pressable w-full min-h-[48px] px-5 py-3 rounded-2xl bg-[#A9442E] hover:bg-[#8E3624] dark:bg-[#E07A5F] dark:hover:bg-[#C9674D] disabled:opacity-40 text-white dark:text-[#191513] text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            className="pressable w-full min-h-[48px] px-5 py-3 rounded-full bg-[#1A1B1E] hover:bg-[#2D2F34] dark:bg-[#F4F5F7] dark:hover:bg-[#E2E4E9] disabled:opacity-40 text-white dark:text-[#111215] text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
           >
             <span>Começar a usar</span>
             <ArrowRight className="w-4 h-4" />

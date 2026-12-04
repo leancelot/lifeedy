@@ -10,6 +10,7 @@ export interface TaskItem {
   completedAt?: string;
   subtasks: { id: string; title: string; completed: boolean }[];
   linkedEventId?: string;
+  images?: DraftImageAttachment[];
 }
 
 export type TransactionType = 'receita' | 'despesa';
@@ -67,6 +68,7 @@ export interface Transaction {
   installmentNumber?: number;
   installmentTotal?: number;
   totalPurchaseAmount?: number;
+  images?: DraftImageAttachment[];
 }
 
 export interface FinancialGoal {
@@ -151,11 +153,32 @@ export interface LocalCalendarEvent {
   calendarId?: string;
   calendarSummary?: string;
   eventCategory?: CalendarEventCategory;
-  source?: 'local' | 'ics_import' | 'brazil_holiday' | 'local_special';
+  source?: 'local' | 'ics_import' | 'brazil_holiday' | 'local_special' | 'google';
   editable?: boolean;
   recurringYearly?: boolean;
   specialDateId?: string;
   externalUid?: string;
+  googleCalendarId?: string;
+  googleEventId?: string;
+  googleRecurringEventId?: string;
+  htmlLink?: string;
+  images?: DraftImageAttachment[];
+}
+
+export interface GoogleCalendarMeta {
+  id: string;
+  summary: string;
+  backgroundColor?: string;
+  primary?: boolean;
+  accessRole?: 'freeBusyReader' | 'reader' | 'writer' | 'owner';
+}
+
+export interface GoogleCalendarCacheSnapshot {
+  calendars: GoogleCalendarMeta[];
+  selectedCalendarIds: string[];
+  defaultTargetCalendarId: string;
+  events: LocalCalendarEvent[];
+  lastSyncedAt: string | null;
 }
 
 export interface LocalSpecialDate {
@@ -274,6 +297,7 @@ export interface AppDataPayload {
   creditCards?: CreditCardAccount[];
   customCategories?: CustomFinanceCategory[];
   draftNotes: DraftNote[];
+  eventPhotos?: Record<string, DraftImageAttachment[]>;
   specialDates?: LocalSpecialDate[];
   pendingBankNotifications?: PendingBankNotification[];
   bankNotificationHistory?: BankNotificationHistoryEntry[];

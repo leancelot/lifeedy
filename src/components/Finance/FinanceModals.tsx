@@ -41,13 +41,13 @@ export const FinanceBudgetModal: React.FC<FinanceBudgetModalProps> = ({
         <div
           role="dialog"
           aria-modal="true"
-          className="w-full sm:max-w-md max-h-[90dvh] bg-[#FAF7F2] dark:bg-[#191513] border-t sm:border border-[#E5DEC9] dark:border-[#2C2522] rounded-t-3xl sm:rounded-3xl shadow-2xl keyboard-modal-sheet flex flex-col overflow-hidden animate-bottom-sheet"
+          className="w-full sm:max-w-md max-h-[90dvh] bg-white dark:bg-[#1A1C21] border-t sm:border border-[#E5E7EB] dark:border-[#2A2D35] rounded-t-3xl sm:rounded-3xl shadow-2xl keyboard-modal-sheet flex flex-col overflow-hidden animate-bottom-sheet"
         >
-          <div className="shrink-0 px-5 sm:px-7 pt-3 sm:pt-6 pb-4 border-b border-[#E5DEC9] dark:border-[#2C2522]">
-            <div className="sm:hidden w-10 h-1 rounded-full bg-[#D8CFC0] dark:bg-[#3A322D] mx-auto mb-3 shrink-0" />
+          <div className="shrink-0 px-5 sm:px-7 pt-3 sm:pt-6 pb-4 border-b border-[#F3F4F6] dark:border-[#22252C]">
+            <div className="sm:hidden w-10 h-1 rounded-full bg-[#D1D5DB] dark:bg-[#363A45] mx-auto mb-3 shrink-0" />
             <div className="flex items-center justify-between gap-2">
               <div>
-                <h3 className="font-display text-lg font-semibold text-[#1D1816] dark:text-[#F5EFE6]">
+                <h3 className="font-display text-lg font-semibold text-[#1A1B1E] dark:text-[#F4F5F7]">
                   Limites de Orçamento Mensal
                 </h3>
                 <button
@@ -56,7 +56,7 @@ export const FinanceBudgetModal: React.FC<FinanceBudgetModalProps> = ({
                     onClose();
                     onOpenCustomCategories();
                   }}
-                  className="text-[11px] font-semibold text-[#A9442E] dark:text-[#E07A5F] hover:underline cursor-pointer mt-0.5"
+                  className="text-[11px] font-semibold text-[#E05A47] dark:text-[#F08070] hover:underline cursor-pointer mt-0.5"
                 >
                   + Gerenciar categorias próprias
                 </button>
@@ -67,7 +67,7 @@ export const FinanceBudgetModal: React.FC<FinanceBudgetModalProps> = ({
                   hapticSelection();
                   onClose();
                 }}
-                className="pressable w-10 h-10 rounded-full text-[#8D827A] hover:text-[#1D1816] dark:hover:text-[#F5EFE6] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] flex items-center justify-center cursor-pointer"
+                className="pressable w-10 h-10 rounded-full text-[#9CA3AF] hover:text-[#1A1B1E] dark:hover:text-[#F4F5F7] hover:bg-[#F2F3F5] dark:hover:bg-[#24272E] flex items-center justify-center cursor-pointer"
                 aria-label="Fechar"
               >
                 <X className="w-5 h-5" />
@@ -82,11 +82,11 @@ export const FinanceBudgetModal: React.FC<FinanceBudgetModalProps> = ({
             <div className="space-y-3">
               {budgetCategories.map((cat) => (
                 <div key={cat} className="flex items-center justify-between gap-4">
-                  <span className="text-xs font-semibold text-[#1D1816] dark:text-[#F5EFE6] truncate">
+                  <span className="text-xs font-semibold text-[#1A1B1E] dark:text-[#F4F5F7] truncate">
                     {getCategoryLabel(cat)}
                   </span>
                   <div className="flex items-center gap-1.5 shrink-0">
-                    <span className="text-xs text-[#8D827A]">R$</span>
+                    <span className="text-xs text-[#9CA3AF]">R$</span>
                     <input
                       type="number"
                       step="0.01"
@@ -103,20 +103,20 @@ export const FinanceBudgetModal: React.FC<FinanceBudgetModalProps> = ({
               ))}
             </div>
 
-            <div className="mt-6 pt-4 border-t border-[#E5DEC9] dark:border-[#2C2522] flex justify-end gap-2">
+            <div className="mt-6 pt-4 border-t border-[#F3F4F6] dark:border-[#22252C] flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => {
                   hapticSelection();
                   onClose();
                 }}
-                className="pressable min-h-[44px] px-4 py-2 rounded-xl text-xs font-semibold text-[#5C534E] dark:text-[#AFA69F] bg-[#EFE9DF] hover:bg-[#E5DEC9] dark:bg-[#241E1B] dark:hover:bg-[#2C2522] cursor-pointer"
+                className="pressable min-h-[44px] px-4 py-2 rounded-full text-xs font-semibold text-[#6B7280] dark:text-[#9CA3AF] bg-[#F2F3F5] hover:bg-[#E5E7EB] dark:bg-[#24272E] dark:hover:bg-[#2F333C] cursor-pointer"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
-                className="pressable min-h-[44px] px-5 py-2 rounded-xl text-xs font-semibold text-white bg-[#A9442E] hover:bg-[#933824] dark:bg-[#E07A5F] dark:text-[#13100E] cursor-pointer"
+                className="pressable min-h-[44px] px-5 py-2 rounded-full text-xs font-semibold text-white bg-[#1A1B1E] hover:bg-[#2C2E33] dark:bg-[#F4F5F7] dark:hover:bg-[#E5E7EB] dark:text-[#111215] cursor-pointer"
               >
                 Salvar Limites
               </button>
@@ -173,12 +173,12 @@ export const FinanceGoalModal: React.FC<FinanceGoalModalProps> = ({
         <div
           role="dialog"
           aria-modal="true"
-          className="w-full sm:max-w-md max-h-[90dvh] bg-[#FAF7F2] dark:bg-[#191513] border-t sm:border border-[#E5DEC9] dark:border-[#2C2522] rounded-t-3xl sm:rounded-3xl shadow-2xl keyboard-modal-sheet flex flex-col overflow-hidden animate-bottom-sheet"
+          className="w-full sm:max-w-md max-h-[90dvh] bg-white dark:bg-[#1A1C21] border-t sm:border border-[#E5E7EB] dark:border-[#2A2D35] rounded-t-3xl sm:rounded-3xl shadow-2xl keyboard-modal-sheet flex flex-col overflow-hidden animate-bottom-sheet"
         >
-          <div className="shrink-0 px-5 sm:px-7 pt-3 sm:pt-6 pb-4 border-b border-[#E5DEC9] dark:border-[#2C2522]">
-            <div className="sm:hidden w-10 h-1 rounded-full bg-[#D8CFC0] dark:bg-[#3A322D] mx-auto mb-3 shrink-0" />
+          <div className="shrink-0 px-5 sm:px-7 pt-3 sm:pt-6 pb-4 border-b border-[#F3F4F6] dark:border-[#22252C]">
+            <div className="sm:hidden w-10 h-1 rounded-full bg-[#D1D5DB] dark:bg-[#363A45] mx-auto mb-3 shrink-0" />
             <div className="flex items-center justify-between gap-2">
-              <h3 className="font-display text-lg font-semibold text-[#1D1816] dark:text-[#F5EFE6]">
+              <h3 className="font-display text-lg font-semibold text-[#1A1B1E] dark:text-[#F4F5F7]">
                 {editingGoalId ? 'Editar Meta Financeira' : 'Nova Meta Financeira'}
               </h3>
               <button
@@ -187,7 +187,7 @@ export const FinanceGoalModal: React.FC<FinanceGoalModalProps> = ({
                   hapticSelection();
                   onClose();
                 }}
-                className="pressable w-10 h-10 rounded-full text-[#8D827A] hover:text-[#1D1816] dark:hover:text-[#F5EFE6] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] flex items-center justify-center cursor-pointer"
+                className="pressable w-10 h-10 rounded-full text-[#9CA3AF] hover:text-[#1A1B1E] dark:hover:text-[#F4F5F7] hover:bg-[#F2F3F5] dark:hover:bg-[#24272E] flex items-center justify-center cursor-pointer"
                 aria-label="Fechar"
               >
                 <X className="w-5 h-5" />
@@ -200,7 +200,7 @@ export const FinanceGoalModal: React.FC<FinanceGoalModalProps> = ({
             className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 sm:px-7 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom,0px))] sm:pb-7 space-y-4"
           >
             <div>
-              <label className="block text-xs font-semibold text-[#5C534E] dark:text-[#AFA69F] mb-1">
+              <label className="block text-xs font-semibold text-[#6B7280] dark:text-[#9CA3AF] mb-1">
                 Título da Meta *
               </label>
               <input
@@ -215,7 +215,7 @@ export const FinanceGoalModal: React.FC<FinanceGoalModalProps> = ({
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-[#5C534E] dark:text-[#AFA69F] mb-1">
+                <label className="block text-xs font-semibold text-[#6B7280] dark:text-[#9CA3AF] mb-1">
                   Valor Alvo (R$) *
                 </label>
                 <input
@@ -231,7 +231,7 @@ export const FinanceGoalModal: React.FC<FinanceGoalModalProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#5C534E] dark:text-[#AFA69F] mb-1">
+                <label className="block text-xs font-semibold text-[#6B7280] dark:text-[#9CA3AF] mb-1">
                   Já Guardado (R$)
                 </label>
                 <input
@@ -247,7 +247,7 @@ export const FinanceGoalModal: React.FC<FinanceGoalModalProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#5C534E] dark:text-[#AFA69F] mb-1">
+              <label className="block text-xs font-semibold text-[#6B7280] dark:text-[#9CA3AF] mb-1">
                 Data Alvo (opcional)
               </label>
               <input
@@ -258,20 +258,20 @@ export const FinanceGoalModal: React.FC<FinanceGoalModalProps> = ({
               />
             </div>
 
-            <div className="pt-3 flex justify-end gap-2 border-t border-[#E5DEC9] dark:border-[#2C2522]">
+            <div className="pt-3 flex justify-end gap-2 border-t border-[#F3F4F6] dark:border-[#22252C]">
               <button
                 type="button"
                 onClick={() => {
                   hapticSelection();
                   onClose();
                 }}
-                className="pressable min-h-[44px] px-4 py-2 rounded-xl text-xs font-semibold text-[#5C534E] dark:text-[#AFA69F] bg-[#EFE9DF] hover:bg-[#E5DEC9] dark:bg-[#241E1B] dark:hover:bg-[#2C2522] cursor-pointer"
+                className="pressable min-h-[44px] px-4 py-2 rounded-full text-xs font-semibold text-[#6B7280] dark:text-[#9CA3AF] bg-[#F2F3F5] hover:bg-[#E5E7EB] dark:bg-[#24272E] dark:hover:bg-[#2F333C] cursor-pointer"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
-                className="pressable min-h-[44px] px-5 py-2 rounded-xl text-xs font-semibold text-white bg-[#A9442E] hover:bg-[#933824] dark:bg-[#E07A5F] dark:text-[#13100E] cursor-pointer"
+                className="pressable min-h-[44px] px-5 py-2 rounded-full text-xs font-semibold text-white bg-[#1A1B1E] hover:bg-[#2C2E33] dark:bg-[#F4F5F7] dark:hover:bg-[#E5E7EB] dark:text-[#111215] cursor-pointer"
               >
                 Salvar Meta
               </button>
@@ -318,12 +318,12 @@ export const FinanceAddToGoalModal: React.FC<FinanceAddToGoalModalProps> = ({
         <div
           role="dialog"
           aria-modal="true"
-          className="w-full sm:max-w-sm max-h-[90dvh] bg-[#FAF7F2] dark:bg-[#191513] border-t sm:border border-[#E5DEC9] dark:border-[#2C2522] rounded-t-3xl sm:rounded-3xl shadow-2xl keyboard-modal-sheet flex flex-col overflow-hidden animate-bottom-sheet"
+          className="w-full sm:max-w-sm max-h-[90dvh] bg-white dark:bg-[#1A1C21] border-t sm:border border-[#E5E7EB] dark:border-[#2A2D35] rounded-t-3xl sm:rounded-3xl shadow-2xl keyboard-modal-sheet flex flex-col overflow-hidden animate-bottom-sheet"
         >
-          <div className="shrink-0 px-5 sm:px-6 pt-3 sm:pt-5 pb-3 border-b border-[#E5DEC9] dark:border-[#2C2522]">
-            <div className="sm:hidden w-10 h-1 rounded-full bg-[#D8CFC0] dark:bg-[#3A322D] mx-auto mb-3 shrink-0" />
+          <div className="shrink-0 px-5 sm:px-6 pt-3 sm:pt-5 pb-3 border-b border-[#F3F4F6] dark:border-[#22252C]">
+            <div className="sm:hidden w-10 h-1 rounded-full bg-[#D1D5DB] dark:bg-[#363A45] mx-auto mb-3 shrink-0" />
             <div className="flex items-center justify-between gap-2">
-              <h3 className="font-display text-base font-semibold text-[#1D1816] dark:text-[#F5EFE6] truncate pr-2">
+              <h3 className="font-display text-base font-semibold text-[#1A1B1E] dark:text-[#F4F5F7] truncate pr-2">
                 Adicionar à meta
               </h3>
               <button
@@ -332,7 +332,7 @@ export const FinanceAddToGoalModal: React.FC<FinanceAddToGoalModalProps> = ({
                   hapticSelection();
                   onClose();
                 }}
-                className="pressable w-10 h-10 rounded-full text-[#8D827A] hover:text-[#1D1816] dark:hover:text-[#F5EFE6] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] flex items-center justify-center cursor-pointer"
+                className="pressable w-10 h-10 rounded-full text-[#9CA3AF] hover:text-[#1A1B1E] dark:hover:text-[#F4F5F7] hover:bg-[#F2F3F5] dark:hover:bg-[#24272E] flex items-center justify-center cursor-pointer"
                 aria-label="Fechar"
               >
                 <X className="w-5 h-5" />
@@ -344,11 +344,11 @@ export const FinanceAddToGoalModal: React.FC<FinanceAddToGoalModalProps> = ({
             onSubmit={onSubmit}
             className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 sm:px-6 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom,0px))] sm:pb-6 space-y-4"
           >
-            <p className="text-xs text-[#5C534E] dark:text-[#AFA69F]">
-              Meta: <strong className="text-[#1D1816] dark:text-[#F5EFE6]">{addingToGoal.title}</strong>
+            <p className="text-xs text-[#6B7280] dark:text-[#9CA3AF]">
+              Meta: <strong className="text-[#1A1B1E] dark:text-[#F4F5F7]">{addingToGoal.title}</strong>
             </p>
             <div>
-              <label className="block text-xs font-semibold text-[#5C534E] dark:text-[#AFA69F] mb-1">
+              <label className="block text-xs font-semibold text-[#6B7280] dark:text-[#9CA3AF] mb-1">
                 Valor a adicionar (R$) *
               </label>
               <input
@@ -364,8 +364,8 @@ export const FinanceAddToGoalModal: React.FC<FinanceAddToGoalModalProps> = ({
               />
             </div>
 
-            <label className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl bg-[#FFFFFF] dark:bg-[#13100E] border border-[#E5DEC9] dark:border-[#2C2522] cursor-pointer">
-              <span className="text-xs font-medium text-[#1D1816] dark:text-[#F5EFE6]">
+            <label className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl bg-[#F7F8FA] dark:bg-[#111215] border border-[#E5E7EB] dark:border-[#2A2D35] cursor-pointer">
+              <span className="text-xs font-medium text-[#1A1B1E] dark:text-[#F4F5F7]">
                 Registrar também como saída (Investimentos)
               </span>
               <input
@@ -373,24 +373,24 @@ export const FinanceAddToGoalModal: React.FC<FinanceAddToGoalModalProps> = ({
                 role="switch"
                 checked={recordTransaction}
                 onChange={(e) => setRecordTransaction(e.target.checked)}
-                className="w-4 h-4 rounded accent-[#A9442E] cursor-pointer shrink-0"
+                className="w-4 h-4 rounded accent-[#1A1B1E] dark:accent-[#F4F5F7] cursor-pointer shrink-0"
               />
             </label>
 
-            <div className="flex justify-end gap-2 pt-2 border-t border-[#E5DEC9] dark:border-[#2C2522]">
+            <div className="flex justify-end gap-2 pt-2 border-t border-[#F3F4F6] dark:border-[#22252C]">
               <button
                 type="button"
                 onClick={() => {
                   hapticSelection();
                   onClose();
                 }}
-                className="pressable min-h-[44px] px-4 py-2 rounded-xl text-xs font-semibold text-[#5C534E] dark:text-[#AFA69F] bg-[#EFE9DF] hover:bg-[#E5DEC9] dark:bg-[#241E1B] dark:hover:bg-[#2C2522] cursor-pointer"
+                className="pressable min-h-[44px] px-4 py-2 rounded-full text-xs font-semibold text-[#6B7280] dark:text-[#9CA3AF] bg-[#F2F3F5] hover:bg-[#E5E7EB] dark:bg-[#24272E] dark:hover:bg-[#2F333C] cursor-pointer"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
-                className="pressable min-h-[44px] px-5 py-2 rounded-xl text-xs font-semibold text-white bg-[#A9442E] hover:bg-[#933824] dark:bg-[#E07A5F] dark:text-[#13100E] cursor-pointer"
+                className="pressable min-h-[44px] px-5 py-2 rounded-full text-xs font-semibold text-white bg-[#1A1B1E] hover:bg-[#2C2E33] dark:bg-[#F4F5F7] dark:hover:bg-[#E5E7EB] dark:text-[#111215] cursor-pointer"
               >
                 Adicionar
               </button>

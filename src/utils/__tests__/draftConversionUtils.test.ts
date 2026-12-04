@@ -90,6 +90,6 @@ describe('draftConversionUtils', () => {
     expect(normalizeDraftColor('sage')).toBe('sage');
     expect(normalizeDraftColor('unknown')).toBe('default');
     expect(getDraftColorMeta('amber').id).toBe('amber');
-    expect(getDraftColorMeta(undefined, true).cardClass).toContain('#F8EFE2');
+    expect(getDraftColorMeta(undefined, true).cardClass).toContain('#FAF2E4');
   });
 });

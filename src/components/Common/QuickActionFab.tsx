@@ -23,10 +23,10 @@ export const QuickActionFab: React.FC<QuickActionFabProps> = ({
         title="Novo registro (+)"
         aria-label="Novo registro"
         aria-expanded={isOpen}
-        className={`pressable w-14 h-14 rounded-2xl flex items-center justify-center shadow-xl transition-transform duration-150 cursor-pointer ${
+        className={`pressable w-14 h-14 rounded-full flex items-center justify-center shadow-xl transition-transform duration-150 cursor-pointer ${
           isOpen
-            ? 'bg-[#1D1816] dark:bg-[#F5EFE6] text-[#FAF7F2] dark:text-[#13100E] rotate-45 scale-95'
-            : 'bg-[#A9442E] hover:bg-[#933824] dark:bg-[#E07A5F] dark:hover:bg-[#E88B72] text-white dark:text-[#13100E] shadow-black/20 hover:scale-105'
+            ? 'bg-[#E05A47] text-white rotate-45 scale-95'
+            : 'bg-[#1A1B1E] hover:bg-[#2D2F34] dark:bg-[#F4F5F7] dark:hover:bg-[#E2E4E9] text-white dark:text-[#111215] shadow-black/20 hover:scale-105'
         }`}
       >
         <Plus className="w-7 h-7 stroke-[2.5]" />

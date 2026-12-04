@@ -47,6 +47,7 @@ import {
   BudgetLimit,
   CreditCardAccount,
   CustomFinanceCategory,
+  DraftImageAttachment,
   DraftNote,
   FinancialGoal,
   LocalCalendarEvent,
@@ -83,11 +84,13 @@ import { useConnectivityStatus } from './hooks/useConnectivityStatus';
 import { useDraftsActions } from './hooks/useDraftsActions';
 import { useFinanceActions } from './hooks/useFinanceActions';
 import { useGoogleDriveBackup } from './hooks/useGoogleDriveBackup';
+import { useGoogleCalendar } from './hooks/useGoogleCalendar';
 import { useLocalCalendarActions } from './hooks/useLocalCalendarActions';
 import { useNotificationsEngine } from './hooks/useNotificationsEngine';
 import { useTasksActions } from './hooks/useTasksActions';
 import { useThemePreference } from './hooks/useThemePreference';
 import { useUndoToast } from './hooks/useUndoToast';
+import { mergeAndDeduplicateCalendarEvents } from '../services/brazilianHolidaysService';
 
 export type { AppUpdateDownloadState } from './hooks/useAppUpdater';
 export type { CalendarEventPayload, IcsImportSummary } from './hooks/useLocalCalendarActions';
@@ -144,6 +147,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   );
   const [draftNotes, setDraftNotes] = useState<DraftNote[]>(
     () => initialPayload.draftNotes || []
+  );
+  const [eventPhotos, setEventPhotos] = useState<Record<string, DraftImageAttachment[]>>(
+    () => initialPayload.eventPhotos || {}
   );
   const [specialDates, setSpecialDates] = useState<LocalSpecialDate[]>(
     () => initialPayload.specialDates || []
@@ -246,18 +252,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     onDataChanged: NO_OP,
   });
 
-  const notificationsEngine = useNotificationsEngine({
-    tasks,
-    calendarEvents: calendarActions.calendarEvents,
-    transactions,
-    budgetLimits,
-    enableBudgetAlerts: enabledModules.budgetsAndGoals,
-    refreshAndroidPermissions,
-  });
-
+  const syncNotificationPermRef = useRef<(perm: NotificationPermission) => void>(NO_OP);
   const updater = useAppUpdater({
     refreshAndroidPermissions,
-    onSyncNativeNotificationPerm: notificationsEngine.setNotificationPermission,
+    onSyncNativeNotificationPerm: (perm) => syncNotificationPermRef.current(perm),
   });
   checkUpdatesRef.current = updater.checkForUpdatesNow;
 
@@ -279,6 +277,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       creditCards,
       customCategories,
       draftNotes,
+      ...(Object.keys(eventPhotos).length > 0 ? { eventPhotos } : {}),
       specialDates,
       pendingBankNotifications: bankQueue.pendingBankNotifications,
       bankNotificationHistory: bankQueue.bankNotificationHistory,
@@ -296,6 +295,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       customCategories,
       draftNotes,
       enabledModules,
+      eventPhotos,
       financialGoals,
       localEvents,
       onboardingCompleted,
@@ -316,6 +316,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (sanitized.creditCards) setCreditCards(sanitized.creditCards);
       if (sanitized.customCategories) setCustomCategories(sanitized.customCategories);
       if (sanitized.draftNotes) setDraftNotes(sanitized.draftNotes);
+      if (sanitized.eventPhotos) setEventPhotos(sanitized.eventPhotos);
       if (sanitized.specialDates) setSpecialDates(sanitized.specialDates);
       if (sanitized.enabledModules) {
         setEnabledModules(normalizeEnabledModules(sanitized.enabledModules));
@@ -359,31 +360,94 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [bankQueue]
   );
 
-  const { vaultStatus, contentChecksum, clearAllLocalPersistence } = useAppPersistence({
-    buildCurrentPayload,
-    applySanitizedPayload,
-    tasks,
-    calendarEvents: calendarActions.calendarEvents,
-    transactions,
-    hideValues: financeActions.hideValues,
-    financeLockEnabled: financeActions.financeLockEnabled,
-    onboardingCompleted,
-  });
-
   const handleDriveBackupSynced = useCallback((syncedIso: string) => {
     const recordedIso = recordPortableBackupTimestamp(new Date(syncedIso).getTime());
     setLastPortableBackupAt(recordedIso);
     setBackupReminderSnoozedUntil(null);
   }, []);
 
+  const contentChecksumRef = useRef<string>('');
   const googleDrive = useGoogleDriveBackup({
     buildCurrentPayload,
     appVersion: updater.installedAppVersion,
-    contentChecksum,
+    contentChecksum: contentChecksumRef.current,
     onboardingCompleted,
     isOnline: connectivity.isOnline,
     onBackupSynced: handleDriveBackupSynced,
   });
+
+  const googleCalendar = useGoogleCalendar({
+    googleUser: googleDrive.googleDriveState.googleUser,
+    hasActiveGoogleSession: googleDrive.googleDriveState.hasActiveDriveSession,
+    isOnline: connectivity.isOnline,
+    confirmDestructiveAction,
+    showUndoToast,
+  });
+
+  const updateEventImages = useCallback(
+    (targetEvent: LocalCalendarEvent, images: DraftImageAttachment[]) => {
+      const cleaned = images.length > 0 ? images : undefined;
+      if (targetEvent.source === 'local' || targetEvent.source === 'ics_import') {
+        setLocalEvents((prev) =>
+          prev.map((ev) => (ev.id === targetEvent.id ? { ...ev, images: cleaned } : ev))
+        );
+        setEventPhotos((prev) => {
+          if (!prev[targetEvent.id]) return prev;
+          const next = { ...prev };
+          delete next[targetEvent.id];
+          return next;
+        });
+        return;
+      }
+
+      setEventPhotos((prev) => {
+        if (!cleaned) {
+          if (!prev[targetEvent.id]) return prev;
+          const next = { ...prev };
+          delete next[targetEvent.id];
+          return next;
+        }
+        return { ...prev, [targetEvent.id]: cleaned };
+      });
+    },
+    []
+  );
+
+  const mergedCalendarEvents = useMemo(() => {
+    const merged = mergeAndDeduplicateCalendarEvents(
+      calendarActions.calendarEvents,
+      googleCalendar.googleCalendarEvents
+    );
+    if (Object.keys(eventPhotos).length === 0) return merged;
+    return merged.map((ev) => {
+      const mapped = eventPhotos[ev.id];
+      if (!mapped || mapped.length === 0) return ev;
+      if (ev.images && ev.images.length > 0) return ev;
+      return { ...ev, images: mapped };
+    });
+  }, [calendarActions.calendarEvents, eventPhotos, googleCalendar.googleCalendarEvents]);
+
+  const notificationsEngine = useNotificationsEngine({
+    tasks,
+    calendarEvents: mergedCalendarEvents,
+    transactions,
+    budgetLimits,
+    enableBudgetAlerts: enabledModules.budgetsAndGoals,
+    refreshAndroidPermissions,
+  });
+  syncNotificationPermRef.current = notificationsEngine.setNotificationPermission;
+
+  const { vaultStatus, contentChecksum, clearAllLocalPersistence } = useAppPersistence({
+    buildCurrentPayload,
+    applySanitizedPayload,
+    tasks,
+    calendarEvents: mergedCalendarEvents,
+    transactions,
+    hideValues: financeActions.hideValues,
+    financeLockEnabled: financeActions.financeLockEnabled,
+    onboardingCompleted,
+  });
+  contentChecksumRef.current = contentChecksum ?? '';
 
   const setUserName = useCallback((name: string) => {
     setUserNameState(name.trim());
@@ -427,6 +491,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setCreditCards([]);
     setCustomCategories([]);
     setDraftNotes([]);
+    setEventPhotos({});
     setSpecialDates([]);
     setEnabledModules({ ...DEFAULT_ENABLED_MODULES });
     bankQueue.setPendingBankNotifications([]);
@@ -443,6 +508,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setBackupReminderSnoozedUntil(null);
     lastAutoSyncedChecksumRef.current = null;
     googleDrive.resetLocalDriveSyncState();
+    googleCalendar.resetGoogleCalendarCache();
     void clearNativeVaultBackup();
     void clearNativeAutoBackupFolder(false);
     setAutoBackupStatus((prev) => ({
@@ -455,7 +521,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       lastError: null,
     }));
     hapticWarning();
-  }, [bankQueue, clearAllLocalPersistence, clearUndoToast, googleDrive, notificationsEngine]);
+  }, [
+    bankQueue,
+    clearAllLocalPersistence,
+    clearUndoToast,
+    googleCalendar,
+    googleDrive,
+    notificationsEngine,
+  ]);
+
+  const signOutGoogleAccountAndClearCalendar = useCallback(async () => {
+    await googleDrive.signOutGoogleAccount();
+    googleCalendar.resetGoogleCalendarCache();
+  }, [googleCalendar, googleDrive]);
 
   const refreshAutoBackupStatus = useCallback(async () => {
     if (!isAndroidNativeHealthSupported()) return;
@@ -742,7 +820,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return {
       format: 'invalid',
       exportedAt: null,
-      error: 'Formato não reconhecido. Selecione um arquivo .lifeedy ou .json do Lifeedy.',
+      error: 'Formato não reconhecido. Selecione um arquivo de backup (.lifeedy ou .json).',
     };
   }, []);
 
@@ -784,7 +862,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
       return {
         ok: false,
-        error: 'Arquivo inválido. Selecione um backup .lifeedy ou .json do Lifeedy.',
+        error: 'Arquivo inválido. Selecione um backup válido (.lifeedy ou .json).',
       };
     },
     [applySanitizedPayload]
@@ -865,7 +943,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       vaultStatus,
       googleDriveState: googleDrive.googleDriveState,
       signInWithGoogleAccount: googleDrive.signInWithGoogleAccount,
-      signOutGoogleAccount: googleDrive.signOutGoogleAccount,
+      signOutGoogleAccount: signOutGoogleAccountAndClearCalendar,
       refreshDriveBackupFile: googleDrive.refreshDriveBackupFile,
       setDriveSessionPassphrase: googleDrive.setDriveSessionPassphrase,
       enableDriveAutoSync: googleDrive.enableDriveAutoSync,
@@ -899,7 +977,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       googleDrive.saveBackupToDriveNow,
       googleDrive.setDriveSessionPassphrase,
       googleDrive.signInWithGoogleAccount,
-      googleDrive.signOutGoogleAccount,
+      signOutGoogleAccountAndClearCalendar,
       importBackupFromText,
       importBackupJson,
       inspectBackupBeforeImport,
@@ -1019,8 +1097,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       tasks,
       localEvents: calendarActions.localEvents,
       specialDates,
-      calendarEvents: calendarActions.calendarEvents,
+      calendarEvents: mergedCalendarEvents,
       draftNotes,
+      googleCalendarState: googleCalendar.googleCalendarState,
+      syncGoogleCalendarNow: googleCalendar.syncGoogleCalendarNow,
+      toggleSelectedCalendar: googleCalendar.toggleSelectedCalendar,
+      setDefaultTargetCalendar: googleCalendar.setDefaultTargetCalendar,
+      createGoogleEvent: googleCalendar.createGoogleEvent,
+      updateGoogleEvent: googleCalendar.updateGoogleEvent,
+      removeGoogleEvent: googleCalendar.removeGoogleEvent,
       ...tasksActions,
       ...draftsActions,
       addSpecialDate: calendarActions.addSpecialDate,
@@ -1028,6 +1113,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       createTaskFromCalendarEvent: calendarActions.createTaskFromCalendarEvent,
       addLocalEvent: calendarActions.addLocalEvent,
       updateLocalEvent: calendarActions.updateLocalEvent,
+      updateEventImages,
       removeLocalEvent: calendarActions.removeLocalEvent,
       scheduleTaskInCalendar: calendarActions.scheduleTaskInCalendar,
       importIcsCalendar: calendarActions.importIcsCalendar,
@@ -1044,7 +1130,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [
       calendarActions.addLocalEvent,
       calendarActions.addSpecialDate,
-      calendarActions.calendarEvents,
       calendarActions.createTaskFromCalendarEvent,
       calendarActions.deleteSpecialDate,
       calendarActions.exportAgendaIcs,
@@ -1055,6 +1140,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       calendarActions.updateLocalEvent,
       draftNotes,
       draftsActions,
+      googleCalendar.createGoogleEvent,
+      googleCalendar.googleCalendarState,
+      googleCalendar.removeGoogleEvent,
+      googleCalendar.setDefaultTargetCalendar,
+      googleCalendar.syncGoogleCalendarNow,
+      googleCalendar.toggleSelectedCalendar,
+      googleCalendar.updateGoogleEvent,
+      mergedCalendarEvents,
       notificationsEngine.clearAllNotifications,
       notificationsEngine.consumeNotificationTarget,
       notificationsEngine.dismissNotification,
@@ -1066,6 +1159,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       specialDates,
       tasks,
       tasksActions,
+      updateEventImages,
     ]
   );
 

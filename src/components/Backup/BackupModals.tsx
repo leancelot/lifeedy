@@ -289,7 +289,7 @@ export const EncryptedBackupExportModal: React.FC<EncryptedBackupExportModalProp
         </button>
 
         <div className="flex items-start gap-3 pr-10">
-          <div className="w-10 h-10 rounded-2xl bg-[#F4E6DF] dark:bg-[#2B1F1B] text-[#A9442E] dark:text-[#E07A5F] flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-2xl bg-[#FAF2E4] dark:bg-[#231D16] text-[#8C5E22] dark:text-[#E2C8A0] border border-[#E9D9BE] dark:border-[#4A3B26] flex items-center justify-center shrink-0">
             <FileKey2 className="w-5 h-5" />
           </div>
           <div>
@@ -386,7 +386,7 @@ export const EncryptedBackupExportModal: React.FC<EncryptedBackupExportModalProp
             <button
               type="submit"
               disabled={isExporting || password.trim().length < 4}
-              className="pressable min-h-[44px] px-5 rounded-xl bg-[#A9442E] hover:bg-[#8E3624] dark:bg-[#E07A5F] dark:hover:bg-[#C9674D] text-white dark:text-[#191513] text-xs font-semibold inline-flex items-center gap-2 disabled:opacity-50 cursor-pointer"
+              className="pressable min-h-[44px] px-5 rounded-full bg-[#1A1B1E] hover:bg-[#2C2E33] dark:bg-[#F4F5F7] dark:hover:bg-[#E5E7EB] text-white dark:text-[#111215] text-xs font-semibold inline-flex items-center gap-2 disabled:opacity-50 cursor-pointer"
             >
               {isExporting ? (
                 <>
@@ -490,7 +490,7 @@ export const BackupImportModal: React.FC<BackupImportModalProps> = ({
         </button>
 
         <div className="flex items-start gap-3 pr-10">
-          <div className="w-10 h-10 rounded-2xl bg-[#F4E6DF] dark:bg-[#2B1F1B] text-[#A9442E] dark:text-[#E07A5F] flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-2xl bg-[#FAF2E4] dark:bg-[#231D16] text-[#8C5E22] dark:text-[#E2C8A0] border border-[#E9D9BE] dark:border-[#4A3B26] flex items-center justify-center shrink-0">
             <Upload className="w-5 h-5" />
           </div>
           <div className="min-w-0">
@@ -587,7 +587,7 @@ export const BackupImportModal: React.FC<BackupImportModalProps> = ({
               <button
                 type="submit"
                 disabled={isImporting || (inspection.format === 'encrypted' && !password.trim())}
-                className="pressable min-h-[44px] px-5 rounded-xl bg-[#A9442E] hover:bg-[#8E3624] dark:bg-[#E07A5F] dark:hover:bg-[#C9674D] text-white dark:text-[#191513] text-xs font-semibold inline-flex items-center gap-2 disabled:opacity-50 cursor-pointer"
+                className="pressable min-h-[44px] px-5 rounded-full bg-[#1A1B1E] hover:bg-[#2C2E33] dark:bg-[#F4F5F7] dark:hover:bg-[#E5E7EB] text-white dark:text-[#111215] text-xs font-semibold inline-flex items-center gap-2 disabled:opacity-50 cursor-pointer"
               >
                 {isImporting ? (
                   <>
@@ -911,7 +911,7 @@ export const IncomingFileCoordinator: React.FC<IncomingFileCoordinatorProps> = (
             </button>
 
             <div className="flex items-start gap-3 pr-10">
-              <div className="w-10 h-10 rounded-2xl bg-[#F4E6DF] dark:bg-[#2B1F1B] text-[#A9442E] dark:text-[#E07A5F] flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-2xl bg-[#FCF2F1] dark:bg-[#2A1A18] text-[#E05A47] dark:text-[#F08070] flex items-center justify-center shrink-0">
                 <CalendarPlus className="w-5 h-5" />
               </div>
               <div className="min-w-0">
@@ -946,7 +946,7 @@ export const IncomingFileCoordinator: React.FC<IncomingFileCoordinatorProps> = (
                 <button
                   type="button"
                   onClick={handleConfirmIcsImport}
-                  className="pressable min-h-[44px] px-5 rounded-xl bg-[#A9442E] hover:bg-[#8E3624] dark:bg-[#E07A5F] dark:hover:bg-[#C9674D] text-white dark:text-[#191513] text-xs font-semibold inline-flex items-center gap-2 cursor-pointer"
+                  className="pressable min-h-[44px] px-5 rounded-full bg-[#1A1B1E] hover:bg-[#2C2E33] dark:bg-[#F4F5F7] dark:hover:bg-[#E5E7EB] text-white dark:text-[#111215] text-xs font-semibold inline-flex items-center gap-2 cursor-pointer"
                 >
                   <CalendarPlus className="w-4 h-4" />
                   <span>Importar na Agenda</span>
@@ -979,7 +979,7 @@ export const IncomingFileCoordinator: React.FC<IncomingFileCoordinatorProps> = (
             </button>
 
             <div className="flex items-start gap-3 pr-10">
-              <div className="w-10 h-10 rounded-2xl bg-[#F4E6DF] dark:bg-[#2B1F1B] text-[#A9442E] dark:text-[#E07A5F] flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-2xl bg-[#FAF2E4] dark:bg-[#231D16] text-[#8C5E22] dark:text-[#E2C8A0] border border-[#E9D9BE] dark:border-[#4A3B26] flex items-center justify-center shrink-0">
                 <Receipt className="w-5 h-5" />
               </div>
               <div className="min-w-0">
@@ -1011,7 +1011,7 @@ export const IncomingFileCoordinator: React.FC<IncomingFileCoordinatorProps> = (
               <button
                 type="button"
                 onClick={handleOpenSharedReceipt}
-                className="pressable min-h-[44px] px-5 rounded-xl bg-[#A9442E] hover:bg-[#8E3624] dark:bg-[#E07A5F] dark:hover:bg-[#C9674D] text-white dark:text-[#191513] text-xs font-semibold inline-flex items-center gap-2 cursor-pointer"
+                className="pressable min-h-[44px] px-5 rounded-full bg-[#1A1B1E] hover:bg-[#2C2E33] dark:bg-[#F4F5F7] dark:hover:bg-[#E5E7EB] text-white dark:text-[#111215] text-xs font-semibold inline-flex items-center gap-2 cursor-pointer"
               >
                 <Receipt className="w-4 h-4" />
                 <span>Escanear em Finanças</span>
@@ -1043,12 +1043,12 @@ export const IncomingFileCoordinator: React.FC<IncomingFileCoordinatorProps> = (
             </button>
 
             <div className="flex items-start gap-3 pr-10">
-              <div className="w-10 h-10 rounded-2xl bg-[#F4E6DF] dark:bg-[#2B1F1B] text-[#A9442E] dark:text-[#E07A5F] flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-2xl bg-[#FAF2E4] dark:bg-[#231D16] text-[#8C5E22] dark:text-[#E2C8A0] border border-[#E9D9BE] dark:border-[#4A3B26] flex items-center justify-center shrink-0">
                 <FileText className="w-5 h-5" />
               </div>
               <div className="min-w-0">
-                <h3 className="font-display text-base sm:text-lg font-semibold text-[#1D1816] dark:text-[#F5EFE6]">
-                  Texto Recebido no Livedia
+                <h3 className="font-display text-base sm:text-lg font-semibold text-[#1A1B1E] dark:text-[#F4F5F7]">
+                  Texto Recebido
                 </h3>
                 <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
                   Escolha salvar como rascunho rápido ou enviar para Finanças.
@@ -1090,7 +1090,7 @@ export const IncomingFileCoordinator: React.FC<IncomingFileCoordinatorProps> = (
                 <button
                   type="button"
                   onClick={handleSendSharedTextToFinance}
-                  className="pressable min-h-[44px] px-4 rounded-xl bg-[#A9442E] hover:bg-[#8E3624] dark:bg-[#E07A5F] dark:hover:bg-[#C9674D] text-white dark:text-[#191513] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                  className="pressable min-h-[44px] px-4 rounded-full bg-[#1A1B1E] hover:bg-[#2C2E33] dark:bg-[#F4F5F7] dark:hover:bg-[#E5E7EB] text-white dark:text-[#111215] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <Wallet className="w-3.5 h-3.5" />
                   <span>Enviar p/ Finanças</span>
@@ -1120,7 +1120,7 @@ export const IncomingFileCoordinator: React.FC<IncomingFileCoordinatorProps> = (
                   Arquivo não reconhecido
                 </h3>
                 <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1 leading-relaxed break-words">
-                  O arquivo <strong>{unsupportedFileName}</strong> não é um backup válido do Livedia (.lifeedy ou .json), calendário (.ics), imagem de cupom ou texto.
+                  O arquivo <strong>{unsupportedFileName}</strong> não é um backup válido (.lifeedy ou .json), calendário (.ics), imagem de cupom ou texto.
                 </p>
               </div>
             </div>

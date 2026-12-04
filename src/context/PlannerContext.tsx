@@ -2,12 +2,14 @@ import { createContext, useContext } from 'react';
 import { NotificationNavigationTarget } from '../services/notificationService';
 import {
   AppNotification,
+  DraftImageAttachment,
   DraftNote,
   LocalCalendarEvent,
   LocalSpecialDate,
   TaskItem,
 } from '../types';
 import { CalendarEventPayload, IcsImportSummary } from './hooks/useLocalCalendarActions';
+import type { GoogleCalendarHookState } from './hooks/useGoogleCalendar';
 
 export interface PlannerContextType {
   tasks: TaskItem[];
@@ -15,6 +17,26 @@ export interface PlannerContextType {
   specialDates: LocalSpecialDate[];
   calendarEvents: LocalCalendarEvent[];
   draftNotes: DraftNote[];
+
+  googleCalendarState: GoogleCalendarHookState;
+  syncGoogleCalendarNow: (options?: {
+    tokenOverride?: string | null;
+    calendarIdsOverride?: string[];
+    timeMin?: Date;
+    timeMax?: Date;
+  }) => Promise<{ ok: boolean; count?: number; error?: string }>;
+  toggleSelectedCalendar: (calendarId: string) => void;
+  setDefaultTargetCalendar: (calendarId: string) => void;
+  createGoogleEvent: (
+    payload: CalendarEventPayload,
+    calendarIdOverride?: string
+  ) => Promise<{ ok: boolean; event?: LocalCalendarEvent; error?: string }>;
+  updateGoogleEvent: (
+    targetEvent: LocalCalendarEvent,
+    payload: CalendarEventPayload,
+    onCompleted?: (updated: LocalCalendarEvent) => void
+  ) => void;
+  removeGoogleEvent: (targetEvent: LocalCalendarEvent, onCompleted?: () => void) => void;
 
   addTask: (task: Omit<TaskItem, 'id'>) => void;
   updateTask: (id: string, updates: Partial<TaskItem>) => void;
@@ -36,6 +58,7 @@ export interface PlannerContextType {
   createTaskFromCalendarEvent: (event: LocalCalendarEvent) => void;
   addLocalEvent: (event: CalendarEventPayload) => LocalCalendarEvent;
   updateLocalEvent: (eventId: string, event: CalendarEventPayload) => void;
+  updateEventImages: (event: LocalCalendarEvent, images: DraftImageAttachment[]) => void;
   removeLocalEvent: (eventId: string) => void;
   scheduleTaskInCalendar: (task: TaskItem, startHour?: string) => boolean;
   importIcsCalendar: (rawIcs: string) => IcsImportSummary;

@@ -370,14 +370,14 @@ export const RichDraftModal: React.FC<RichDraftModalProps> = ({
         <div
           role="dialog"
           aria-modal="true"
-          className="w-full sm:max-w-lg bg-white dark:bg-zinc-900 border-t sm:border border-zinc-200 dark:border-zinc-800 rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 sm:p-6 pb-[max(1.25rem,env(safe-area-inset-bottom,0px))] sm:pb-6 keyboard-modal-sheet overflow-y-auto overscroll-contain animate-bottom-sheet"
+          className="w-full sm:max-w-lg bg-[#FFFFFF] dark:bg-[#1A1C21] border-t sm:border border-[#E5E7EB] dark:border-[#2A2D35] rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 sm:p-6 pb-[max(1.25rem,env(safe-area-inset-bottom,0px))] sm:pb-6 keyboard-modal-sheet overflow-y-auto overscroll-contain animate-bottom-sheet"
         >
-        <div className="sm:hidden w-10 h-1 rounded-full bg-zinc-300 dark:bg-zinc-700 mx-auto mb-3 shrink-0" />
+        <div className="sm:hidden w-10 h-1 rounded-full bg-[#D1D5DB] dark:bg-[#363A45] mx-auto mb-3 shrink-0" />
 
-        <div className="flex items-center justify-between pb-3 border-b border-zinc-100 dark:border-zinc-800">
+        <div className="flex items-center justify-between pb-3 border-b border-[#F3F4F6] dark:border-[#22252C]">
           <div className="flex items-center gap-2">
-            <StickyNote className="w-5 h-5 text-amber-500" />
-            <h3 className="text-base font-bold text-zinc-900 dark:text-zinc-100">
+            <StickyNote className="w-5 h-5 text-[#8C5E22] dark:text-[#E2C8A0]" />
+            <h3 className="font-display text-base font-bold text-[#1A1B1E] dark:text-[#F4F5F7]">
               {editingDraft ? 'Editar Rascunho' : 'Novo Rascunho'}
             </h3>
           </div>
@@ -389,10 +389,10 @@ export const RichDraftModal: React.FC<RichDraftModalProps> = ({
                 hapticSelection();
                 setIsPinned((prev) => !prev);
               }}
-              className={`pressable h-9 px-3 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer border ${
+              className={`pressable h-9 px-3 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer border ${
                 isPinned
-                  ? 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800/60 text-amber-700 dark:text-amber-300'
-                  : 'border-zinc-200 dark:border-zinc-700 text-zinc-500 dark:text-zinc-400'
+                  ? 'bg-[#FAF2E4] dark:bg-[#231D16] border-[#E9D9BE] dark:border-[#4A3B26] text-[#8C5E22] dark:text-[#E2C8A0]'
+                  : 'border-[#E5E7EB] dark:border-[#2A2D35] text-[#6B7280] dark:text-[#A1A6B3]'
               }`}
             >
               {isPinned ? <Pin className="w-3.5 h-3.5" /> : <PinOff className="w-3.5 h-3.5" />}
@@ -406,7 +406,7 @@ export const RichDraftModal: React.FC<RichDraftModalProps> = ({
                 onClose();
               }}
               aria-label="Fechar"
-              className="pressable w-10 h-10 rounded-full text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-center cursor-pointer"
+              className="pressable w-10 h-10 rounded-full text-[#9CA3AF] hover:text-[#1A1B1E] dark:hover:text-[#F4F5F7] hover:bg-[#F2F3F5] dark:hover:bg-[#24272E] flex items-center justify-center cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -433,10 +433,10 @@ export const RichDraftModal: React.FC<RichDraftModalProps> = ({
           />
 
           {/* Data na Agenda + Cor Sutil */}
-          <div className="space-y-2.5 pt-2 border-t border-zinc-100 dark:border-zinc-800">
+          <div className="space-y-2.5 pt-2 border-t border-[#F3F4F6] dark:border-[#22252C]">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-zinc-600 dark:text-zinc-300 inline-flex items-center gap-1.5">
-                <Calendar className="w-3.5 h-3.5 text-[#A9442E] dark:text-[#E07A5F]" />
+              <span className="text-xs font-semibold text-[#6B7280] dark:text-[#A1A6B3] inline-flex items-center gap-1.5">
+                <Calendar className="w-3.5 h-3.5 text-[#E05A47]" />
                 <span>Dia na Agenda (opcional)</span>
               </span>
               <div className="flex flex-wrap items-center gap-1.5">
@@ -446,10 +446,10 @@ export const RichDraftModal: React.FC<RichDraftModalProps> = ({
                     hapticSelection();
                     setScheduledDate((prev) => (prev === todayStr ? '' : todayStr));
                   }}
-                  className={`min-h-[32px] px-2.5 rounded-lg text-[11px] font-semibold border cursor-pointer ${
+                  className={`min-h-[32px] px-3 rounded-full text-[11px] font-semibold border cursor-pointer ${
                     scheduledDate === todayStr
-                      ? 'bg-[#A9442E] dark:bg-[#E07A5F] border-[#A9442E] dark:border-[#E07A5F] text-white dark:text-[#13100E]'
-                      : 'border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300'
+                      ? 'bg-[#1A1B1E] dark:bg-[#F4F5F7] border-[#1A1B1E] dark:border-[#F4F5F7] text-white dark:text-[#111215]'
+                      : 'border-[#E5E7EB] dark:border-[#2A2D35] text-[#6B7280] dark:text-[#A1A6B3]'
                   }`}
                 >
                   Hoje
@@ -460,10 +460,10 @@ export const RichDraftModal: React.FC<RichDraftModalProps> = ({
                     hapticSelection();
                     setScheduledDate((prev) => (prev === tomorrowStr ? '' : tomorrowStr));
                   }}
-                  className={`min-h-[32px] px-2.5 rounded-lg text-[11px] font-semibold border cursor-pointer ${
+                  className={`min-h-[32px] px-3 rounded-full text-[11px] font-semibold border cursor-pointer ${
                     scheduledDate === tomorrowStr
-                      ? 'bg-[#A9442E] dark:bg-[#E07A5F] border-[#A9442E] dark:border-[#E07A5F] text-white dark:text-[#13100E]'
-                      : 'border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300'
+                      ? 'bg-[#1A1B1E] dark:bg-[#F4F5F7] border-[#1A1B1E] dark:border-[#F4F5F7] text-white dark:text-[#111215]'
+                      : 'border-[#E5E7EB] dark:border-[#2A2D35] text-[#6B7280] dark:text-[#A1A6B3]'
                   }`}
                 >
                   Amanhã
@@ -473,14 +473,14 @@ export const RichDraftModal: React.FC<RichDraftModalProps> = ({
                   value={scheduledDate}
                   onChange={(e) => setScheduledDate(e.target.value)}
                   aria-label="Escolher dia na Agenda"
-                  className="h-8 px-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-transparent text-[11px] font-mono tabular-nums text-zinc-800 dark:text-zinc-100"
+                  className="h-8 px-2 rounded-lg border border-[#E5E7EB] dark:border-[#2A2D35] bg-transparent text-[11px] font-mono tabular-nums text-[#1A1B1E] dark:text-[#F4F5F7]"
                 />
                 {scheduledDate && (
                   <button
                     type="button"
                     onClick={() => setScheduledDate('')}
                     aria-label="Remover data"
-                    className="w-8 h-8 rounded-lg text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 flex items-center justify-center cursor-pointer"
+                    className="w-8 h-8 rounded-lg text-[#9CA3AF] hover:text-[#1A1B1E] dark:hover:text-[#F4F5F7] flex items-center justify-center cursor-pointer"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -489,7 +489,7 @@ export const RichDraftModal: React.FC<RichDraftModalProps> = ({
             </div>
 
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-zinc-600 dark:text-zinc-300">
+              <span className="text-xs font-semibold text-[#6B7280] dark:text-[#A1A6B3]">
                 Cor do card
               </span>
               <div className="flex items-center gap-1.5" role="group" aria-label="Cor do card">
@@ -510,11 +510,11 @@ export const RichDraftModal: React.FC<RichDraftModalProps> = ({
                         opt.swatchClass
                       } ${
                         selected
-                          ? 'ring-2 ring-[#A9442E] dark:ring-[#E07A5F] ring-offset-1 ring-offset-white dark:ring-offset-zinc-900 scale-105'
+                          ? 'ring-2 ring-[#1A1B1E] dark:ring-[#F4F5F7] ring-offset-1 ring-offset-white dark:ring-offset-[#1A1C21] scale-105'
                           : 'opacity-85 hover:opacity-100'
                       }`}
                     >
-                      {selected && <Check className="w-3 h-3 text-[#1D1816] dark:text-[#F5EFE6]" />}
+                      {selected && <Check className="w-3 h-3 text-[#1A1B1E] dark:text-[#F4F5F7]" />}
                     </button>
                   );
                 })}
@@ -523,14 +523,14 @@ export const RichDraftModal: React.FC<RichDraftModalProps> = ({
           </div>
 
           {/* Lista / Checklist */}
-          <div className="space-y-2 pt-1 border-t border-zinc-100 dark:border-zinc-800">
+          <div className="space-y-2 pt-1 border-t border-[#F3F4F6] dark:border-[#22252C]">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-zinc-600 dark:text-zinc-300 inline-flex items-center gap-1.5">
-                <ListChecks className="w-4 h-4 text-[#A9442E] dark:text-[#E07A5F]" />
+              <span className="text-xs font-semibold text-[#6B7280] dark:text-[#A1A6B3] inline-flex items-center gap-1.5">
+                <ListChecks className="w-4 h-4 text-[#1A1B1E] dark:text-[#F4F5F7]" />
                 Lista de itens
               </span>
               {checklistItems.length > 0 && (
-                <span className="text-[11px] font-mono tabular-nums text-zinc-400">
+                <span className="text-[11px] font-mono tabular-nums text-[#9CA3AF]">
                   {checklistItems.filter((i) => i.completed).length}/{checklistItems.length}
                 </span>
               )}
@@ -541,7 +541,7 @@ export const RichDraftModal: React.FC<RichDraftModalProps> = ({
                 {checklistItems.map((item) => (
                   <div
                     key={item.id}
-                    className="flex items-center gap-2 py-1 px-2 rounded-xl bg-zinc-50 dark:bg-zinc-800/60"
+                    className="flex items-center gap-2 py-1 px-2 rounded-xl bg-[#F7F8FA] dark:bg-[#24272E]"
                   >
                     <button
                       type="button"
@@ -557,7 +557,7 @@ export const RichDraftModal: React.FC<RichDraftModalProps> = ({
                       className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 cursor-pointer border ${
                         item.completed
                           ? 'bg-emerald-600 border-emerald-600 text-white'
-                          : 'border-zinc-300 dark:border-zinc-600'
+                          : 'border-[#D1D5DB] dark:border-[#363A45]'
                       }`}
                     >
                       {item.completed && <Check className="w-3.5 h-3.5 stroke-[3]" />}
@@ -574,8 +574,8 @@ export const RichDraftModal: React.FC<RichDraftModalProps> = ({
                       }
                       className={`flex-1 min-w-0 bg-transparent text-xs sm:text-sm focus:outline-none ${
                         item.completed
-                          ? 'line-through text-zinc-400 dark:text-zinc-500'
-                          : 'text-zinc-800 dark:text-zinc-100'
+                          ? 'line-through text-[#9CA3AF]'
+                          : 'text-[#1A1B1E] dark:text-[#F4F5F7]'
                       }`}
                     />
                     <button
@@ -584,7 +584,7 @@ export const RichDraftModal: React.FC<RichDraftModalProps> = ({
                         setChecklistItems((prev) => prev.filter((x) => x.id !== item.id))
                       }
                       aria-label="Remover item"
-                      className="w-7 h-7 rounded-lg text-zinc-400 hover:text-rose-500 flex items-center justify-center cursor-pointer"
+                      className="w-7 h-7 rounded-lg text-[#9CA3AF] hover:text-rose-500 flex items-center justify-center cursor-pointer"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
@@ -612,7 +612,7 @@ export const RichDraftModal: React.FC<RichDraftModalProps> = ({
                 type="button"
                 onClick={handleAddChecklistItem}
                 disabled={!newItemText.trim()}
-                className="pressable h-10 px-3.5 rounded-xl bg-[#EFE9DF] dark:bg-[#241E1B] hover:bg-[#F4E6DF] dark:hover:bg-[#2B1F1B] text-[#1D1816] dark:text-[#F5EFE6] text-xs font-semibold inline-flex items-center gap-1 disabled:opacity-40 cursor-pointer"
+                className="pressable h-10 px-3.5 rounded-full bg-[#F2F3F5] dark:bg-[#24272E] hover:bg-[#E5E7EB] dark:hover:bg-[#2F333C] text-[#1A1B1E] dark:text-[#F4F5F7] text-xs font-semibold inline-flex items-center gap-1 disabled:opacity-40 cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 <span>Item</span>
@@ -621,7 +621,7 @@ export const RichDraftModal: React.FC<RichDraftModalProps> = ({
           </div>
 
           {/* Barra de Mídia: Imagem & Áudio */}
-          <div className="space-y-2.5 pt-2 border-t border-zinc-100 dark:border-zinc-800">
+          <div className="space-y-2.5 pt-2 border-t border-[#F3F4F6] dark:border-[#22252C]">
             <div className="flex flex-wrap items-center gap-2">
               <input
                 ref={fileInputRef}
@@ -650,9 +650,9 @@ export const RichDraftModal: React.FC<RichDraftModalProps> = ({
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={isProcessingImage}
-                className="pressable min-h-[40px] px-3 rounded-xl border border-zinc-200 dark:border-zinc-700 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-zinc-800 inline-flex items-center gap-1.5 cursor-pointer"
+                className="pressable min-h-[40px] px-3.5 rounded-full border border-[#E5E7EB] dark:border-[#2A2D35] text-xs font-semibold text-[#1A1B1E] dark:text-[#F4F5F7] hover:bg-[#F2F3F5] dark:hover:bg-[#24272E] inline-flex items-center gap-1.5 cursor-pointer"
               >
-                <ImageIcon className="w-4 h-4 text-[#A9442E] dark:text-[#E07A5F]" />
+                <ImageIcon className="w-4 h-4 text-[#1A1B1E] dark:text-[#F4F5F7]" />
                 <span>{isProcessingImage ? 'Processando...' : 'Galeria'}</span>
               </button>
 
@@ -672,9 +672,9 @@ export const RichDraftModal: React.FC<RichDraftModalProps> = ({
                   cameraInputRef.current?.click();
                 }}
                 disabled={isProcessingImage}
-                className="pressable min-h-[40px] px-3 rounded-xl border border-zinc-200 dark:border-zinc-700 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-zinc-800 inline-flex items-center gap-1.5 cursor-pointer"
+                className="pressable min-h-[40px] px-3.5 rounded-full border border-[#E5E7EB] dark:border-[#2A2D35] text-xs font-semibold text-[#1A1B1E] dark:text-[#F4F5F7] hover:bg-[#F2F3F5] dark:hover:bg-[#24272E] inline-flex items-center gap-1.5 cursor-pointer"
               >
-                <Camera className="w-4 h-4 text-amber-500" />
+                <Camera className="w-4 h-4 text-[#8C5E22] dark:text-[#E2C8A0]" />
                 <span>Foto</span>
               </button>
 
@@ -682,7 +682,7 @@ export const RichDraftModal: React.FC<RichDraftModalProps> = ({
                 <button
                   type="button"
                   onClick={stopRecording}
-                  className="pressable min-h-[40px] px-3.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                  className="pressable min-h-[40px] px-3.5 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <Square className="w-3.5 h-3.5 fill-current" />
                   <span className="font-mono tabular-nums">
@@ -693,7 +693,7 @@ export const RichDraftModal: React.FC<RichDraftModalProps> = ({
                 <button
                   type="button"
                   onClick={startRecording}
-                  className="pressable min-h-[40px] px-3 rounded-xl border border-zinc-200 dark:border-zinc-700 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-zinc-800 inline-flex items-center gap-1.5 cursor-pointer"
+                  className="pressable min-h-[40px] px-3.5 rounded-full border border-[#E5E7EB] dark:border-[#2A2D35] text-xs font-semibold text-[#1A1B1E] dark:text-[#F4F5F7] hover:bg-[#F2F3F5] dark:hover:bg-[#24272E] inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <Mic className="w-4 h-4 text-rose-500" />
                   <span>Gravar Áudio</span>
@@ -708,7 +708,7 @@ export const RichDraftModal: React.FC<RichDraftModalProps> = ({
                   <button
                     type="button"
                     onClick={() => void openAndroidPermissionSettings('appDetails')}
-                    className="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold shrink-0 cursor-pointer"
+                    className="px-2.5 py-1 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold shrink-0 cursor-pointer"
                   >
                     Abrir ajustes
                   </button>
@@ -722,7 +722,7 @@ export const RichDraftModal: React.FC<RichDraftModalProps> = ({
                 {images.map((img) => (
                   <div
                     key={img.id}
-                    className="relative aspect-square rounded-xl overflow-hidden bg-zinc-100 dark:bg-zinc-800"
+                    className="relative aspect-square rounded-xl overflow-hidden bg-[#F2F3F5] dark:bg-[#24272E]"
                   >
                     <img
                       src={img.dataUrl}
@@ -757,21 +757,21 @@ export const RichDraftModal: React.FC<RichDraftModalProps> = ({
             )}
           </div>
 
-          <div className="pt-3 flex justify-end gap-2 border-t border-zinc-100 dark:border-zinc-800">
+          <div className="pt-3 flex justify-end gap-2 border-t border-[#F3F4F6] dark:border-[#22252C]">
             <button
               type="button"
               onClick={() => {
                 if (isRecording) stopRecording();
                 onClose();
               }}
-              className="pressable min-h-[44px] px-4 py-2 rounded-xl text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
+              className="pressable min-h-[44px] px-4 py-2 rounded-full text-xs font-medium text-[#6B7280] dark:text-[#A1A6B3] hover:bg-[#F2F3F5] dark:hover:bg-[#24272E] cursor-pointer"
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={isRecording || isProcessingImage}
-              className="pressable min-h-[44px] px-5 py-2 rounded-xl text-xs font-semibold text-white dark:text-[#191513] bg-[#A9442E] hover:bg-[#8E3624] dark:bg-[#E07A5F] dark:hover:bg-[#C9674D] disabled:opacity-50 cursor-pointer"
+              className="pressable min-h-[44px] px-5 py-2 rounded-full text-xs font-semibold text-white dark:text-[#111215] bg-[#1A1B1E] hover:bg-[#2C2E33] dark:bg-[#F4F5F7] dark:hover:bg-[#E5E7EB] disabled:opacity-50 cursor-pointer"
             >
               {editingDraft ? 'Salvar Alterações' : 'Salvar Rascunho'}
             </button>

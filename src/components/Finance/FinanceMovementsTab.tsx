@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   ArrowDownRight,
   ArrowUpRight,
@@ -20,12 +20,14 @@ import {
 } from 'lucide-react';
 import {
   AppModulesConfig,
+  DraftImageAttachment,
   FinanceCategory,
   PendingBankNotification,
   ScheduledValueMessage,
   Transaction,
   TransactionType,
 } from '../../types';
+import { ImageLightboxModal } from '../Common/ImageLightboxModal';
 import {
   getEffectiveDueDate,
   getEffectiveTransactionStatus,
@@ -114,20 +116,25 @@ export const FinanceMovementsTab: React.FC<FinanceMovementsTabProps> = ({
   onRepeatTransactionToday,
   onDeleteTransactionRequest,
 }) => {
+  const [previewMedia, setPreviewMedia] = useState<{
+    image: DraftImageAttachment;
+    title: string;
+  } | null>(null);
+
   return (
     <div className="space-y-5 animate-tab-enter">
       {/* Android Notification Permission Banner */}
       {enabledModules.bankAutoCapture && bankListenerSupported && !bankListenerPermission && (
-        <div className="bg-[#F8EFE2]/80 dark:bg-[#241E15] border border-[#E7D3B3] dark:border-[#4A3B26] rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="bg-[#FAF2E4] dark:bg-[#231D16] border border-[#E9D9BE] dark:border-[#4A3B26] rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#EFE2CE] dark:bg-[#3A2E1D] text-[#B46914] dark:text-[#E0A148] flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-[#F3E5CE] dark:bg-[#3A2E1D] text-[#8C5E22] dark:text-[#E2C8A0] flex items-center justify-center shrink-0">
               <Smartphone className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-[#1D1816] dark:text-[#F5EFE6]">
+              <h3 className="text-sm font-bold text-[#1A1B1E] dark:text-[#F4F5F7]">
                 Captura Automática de Bancos, Google Wallet e SMS Desativada
               </h3>
-              <p className="text-xs text-[#5C534E] dark:text-[#AFA69F] mt-0.5">
+              <p className="text-xs text-[#6B7280] dark:text-[#9CA3AF] mt-0.5">
                 Permita o acesso às notificações para capturar entradas e saídas de bancos, Google Wallet, SMS e apps manuais.
               </p>
             </div>
@@ -137,21 +144,21 @@ export const FinanceMovementsTab: React.FC<FinanceMovementsTabProps> = ({
             <button
               type="button"
               onClick={onOpenBankListenerSettings}
-              className="px-3.5 py-2 min-h-[40px] rounded-xl bg-[#B46914] hover:bg-[#9B580E] text-white text-xs font-semibold cursor-pointer transition-colors"
+              className="px-4 py-2 min-h-[40px] rounded-full bg-[#1A1B1E] hover:bg-[#2C2E33] dark:bg-[#F4F5F7] dark:hover:bg-[#E5E7EB] text-white dark:text-[#111215] text-xs font-semibold cursor-pointer transition-colors"
             >
               Ativar Acesso
             </button>
             <button
               type="button"
               onClick={onRefreshBankListenerPermission}
-              className="px-3 py-2 min-h-[40px] rounded-xl border border-[#E7D3B3] dark:border-[#4A3B26] text-[#7D470B] dark:text-[#E0A148] text-xs font-semibold hover:bg-[#EFE2CE] dark:hover:bg-[#3A2E1D] cursor-pointer transition-colors"
+              className="px-3.5 py-2 min-h-[40px] rounded-full border border-[#E9D9BE] dark:border-[#4A3B26] text-[#8C5E22] dark:text-[#E2C8A0] text-xs font-semibold hover:bg-[#F3E5CE] dark:hover:bg-[#3A2E1D] cursor-pointer transition-colors"
             >
               Verificar
             </button>
             <button
               type="button"
               onClick={onOpenBankCaptureConfig}
-              className="px-3 py-2 min-h-[40px] rounded-xl border border-[#E7D3B3] dark:border-[#4A3B26] text-[#1D1816] dark:text-[#F5EFE6] text-xs font-semibold hover:bg-[#EFE2CE] dark:hover:bg-[#3A2E1D] cursor-pointer transition-colors inline-flex items-center gap-1"
+              className="px-3.5 py-2 min-h-[40px] rounded-full border border-[#E9D9BE] dark:border-[#4A3B26] text-[#1A1B1E] dark:text-[#F4F5F7] text-xs font-semibold hover:bg-[#F3E5CE] dark:hover:bg-[#3A2E1D] cursor-pointer transition-colors inline-flex items-center gap-1"
             >
               <Settings2 className="w-3.5 h-3.5" />
               <span>Fontes</span>
@@ -162,18 +169,18 @@ export const FinanceMovementsTab: React.FC<FinanceMovementsTabProps> = ({
 
       {/* Full Bank Notification Review Queue */}
       {enabledModules.bankAutoCapture && pendingBankNotifications.length > 0 && (
-        <section className="bg-[#FFFFFF] dark:bg-[#191513] border border-[#E5DEC9] dark:border-[#2C2522] rounded-3xl p-5 sm:p-6 space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E5DEC9] dark:border-[#2C2522]">
+        <section className="bg-white dark:bg-[#1A1C21] border border-[#E5E7EB] dark:border-[#2A2D35] rounded-3xl p-5 sm:p-6 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E5E7EB] dark:border-[#2A2D35]">
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="font-display text-lg font-semibold text-[#1D1816] dark:text-[#F5EFE6]">
+                <h3 className="font-display text-lg font-semibold text-[#1A1B1E] dark:text-[#F4F5F7]">
                   Fila de Revisão Bancária
                 </h3>
-                <span className="font-mono text-xs font-bold text-[#A9442E] dark:text-[#E07A5F] tabular-nums">
+                <span className="font-mono text-xs font-bold text-[#E05A47] dark:text-[#F08070] tabular-nums">
                   ({pendingBankNotifications.length})
                 </span>
               </div>
-              <p className="text-xs text-[#5C534E] dark:text-[#AFA69F] mt-0.5">
+              <p className="text-xs text-[#6B7280] dark:text-[#9CA3AF] mt-0.5">
                 Confira os lançamentos capturados antes de registrar em Movimentos
               </p>
             </div>
@@ -182,7 +189,7 @@ export const FinanceMovementsTab: React.FC<FinanceMovementsTabProps> = ({
               <button
                 type="button"
                 onClick={onOpenBankCaptureConfig}
-                className="flex items-center gap-1 px-3 py-2 min-h-[38px] rounded-xl border border-[#E5DEC9] dark:border-[#2C2522] text-[#1D1816] dark:text-[#F5EFE6] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] text-xs font-semibold cursor-pointer transition-colors"
+                className="flex items-center gap-1 px-3.5 py-2 min-h-[38px] rounded-full border border-[#E5E7EB] dark:border-[#2A2D35] text-[#1A1B1E] dark:text-[#F4F5F7] hover:bg-[#F2F3F5] dark:hover:bg-[#24272E] text-xs font-semibold cursor-pointer transition-colors"
               >
                 <Settings2 className="w-3.5 h-3.5" />
                 <span>Fontes</span>
@@ -192,7 +199,7 @@ export const FinanceMovementsTab: React.FC<FinanceMovementsTabProps> = ({
                   type="button"
                   onClick={onApproveAllPendingBank}
                   title="Aprovar em lote apenas transações já ocorridas"
-                  className="flex items-center gap-1.5 px-3 py-2 min-h-[38px] rounded-xl bg-[#246A49] hover:bg-[#1D563B] text-white text-xs font-semibold cursor-pointer transition-colors"
+                  className="flex items-center gap-1.5 px-3.5 py-2 min-h-[38px] rounded-full bg-[#246A49] hover:bg-[#1D563B] text-white text-xs font-semibold cursor-pointer transition-colors"
                 >
                   <CheckCheck className="w-3.5 h-3.5" />
                   <span>
@@ -205,14 +212,14 @@ export const FinanceMovementsTab: React.FC<FinanceMovementsTabProps> = ({
               <button
                 type="button"
                 onClick={onClearPendingBank}
-                className="px-3 py-2 min-h-[38px] rounded-xl border border-[#E5DEC9] dark:border-[#2C2522] text-[#5C534E] dark:text-[#AFA69F] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] text-xs font-semibold cursor-pointer transition-colors"
+                className="px-3.5 py-2 min-h-[38px] rounded-full border border-[#E5E7EB] dark:border-[#2A2D35] text-[#6B7280] dark:text-[#9CA3AF] hover:bg-[#F2F3F5] dark:hover:bg-[#24272E] text-xs font-semibold cursor-pointer transition-colors"
               >
                 Limpar
               </button>
             </div>
           </div>
 
-          <div className="divide-y divide-[#EFE9DF] dark:divide-[#241E1B]">
+          <div className="divide-y divide-[#F3F4F6] dark:divide-[#22252C]">
             {pendingBankNotifications.map((item) => {
               const isIncome = item.type === 'receita';
               const formattedDate = new Intl.DateTimeFormat('pt-BR', {
@@ -252,8 +259,8 @@ export const FinanceMovementsTab: React.FC<FinanceMovementsTabProps> = ({
                     </div>
 
                     <div className="min-w-0 space-y-1">
-                      <div className="flex items-center gap-1.5 flex-wrap text-xs text-[#5C534E] dark:text-[#AFA69F]">
-                        <span className="font-semibold text-[#A9442E] dark:text-[#E07A5F]">
+                      <div className="flex items-center gap-1.5 flex-wrap text-xs text-[#6B7280] dark:text-[#9CA3AF]">
+                        <span className="font-semibold text-[#E05A47] dark:text-[#F08070]">
                           {item.bankName}
                         </span>
                         {sourceKindTag && (
@@ -276,11 +283,11 @@ export const FinanceMovementsTab: React.FC<FinanceMovementsTabProps> = ({
                         <span>{getCategoryLabel(item.category)}</span>
                       </div>
 
-                      <p className="text-sm font-semibold text-[#1D1816] dark:text-[#F5EFE6] leading-snug break-words">
+                      <p className="text-sm font-semibold text-[#1A1B1E] dark:text-[#F4F5F7] leading-snug break-words">
                         {item.title}
                       </p>
 
-                      <p className="text-[11px] text-[#8D827A] line-clamp-1">
+                      <p className="text-[11px] text-[#9CA3AF] line-clamp-1">
                         {item.rawText}
                       </p>
                     </div>
@@ -291,7 +298,7 @@ export const FinanceMovementsTab: React.FC<FinanceMovementsTabProps> = ({
                       className={`text-sm font-bold whitespace-nowrap font-mono tabular-nums ${
                         isIncome
                           ? 'text-[#246A49] dark:text-[#4AA878]'
-                          : 'text-[#1D1816] dark:text-[#F5EFE6]'
+                          : 'text-[#1A1B1E] dark:text-[#F4F5F7]'
                       }`}
                     >
                       {isIncome ? '+' : '-'} {formatMoney(item.amount)}
@@ -302,7 +309,7 @@ export const FinanceMovementsTab: React.FC<FinanceMovementsTabProps> = ({
                         type="button"
                         onClick={() => onApprovePendingBank(item.id)}
                         title="Confirmar e lançar"
-                        className="flex items-center gap-1 px-2.5 py-1.5 min-h-[36px] rounded-xl bg-[#246A49] hover:bg-[#1D563B] text-white text-xs font-semibold cursor-pointer transition-colors"
+                        className="flex items-center gap-1 px-3 py-1.5 min-h-[36px] rounded-full bg-[#246A49] hover:bg-[#1D563B] text-white text-xs font-semibold cursor-pointer transition-colors"
                       >
                         <Check className="w-3.5 h-3.5" />
                         <span>Confirmar</span>
@@ -313,7 +320,7 @@ export const FinanceMovementsTab: React.FC<FinanceMovementsTabProps> = ({
                         onClick={() => onEditPendingBank(item)}
                         title="Editar antes de lançar"
                         aria-label={`Editar ${item.title}`}
-                        className="p-2 min-h-[36px] min-w-[36px] flex items-center justify-center rounded-xl border border-[#E5DEC9] dark:border-[#2C2522] text-[#1D1816] dark:text-[#F5EFE6] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] cursor-pointer transition-colors"
+                        className="p-2 min-h-[36px] min-w-[36px] flex items-center justify-center rounded-full border border-[#E5E7EB] dark:border-[#2A2D35] text-[#1A1B1E] dark:text-[#F4F5F7] hover:bg-[#F2F3F5] dark:hover:bg-[#24272E] cursor-pointer transition-colors"
                       >
                         <Pencil className="w-3.5 h-3.5" />
                       </button>
@@ -323,7 +330,7 @@ export const FinanceMovementsTab: React.FC<FinanceMovementsTabProps> = ({
                         onClick={() => onDismissPendingBank(item.id)}
                         title="Descartar"
                         aria-label={`Descartar ${item.title}`}
-                        className="p-2 min-h-[36px] min-w-[36px] flex items-center justify-center rounded-xl border border-[#E5DEC9] dark:border-[#2C2522] text-[#8D827A] hover:text-[#B93842] hover:bg-[#F7E5E7] dark:hover:bg-[#2B1719] cursor-pointer transition-colors"
+                        className="p-2 min-h-[36px] min-w-[36px] flex items-center justify-center rounded-full border border-[#E5E7EB] dark:border-[#2A2D35] text-[#9CA3AF] hover:text-[#B93842] hover:bg-[#F7E5E7] dark:hover:bg-[#2B1719] cursor-pointer transition-colors"
                       >
                         <X className="w-3.5 h-3.5" />
                       </button>
@@ -337,16 +344,16 @@ export const FinanceMovementsTab: React.FC<FinanceMovementsTabProps> = ({
       )}
 
       {/* Extrato Unificado */}
-      <div className="bg-[#FFFFFF] dark:bg-[#191513] border border-[#E5DEC9] dark:border-[#2C2522] rounded-3xl p-5 sm:p-6 space-y-4">
-        <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 border-b border-[#E5DEC9] dark:border-[#2C2522] pb-2">
-          <div className="flex items-center gap-4 overflow-x-auto no-scrollbar">
+      <div className="bg-white dark:bg-[#1A1C21] border border-[#E5E7EB] dark:border-[#2A2D35] rounded-3xl p-5 sm:p-6 space-y-4">
+        <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 border-b border-[#F3F4F6] dark:border-[#22252C] pb-3">
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
             <button
               type="button"
               onClick={() => setFilterType('all')}
-              className={`pb-2 min-h-[38px] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap border-b-2 -mb-2 ${
+              className={`px-3.5 py-1.5 min-h-[36px] rounded-full text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                 filterType === 'all'
-                  ? 'border-[#A9442E] dark:border-[#E07A5F] text-[#1D1816] dark:text-[#F5EFE6]'
-                  : 'border-transparent text-[#5C534E] dark:text-[#AFA69F] hover:text-[#1D1816] dark:hover:text-[#F5EFE6]'
+                  ? 'bg-[#1A1B1E] dark:bg-[#F4F5F7] text-white dark:text-[#111215]'
+                  : 'bg-[#F2F3F5] dark:bg-[#24272E] text-[#6B7280] dark:text-[#9CA3AF] hover:bg-[#E5E7EB] dark:hover:bg-[#2F333C] hover:text-[#1A1B1E] dark:hover:text-[#F4F5F7]'
               }`}
             >
               Todas ({monthlyTransactionsCount})
@@ -355,12 +362,12 @@ export const FinanceMovementsTab: React.FC<FinanceMovementsTabProps> = ({
               <button
                 type="button"
                 onClick={() => setFilterType('pendentes')}
-                className={`pb-2 min-h-[38px] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap border-b-2 -mb-2 ${
+                className={`px-3.5 py-1.5 min-h-[36px] rounded-full text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                   filterType === 'pendentes'
-                    ? 'border-[#B46914] dark:border-[#E0A148] text-[#B46914] dark:text-[#E0A148]'
+                    ? 'bg-[#B46914] dark:bg-[#E0A148] text-white dark:text-[#111215]'
                     : payablesSummary.overdueCount > 0
-                      ? 'border-transparent text-[#B93842] dark:text-[#E06A72]'
-                      : 'border-transparent text-[#5C534E] dark:text-[#AFA69F] hover:text-[#1D1816] dark:hover:text-[#F5EFE6]'
+                      ? 'bg-[#F7E5E7] dark:bg-[#2B1719] text-[#B93842] dark:text-[#E06A72]'
+                      : 'bg-[#F2F3F5] dark:bg-[#24272E] text-[#6B7280] dark:text-[#9CA3AF] hover:bg-[#E5E7EB] dark:hover:bg-[#2F333C] hover:text-[#1A1B1E] dark:hover:text-[#F4F5F7]'
                 }`}
               >
                 A pagar ({payablesSummary.pendingCount})
@@ -369,10 +376,10 @@ export const FinanceMovementsTab: React.FC<FinanceMovementsTabProps> = ({
             <button
               type="button"
               onClick={() => setFilterType('receita')}
-              className={`pb-2 min-h-[38px] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap border-b-2 -mb-2 ${
+              className={`px-3.5 py-1.5 min-h-[36px] rounded-full text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                 filterType === 'receita'
-                  ? 'border-[#246A49] dark:border-[#4AA878] text-[#246A49] dark:text-[#4AA878]'
-                  : 'border-transparent text-[#5C534E] dark:text-[#AFA69F] hover:text-[#1D1816] dark:hover:text-[#F5EFE6]'
+                  ? 'bg-[#246A49] dark:bg-[#4AA878] text-white dark:text-[#111215]'
+                  : 'bg-[#F2F3F5] dark:bg-[#24272E] text-[#6B7280] dark:text-[#9CA3AF] hover:bg-[#E5E7EB] dark:hover:bg-[#2F333C] hover:text-[#1A1B1E] dark:hover:text-[#F4F5F7]'
               }`}
             >
               Receitas
@@ -380,10 +387,10 @@ export const FinanceMovementsTab: React.FC<FinanceMovementsTabProps> = ({
             <button
               type="button"
               onClick={() => setFilterType('despesa')}
-              className={`pb-2 min-h-[38px] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap border-b-2 -mb-2 ${
+              className={`px-3.5 py-1.5 min-h-[36px] rounded-full text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                 filterType === 'despesa'
-                  ? 'border-[#B93842] dark:border-[#E06A72] text-[#B93842] dark:text-[#E06A72]'
-                  : 'border-transparent text-[#5C534E] dark:text-[#AFA69F] hover:text-[#1D1816] dark:hover:text-[#F5EFE6]'
+                  ? 'bg-[#B93842] dark:bg-[#E06A72] text-white dark:text-[#111215]'
+                  : 'bg-[#F2F3F5] dark:bg-[#24272E] text-[#6B7280] dark:text-[#9CA3AF] hover:bg-[#E5E7EB] dark:hover:bg-[#2F333C] hover:text-[#1A1B1E] dark:hover:text-[#F4F5F7]'
               }`}
             >
               Despesas
@@ -392,10 +399,10 @@ export const FinanceMovementsTab: React.FC<FinanceMovementsTabProps> = ({
               <button
                 type="button"
                 onClick={() => setFilterType('registro')}
-                className={`pb-2 min-h-[38px] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap border-b-2 -mb-2 ${
+                className={`px-3.5 py-1.5 min-h-[36px] rounded-full text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                   filterType === 'registro'
-                    ? 'border-[#B46914] dark:border-[#E0A148] text-[#B46914] dark:text-[#E0A148]'
-                    : 'border-transparent text-[#5C534E] dark:text-[#AFA69F] hover:text-[#1D1816] dark:hover:text-[#F5EFE6]'
+                    ? 'bg-[#B46914] dark:bg-[#E0A148] text-white dark:text-[#111215]'
+                    : 'bg-[#F2F3F5] dark:bg-[#24272E] text-[#6B7280] dark:text-[#9CA3AF] hover:bg-[#E5E7EB] dark:hover:bg-[#2F333C] hover:text-[#1A1B1E] dark:hover:text-[#F4F5F7]'
                 }`}
               >
                 Só registro ({recordOnlyCount})
@@ -405,7 +412,7 @@ export const FinanceMovementsTab: React.FC<FinanceMovementsTabProps> = ({
 
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
             <div className="relative min-w-[200px] flex-1">
-              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#8D827A] pointer-events-none" />
+              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#9CA3AF] pointer-events-none" />
               <input
                 type="text"
                 placeholder="Buscar transações..."
@@ -421,7 +428,7 @@ export const FinanceMovementsTab: React.FC<FinanceMovementsTabProps> = ({
                   <button
                     type="button"
                     onClick={onOpenStatementImport}
-                    className="flex items-center justify-center gap-1.5 px-3 py-2 min-h-[40px] rounded-xl border border-[#E5CBBF] dark:border-[#4A3229] bg-[#F4E6DF]/70 dark:bg-[#2B1F1B] text-[#A9442E] dark:text-[#E07A5F] hover:opacity-90 text-xs font-semibold cursor-pointer transition-colors whitespace-nowrap shrink-0"
+                    className="flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-full border border-[#E9D9BE] dark:border-[#4A3B26] bg-[#FAF2E4] dark:bg-[#231D16] text-[#8C5E22] dark:text-[#E2C8A0] hover:opacity-90 text-xs font-semibold cursor-pointer transition-colors whitespace-nowrap shrink-0"
                   >
                     <FileSpreadsheet className="w-3.5 h-3.5" />
                     <span>Importar OFX/CSV</span>
@@ -433,7 +440,7 @@ export const FinanceMovementsTab: React.FC<FinanceMovementsTabProps> = ({
                     <button
                       type="button"
                       onClick={onOpenPasteBankModal}
-                      className="flex items-center justify-center gap-1.5 px-3 py-2 min-h-[40px] rounded-xl border border-[#E5DEC9] dark:border-[#2C2522] bg-[#FAF7F2] dark:bg-[#13100E] text-[#1D1816] dark:text-[#F5EFE6] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] text-xs font-semibold cursor-pointer transition-colors whitespace-nowrap shrink-0"
+                      className="flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-full border border-[#E5E7EB] dark:border-[#2A2D35] bg-[#F7F8FA] dark:bg-[#111215] text-[#1A1B1E] dark:text-[#F4F5F7] hover:bg-[#F2F3F5] dark:hover:bg-[#24272E] text-xs font-semibold cursor-pointer transition-colors whitespace-nowrap shrink-0"
                     >
                       <ClipboardPaste className="w-3.5 h-3.5" />
                       <span>Colar aviso / SMS</span>
@@ -442,7 +449,7 @@ export const FinanceMovementsTab: React.FC<FinanceMovementsTabProps> = ({
                     <button
                       type="button"
                       onClick={onOpenBankCaptureConfig}
-                      className="flex items-center justify-center gap-1.5 px-3 py-2 min-h-[40px] rounded-xl border border-[#E5DEC9] dark:border-[#2C2522] bg-[#FAF7F2] dark:bg-[#13100E] text-[#1D1816] dark:text-[#F5EFE6] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] text-xs font-semibold cursor-pointer transition-colors whitespace-nowrap shrink-0"
+                      className="flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-full border border-[#E5E7EB] dark:border-[#2A2D35] bg-[#F7F8FA] dark:bg-[#111215] text-[#1A1B1E] dark:text-[#F4F5F7] hover:bg-[#F2F3F5] dark:hover:bg-[#24272E] text-xs font-semibold cursor-pointer transition-colors whitespace-nowrap shrink-0"
                     >
                       <Settings2 className="w-3.5 h-3.5" />
                       <span>
@@ -460,10 +467,10 @@ export const FinanceMovementsTab: React.FC<FinanceMovementsTabProps> = ({
         </div>
 
         {periodMode !== 'monthly' && periodLabel && (
-          <div className="flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-[#EFE9DF]/70 dark:bg-[#241E1B] border border-[#E5DEC9] dark:border-[#2C2522] text-xs">
-            <span className="text-[#5C534E] dark:text-[#AFA69F]">
+          <div className="flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-[#F2F3F5] dark:bg-[#24272E] border border-[#E5E7EB] dark:border-[#2A2D35] text-xs">
+            <span className="text-[#6B7280] dark:text-[#9CA3AF]">
               Período ativo:{' '}
-              <strong className="text-[#1D1816] dark:text-[#F5EFE6]">
+              <strong className="text-[#1A1B1E] dark:text-[#F4F5F7]">
                 {periodLabel}
               </strong>
             </span>
@@ -471,7 +478,7 @@ export const FinanceMovementsTab: React.FC<FinanceMovementsTabProps> = ({
               <button
                 type="button"
                 onClick={onResetToMonthly}
-                className="text-[#A9442E] dark:text-[#E07A5F] font-semibold hover:underline cursor-pointer whitespace-nowrap"
+                className="text-[#E05A47] dark:text-[#F08070] font-semibold hover:underline cursor-pointer whitespace-nowrap"
               >
                 Voltar para mensal
               </button>
@@ -480,17 +487,17 @@ export const FinanceMovementsTab: React.FC<FinanceMovementsTabProps> = ({
         )}
 
         {categoryFilter && (
-          <div className="flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-[#F4E6DF]/70 dark:bg-[#2B1F1B] border border-[#E5CBBF] dark:border-[#4A3229] text-xs">
-            <span className="text-[#1D1816] dark:text-[#F5EFE6]">
+          <div className="flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-[#FAF2E4] dark:bg-[#231D16] border border-[#E9D9BE] dark:border-[#4A3B26] text-xs">
+            <span className="text-[#1A1B1E] dark:text-[#F4F5F7]">
               Filtrado por categoria:{' '}
-              <strong className="text-[#A9442E] dark:text-[#E07A5F]">
+              <strong className="text-[#8C5E22] dark:text-[#E2C8A0]">
                 {getCategoryLabel(categoryFilter)}
               </strong>
             </span>
             <button
               type="button"
               onClick={() => setCategoryFilter(null)}
-              className="flex items-center gap-1 text-[#A9442E] dark:text-[#E07A5F] font-semibold hover:underline cursor-pointer"
+              className="flex items-center gap-1 text-[#8C5E22] dark:text-[#E2C8A0] font-semibold hover:underline cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
               <span>Limpar filtro</span>
@@ -500,18 +507,18 @@ export const FinanceMovementsTab: React.FC<FinanceMovementsTabProps> = ({
 
         {visibleTransactions.length === 0 ? (
           <div className="py-10 text-center space-y-3">
-            <div className="w-12 h-12 rounded-2xl bg-[#EFE9DF] dark:bg-[#241E1B] text-[#8D827A] flex items-center justify-center mx-auto">
+            <div className="w-12 h-12 rounded-2xl bg-[#F2F3F5] dark:bg-[#24272E] text-[#9CA3AF] flex items-center justify-center mx-auto">
               <CreditCard className="w-6 h-6" />
             </div>
             <div className="space-y-1">
-              <p className="text-sm font-bold text-[#1D1816] dark:text-[#F5EFE6]">
+              <p className="text-sm font-bold text-[#1A1B1E] dark:text-[#F4F5F7]">
                 {categoryFilter
                   ? 'Nenhuma transação nesta categoria'
                   : periodMode === 'monthly'
                     ? 'Nenhuma transação neste mês'
                     : 'Nenhuma transação neste período'}
               </p>
-              <p className="text-xs text-[#5C534E] dark:text-[#AFA69F]">
+              <p className="text-xs text-[#6B7280] dark:text-[#9CA3AF]">
                 Lance uma compra, escaneie um QR Code ou importe avisos bancários.
               </p>
             </div>
@@ -520,7 +527,7 @@ export const FinanceMovementsTab: React.FC<FinanceMovementsTabProps> = ({
                 <button
                   type="button"
                   onClick={() => setCategoryFilter(null)}
-                  className="pressable min-h-[38px] px-3.5 rounded-xl border border-[#E5DEC9] dark:border-[#2C2522] text-xs text-[#5C534E] dark:text-[#AFA69F] font-semibold hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] cursor-pointer"
+                  className="pressable min-h-[38px] px-4 rounded-full border border-[#E5E7EB] dark:border-[#2A2D35] text-xs text-[#6B7280] dark:text-[#9CA3AF] font-semibold hover:bg-[#F2F3F5] dark:hover:bg-[#24272E] cursor-pointer"
                 >
                   Ver todas as categorias
                 </button>
@@ -528,7 +535,7 @@ export const FinanceMovementsTab: React.FC<FinanceMovementsTabProps> = ({
               <button
                 type="button"
                 onClick={() => onNewTransaction(filterType === 'receita' ? 'receita' : 'despesa')}
-                className="pressable min-h-[38px] px-4 rounded-xl bg-[#A9442E] hover:bg-[#933824] dark:bg-[#E07A5F] dark:text-[#13100E] text-xs text-white font-semibold cursor-pointer"
+                className="pressable min-h-[38px] px-5 rounded-full bg-[#1A1B1E] hover:bg-[#2C2E33] dark:bg-[#F4F5F7] dark:hover:bg-[#E5E7EB] text-xs text-white dark:text-[#111215] font-semibold cursor-pointer"
               >
                 + Adicionar transação
               </button>
@@ -569,7 +576,7 @@ export const FinanceMovementsTab: React.FC<FinanceMovementsTabProps> = ({
                   className={`rounded-2xl border p-3.5 sm:p-4 transition-colors cursor-pointer space-y-3 ${
                     isOverdue
                       ? 'border-[#E7BFC3] dark:border-[#55262A] bg-[#F7E5E7]/50 dark:bg-[#2B1719]/50 hover:opacity-95'
-                      : 'border-[#E5DEC9] dark:border-[#2C2522] bg-[#FAF7F2] dark:bg-[#13100E] hover:bg-[#EFE9DF]/60 dark:hover:bg-[#1E1916]'
+                      : 'border-[#E5E7EB] dark:border-[#2A2D35] bg-[#F7F8FA] dark:bg-[#111215] hover:bg-[#F2F3F5] dark:hover:bg-[#1E2026]'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-3">
@@ -577,11 +584,11 @@ export const FinanceMovementsTab: React.FC<FinanceMovementsTabProps> = ({
                       <div
                         className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 mt-0.5 ${
                           isRecordOnly
-                            ? 'bg-[#F8EFE2] dark:bg-[#2C2317] text-[#B46914] dark:text-[#E0A148]'
+                            ? 'bg-[#FAF2E4] dark:bg-[#231D16] text-[#B46914] dark:text-[#E0A148]'
                             : isIncome
                               ? 'bg-[#E7F3EC] dark:bg-[#172820] text-[#246A49] dark:text-[#4AA878]'
                               : isPendingExpense
-                                ? 'bg-[#F8EFE2] dark:bg-[#2C2317] text-[#B46914] dark:text-[#E0A148]'
+                                ? 'bg-[#FAF2E4] dark:bg-[#231D16] text-[#B46914] dark:text-[#E0A148]'
                                 : 'bg-[#F7E5E7] dark:bg-[#2B1719] text-[#B93842] dark:text-[#E06A72]'
                         }`}
                       >
@@ -597,11 +604,11 @@ export const FinanceMovementsTab: React.FC<FinanceMovementsTabProps> = ({
                       </div>
 
                       <div className="min-w-0 flex-1 space-y-1">
-                        <p className="text-sm font-semibold text-[#1D1816] dark:text-[#F5EFE6] leading-snug break-words">
+                        <p className="text-sm font-semibold text-[#1A1B1E] dark:text-[#F4F5F7] leading-snug break-words">
                           {tx.title}
                         </p>
 
-                        <div className="flex items-center gap-x-1.5 gap-y-0.5 text-xs text-[#5C534E] dark:text-[#AFA69F] flex-wrap">
+                        <div className="flex items-center gap-x-1.5 gap-y-0.5 text-xs text-[#6B7280] dark:text-[#9CA3AF] flex-wrap">
                           <span>{getCategoryLabel(tx.category)}</span>
                           <span aria-hidden="true">·</span>
                           <span className="font-mono tabular-nums">{formattedDate}</span>
@@ -622,7 +629,7 @@ export const FinanceMovementsTab: React.FC<FinanceMovementsTabProps> = ({
                           {tx.installmentNumber && tx.installmentTotal && (
                             <>
                               <span aria-hidden="true">·</span>
-                              <span className="font-mono tabular-nums font-semibold text-[#A9442E] dark:text-[#E07A5F]">
+                              <span className="font-mono tabular-nums font-semibold text-[#E05A47] dark:text-[#F08070]">
                                 {tx.installmentNumber}/{tx.installmentTotal}
                               </span>
                             </>
@@ -630,7 +637,7 @@ export const FinanceMovementsTab: React.FC<FinanceMovementsTabProps> = ({
                           {tx.recurring && (
                             <>
                               <span aria-hidden="true">·</span>
-                              <span className="text-[#A9442E] dark:text-[#E07A5F] font-semibold">
+                              <span className="text-[#8C5E22] dark:text-[#E2C8A0] font-semibold">
                                 Fixa
                               </span>
                             </>
@@ -666,9 +673,37 @@ export const FinanceMovementsTab: React.FC<FinanceMovementsTabProps> = ({
                         </div>
 
                         {tx.notes && (
-                          <p className="text-[11px] text-[#8D827A] line-clamp-2 break-words">
+                          <p className="text-[11px] text-[#9CA3AF] line-clamp-2 break-words">
                             {tx.notes}
                           </p>
+                        )}
+
+                        {tx.images && tx.images.length > 0 && (
+                          <div className="flex items-center gap-1.5 pt-1 overflow-x-auto pb-0.5">
+                            {tx.images.slice(0, 4).map((img, idx) => (
+                              <button
+                                key={img.id}
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setPreviewMedia({ image: img, title: tx.title });
+                                }}
+                                aria-label={`Ver comprovante ou foto ${idx + 1} de ${tx.title}`}
+                                className="w-11 h-11 rounded-xl overflow-hidden border border-[#E5E7EB] dark:border-[#2A2D35] bg-white dark:bg-[#1A1C21] shrink-0 cursor-pointer hover:opacity-90 transition-opacity"
+                              >
+                                <img
+                                  src={img.dataUrl}
+                                  alt={img.caption || tx.title}
+                                  className="w-full h-full object-cover"
+                                />
+                              </button>
+                            ))}
+                            {tx.images.length > 4 && (
+                              <span className="text-[11px] font-mono font-semibold text-[#6B7280] dark:text-[#9CA3AF] px-1">
+                                +{tx.images.length - 4}
+                              </span>
+                            )}
+                          </div>
                         )}
                       </div>
                     </div>
@@ -677,10 +712,10 @@ export const FinanceMovementsTab: React.FC<FinanceMovementsTabProps> = ({
                       <span
                         className={`block text-sm sm:text-base font-bold whitespace-nowrap font-mono tabular-nums ${
                           isRecordOnly
-                            ? 'text-[#8D827A]'
+                            ? 'text-[#9CA3AF]'
                             : isIncome
                               ? 'text-[#246A49] dark:text-[#4AA878]'
-                              : 'text-[#1D1816] dark:text-[#F5EFE6]'
+                              : 'text-[#1A1B1E] dark:text-[#F4F5F7]'
                         }`}
                       >
                         {isRecordOnly
@@ -695,7 +730,7 @@ export const FinanceMovementsTab: React.FC<FinanceMovementsTabProps> = ({
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-[#E5DEC9]/70 dark:border-[#2C2522] flex-wrap">
+                  <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-[#E5E7EB]/80 dark:border-[#2A2D35] flex-wrap">
                     <div className="flex items-center gap-2 flex-wrap">
                       {isPendingExpense && (
                         <button
@@ -705,7 +740,7 @@ export const FinanceMovementsTab: React.FC<FinanceMovementsTabProps> = ({
                             onToggleTransactionStatus(tx.id);
                           }}
                           aria-label={`Dar baixa em ${tx.title}`}
-                          className="pressable inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-xl bg-[#246A49] hover:bg-[#1D563B] text-white text-[11px] font-semibold cursor-pointer transition-colors"
+                          className="pressable inline-flex items-center gap-1.5 min-h-[36px] px-3.5 rounded-full bg-[#246A49] hover:bg-[#1D563B] text-white text-[11px] font-semibold cursor-pointer transition-colors"
                         >
                           <CheckCircle2 className="w-3.5 h-3.5" />
                           <span>Pagar</span>
@@ -720,7 +755,7 @@ export const FinanceMovementsTab: React.FC<FinanceMovementsTabProps> = ({
                         }}
                         title="Multiplicar este lançamento para hoje"
                         aria-label={`Multiplicar ${tx.title} hoje`}
-                        className="pressable inline-flex items-center gap-1.5 min-h-[36px] px-2.5 sm:px-3 rounded-xl border border-[#E5DEC9] dark:border-[#2C2522] bg-[#FFFFFF] dark:bg-[#191513] text-[11px] font-semibold text-[#1D1816] dark:text-[#F5EFE6] hover:border-[#A9442E] hover:text-[#A9442E] dark:hover:text-[#E07A5F] cursor-pointer transition-colors"
+                        className="pressable inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-full border border-[#E5E7EB] dark:border-[#2A2D35] bg-white dark:bg-[#1A1C21] text-[11px] font-semibold text-[#1A1B1E] dark:text-[#F4F5F7] hover:bg-[#F2F3F5] dark:hover:bg-[#24272E] cursor-pointer transition-colors"
                       >
                         <CopyPlus className="w-3.5 h-3.5" />
                         <span>Multiplicar</span>
@@ -734,7 +769,7 @@ export const FinanceMovementsTab: React.FC<FinanceMovementsTabProps> = ({
                         }}
                         title="Editar lançamento"
                         aria-label={`Editar ${tx.title}`}
-                        className="pressable inline-flex items-center gap-1.5 min-h-[36px] px-2.5 sm:px-3 rounded-xl border border-[#E5DEC9] dark:border-[#2C2522] bg-[#FFFFFF] dark:bg-[#191513] text-[11px] font-semibold text-[#1D1816] dark:text-[#F5EFE6] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] cursor-pointer transition-colors"
+                        className="pressable inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-full border border-[#E5E7EB] dark:border-[#2A2D35] bg-white dark:bg-[#1A1C21] text-[11px] font-semibold text-[#1A1B1E] dark:text-[#F4F5F7] hover:bg-[#F2F3F5] dark:hover:bg-[#24272E] cursor-pointer transition-colors"
                       >
                         <Pencil className="w-3.5 h-3.5" />
                         <span>Editar</span>
@@ -749,7 +784,7 @@ export const FinanceMovementsTab: React.FC<FinanceMovementsTabProps> = ({
                       }}
                       title="Excluir lançamento"
                       aria-label={`Excluir ${tx.title}`}
-                      className="pressable inline-flex items-center gap-1.5 min-h-[36px] px-2.5 sm:px-3 rounded-xl border border-[#E7BFC3] dark:border-[#55262A] bg-[#F7E5E7]/70 dark:bg-[#2B1719] text-[11px] font-semibold text-[#B93842] dark:text-[#E06A72] hover:opacity-90 cursor-pointer transition-colors"
+                      className="pressable inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-full border border-[#E7BFC3] dark:border-[#55262A] bg-[#F7E5E7]/70 dark:bg-[#2B1719] text-[11px] font-semibold text-[#B93842] dark:text-[#E06A72] hover:opacity-90 cursor-pointer transition-colors"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       <span>Excluir</span>
@@ -761,6 +796,12 @@ export const FinanceMovementsTab: React.FC<FinanceMovementsTabProps> = ({
           </div>
         )}
       </div>
+
+      <ImageLightboxModal
+        image={previewMedia?.image || null}
+        title={previewMedia?.title}
+        onClose={() => setPreviewMedia(null)}
+      />
     </div>
   );
 };

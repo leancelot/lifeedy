@@ -412,18 +412,18 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
       {/* Cabeçalho editorial */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-baseline gap-1.5">
-          <h2 className="font-display text-base sm:text-lg font-semibold tracking-tight text-[#1D1816] dark:text-[#F5EFE6]">
+          <h2 className="font-display text-base font-bold tracking-tight text-[#1A1B1E] dark:text-[#F4F5F7]">
             Rascunhos
           </h2>
           {draftNotes.length > 0 && (
-            <span className="text-xs font-mono tabular-nums text-[#8D827A]">
+            <span className="text-xs font-mono tabular-nums text-[#5F6368] dark:text-[#9CA3AF]">
               · {draftNotes.length}
             </span>
           )}
         </div>
 
         {draftNotes.length > 0 && (
-          <div className="inline-flex items-center gap-3 border-b border-[#E5DEC9] dark:border-[#2C2522] text-[11px] overflow-x-auto no-scrollbar">
+          <div className="inline-flex items-center gap-1.5 text-[11px] overflow-x-auto no-scrollbar py-0.5">
             {(
               [
                 { id: 'all', label: 'Todos' },
@@ -440,10 +440,10 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
                   hapticSelection();
                   setFilterMode(tab.id);
                 }}
-                className={`pressable h-7 px-0.5 border-b-2 -mb-px cursor-pointer whitespace-nowrap shrink-0 flex items-center justify-center transition-colors ${
+                className={`pressable h-7 px-3 rounded-full cursor-pointer whitespace-nowrap shrink-0 flex items-center justify-center transition-colors ${
                   filterMode === tab.id
-                    ? 'border-[#A9442E] dark:border-[#E07A5F] text-[#1D1816] dark:text-[#F5EFE6] font-semibold'
-                    : 'border-transparent text-[#5C534E] dark:text-[#AFA69F] hover:text-[#1D1816] dark:hover:text-[#F5EFE6] font-medium'
+                    ? 'bg-[#1A1B1E] text-white dark:bg-[#F4F5F7] dark:text-[#111215] font-semibold'
+                    : 'bg-[#F2F3F5] text-[#6B7280] hover:text-[#1A1B1E] dark:bg-[#24272E] dark:text-[#A1A6B3] dark:hover:text-[#F4F5F7] font-medium'
                 }`}
               >
                 {tab.label}
@@ -456,21 +456,21 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
       {/* Busca rápida nos Rascunhos */}
       {draftNotes.length > 0 && (
         <div className="relative">
-          <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#8D827A] pointer-events-none" />
+          <Search className="w-3.5 h-3.5 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#9CA3AF] pointer-events-none" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Buscar rascunhos ou itens de lista..."
             aria-label="Buscar rascunhos"
-            className="lifeedy-field min-h-0 h-10 pl-8 pr-9 text-xs bg-[#FFFFFF] dark:bg-[#191513]"
+            className="lifeedy-field min-h-0 h-10 pl-9 pr-9 text-xs bg-[#FFFFFF] dark:bg-[#1A1C21]"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery('')}
               aria-label="Limpar busca de rascunhos"
-              className="absolute right-1.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg text-[#8D827A] hover:text-[#1D1816] dark:hover:text-[#F5EFE6] flex items-center justify-center cursor-pointer"
+              className="absolute right-1.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full text-[#9CA3AF] hover:text-[#1A1B1E] dark:hover:text-[#F4F5F7] flex items-center justify-center cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -485,7 +485,7 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
       )}
 
       {/* Barra Única de Captura Rápida: Digitar direto + Lista, Foto e Áudio à direita */}
-      <div className="bg-[#FFFFFF] dark:bg-[#191513] border border-[#E5DEC9] dark:border-[#2C2522] rounded-2xl p-2.5 space-y-2">
+      <div className="bg-[#FFFFFF] dark:bg-[#1A1C21] border border-[#E5E7EB] dark:border-[#2A2D35] rounded-2xl p-2.5 space-y-2 shadow-xs">
         <input
           ref={quickImageInputRef}
           type="file"
@@ -508,7 +508,7 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
                 setComposerMode('text');
               }}
               placeholder="Anotar rascunho..."
-              className="flex-1 min-w-0 h-10 px-2 sm:px-2.5 text-xs sm:text-sm bg-transparent text-[#1D1816] dark:text-[#F5EFE6] placeholder-[#8D827A] focus:outline-none"
+              className="flex-1 min-w-0 h-10 px-2 sm:px-2.5 text-xs sm:text-sm bg-transparent text-[#1A1B1E] dark:text-[#F4F5F7] placeholder-[#9CA3AF] focus:outline-none"
             />
             <button
               type="button"
@@ -518,7 +518,7 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
               }}
               title="Nova lista concluível"
               aria-label="Nova lista"
-              className="pressable w-9 h-9 sm:w-10 sm:h-10 rounded-xl text-[#5C534E] dark:text-[#AFA69F] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] hover:text-[#A9442E] dark:hover:text-[#E07A5F] flex items-center justify-center cursor-pointer shrink-0"
+              className="pressable w-9 h-9 sm:w-10 sm:h-10 rounded-xl text-[#6B7280] dark:text-[#A1A6B3] hover:bg-[#F2F3F5] dark:hover:bg-[#24272E] hover:text-[#1A1B1E] dark:hover:text-[#F4F5F7] flex items-center justify-center cursor-pointer shrink-0"
             >
               <ListChecks className="w-4 h-4" />
             </button>
@@ -530,7 +530,7 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
               }}
               title="Anexar imagem"
               aria-label="Anexar imagem"
-              className="pressable w-9 h-9 sm:w-10 sm:h-10 rounded-xl text-[#5C534E] dark:text-[#AFA69F] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] hover:text-[#B46914] dark:hover:text-[#E0A148] flex items-center justify-center cursor-pointer shrink-0"
+              className="pressable w-9 h-9 sm:w-10 sm:h-10 rounded-xl text-[#6B7280] dark:text-[#A1A6B3] hover:bg-[#F2F3F5] dark:hover:bg-[#24272E] hover:text-[#8C5E22] dark:hover:text-[#E2C8A0] flex items-center justify-center cursor-pointer shrink-0"
             >
               <ImageIcon className="w-4 h-4" />
             </button>
@@ -542,7 +542,7 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
               className={`pressable h-9 sm:h-10 rounded-xl flex items-center justify-center gap-1 cursor-pointer shrink-0 ${
                 isQuickRecording
                   ? 'px-2.5 bg-[#B93842] text-white text-xs font-semibold'
-                  : 'w-9 sm:w-10 text-[#5C534E] dark:text-[#AFA69F] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] hover:text-[#B93842] dark:hover:text-[#E06A72]'
+                  : 'w-9 sm:w-10 text-[#6B7280] dark:text-[#A1A6B3] hover:bg-[#F2F3F5] dark:hover:bg-[#24272E] hover:text-[#B93842] dark:hover:text-[#E06A72]'
               }`}
             >
               {isQuickRecording ? (
@@ -561,7 +561,7 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
               onClick={() => openEditor(null, 'text')}
               title="Abrir rascunho completo"
               aria-label="Abrir rascunho completo"
-              className="pressable w-9 h-9 sm:w-10 sm:h-10 rounded-xl text-[#8D827A] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] hover:text-[#1D1816] dark:hover:text-[#F5EFE6] flex items-center justify-center cursor-pointer shrink-0"
+              className="pressable w-9 h-9 sm:w-10 sm:h-10 rounded-xl text-[#9CA3AF] hover:bg-[#F2F3F5] dark:hover:bg-[#24272E] hover:text-[#1A1B1E] dark:hover:text-[#F4F5F7] flex items-center justify-center cursor-pointer shrink-0"
             >
               <Maximize2 className="w-3.5 h-3.5" />
             </button>
@@ -581,7 +581,7 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
                 onClick={() => setComposerMode('list')}
                 title="Converter em lista"
                 aria-label="Converter em lista"
-                className="pressable w-9 h-9 rounded-lg text-[#5C534E] dark:text-[#AFA69F] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] flex items-center justify-center cursor-pointer shrink-0"
+                className="pressable w-9 h-9 rounded-lg text-[#6B7280] dark:text-[#A1A6B3] hover:bg-[#F2F3F5] dark:hover:bg-[#24272E] flex items-center justify-center cursor-pointer shrink-0"
               >
                 <ListChecks className="w-4 h-4" />
               </button>
@@ -590,7 +590,7 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
                 onClick={() => quickImageInputRef.current?.click()}
                 title="Anexar imagem"
                 aria-label="Anexar imagem"
-                className="pressable w-9 h-9 rounded-lg text-[#5C534E] dark:text-[#AFA69F] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] flex items-center justify-center cursor-pointer shrink-0"
+                className="pressable w-9 h-9 rounded-lg text-[#6B7280] dark:text-[#A1A6B3] hover:bg-[#F2F3F5] dark:hover:bg-[#24272E] flex items-center justify-center cursor-pointer shrink-0"
               >
                 <ImageIcon className="w-4 h-4" />
               </button>
@@ -602,7 +602,7 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
                 className={`pressable h-9 rounded-lg flex items-center justify-center gap-1 cursor-pointer shrink-0 ${
                   isQuickRecording
                     ? 'px-2 bg-[#B93842] text-white text-xs font-semibold'
-                    : 'w-9 text-[#5C534E] dark:text-[#AFA69F] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B]'
+                    : 'w-9 text-[#6B7280] dark:text-[#A1A6B3] hover:bg-[#F2F3F5] dark:hover:bg-[#24272E]'
                 }`}
               >
                 {isQuickRecording ? (
@@ -621,7 +621,7 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
                 onClick={() => openEditor(null, 'text')}
                 title="Expandir editor"
                 aria-label="Expandir editor"
-                className="pressable w-9 h-9 rounded-lg text-[#8D827A] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] flex items-center justify-center cursor-pointer shrink-0"
+                className="pressable w-9 h-9 rounded-lg text-[#9CA3AF] hover:bg-[#F2F3F5] dark:hover:bg-[#24272E] flex items-center justify-center cursor-pointer shrink-0"
               >
                 <Maximize2 className="w-3.5 h-3.5" />
               </button>
@@ -642,10 +642,10 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
                     hapticSelection();
                     setQuickScheduledDate((prev) => (prev === todayStr ? '' : todayStr));
                   }}
-                  className={`min-h-[30px] px-2 rounded-lg text-[11px] font-semibold border cursor-pointer whitespace-nowrap ${
+                  className={`min-h-[30px] px-2.5 rounded-full text-[11px] font-semibold border cursor-pointer whitespace-nowrap ${
                     quickScheduledDate === todayStr
-                      ? 'bg-[#A9442E] dark:bg-[#E07A5F] border-[#A9442E] dark:border-[#E07A5F] text-white dark:text-[#13100E]'
-                      : 'border-[#E5DEC9] dark:border-[#2C2522] text-[#5C534E] dark:text-[#AFA69F]'
+                      ? 'bg-[#1A1B1E] dark:bg-[#F4F5F7] border-[#1A1B1E] dark:border-[#F4F5F7] text-white dark:text-[#111215]'
+                      : 'border-[#E5E7EB] dark:border-[#2A2D35] text-[#6B7280] dark:text-[#A1A6B3]'
                   }`}
                 >
                   Hoje
@@ -655,7 +655,7 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
                   value={quickScheduledDate}
                   onChange={(e) => setQuickScheduledDate(e.target.value)}
                   aria-label="Dia na Agenda"
-                  className="h-[30px] px-1.5 rounded-lg border border-[#E5DEC9] dark:border-[#2C2522] bg-[#FAF7F2] dark:bg-[#13100E] text-[11px] font-mono tabular-nums text-[#1D1816] dark:text-[#F5EFE6]"
+                  className="h-[30px] px-1.5 rounded-lg border border-[#E5E7EB] dark:border-[#2A2D35] bg-[#F7F8FA] dark:bg-[#111215] text-[11px] font-mono tabular-nums text-[#1A1B1E] dark:text-[#F4F5F7]"
                 />
                 <div className="flex items-center gap-1 pl-1">
                   {DRAFT_COLOR_OPTIONS.map((opt) => {
@@ -673,9 +673,9 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
                         }}
                         className={`w-6 h-6 rounded-md border flex items-center justify-center cursor-pointer ${
                           opt.swatchClass
-                        } ${selected ? 'ring-2 ring-[#A9442E] dark:ring-[#E07A5F]' : 'opacity-80'}`}
+                        } ${selected ? 'ring-2 ring-[#1A1B1E] dark:ring-[#F4F5F7]' : 'opacity-80'}`}
                       >
-                        {selected && <Check className="w-2.5 h-2.5 text-[#1D1816] dark:text-[#F5EFE6]" />}
+                        {selected && <Check className="w-2.5 h-2.5 text-[#1A1B1E] dark:text-[#F4F5F7]" />}
                       </button>
                     );
                   })}
@@ -685,14 +685,14 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
                 <button
                   type="button"
                   onClick={resetComposer}
-                  className="min-h-[36px] px-3 rounded-lg text-xs font-medium text-[#5C534E] dark:text-[#AFA69F] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] cursor-pointer"
+                  className="min-h-[36px] px-3 rounded-full text-xs font-medium text-[#6B7280] dark:text-[#A1A6B3] hover:bg-[#F2F3F5] dark:hover:bg-[#24272E] cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={!quickText.trim() && !quickTitle.trim()}
-                  className="pressable min-h-[36px] px-3.5 rounded-lg bg-[#A9442E] hover:bg-[#933824] dark:bg-[#E07A5F] dark:text-[#13100E] text-white text-xs font-semibold disabled:opacity-40 cursor-pointer"
+                  className="pressable min-h-[36px] px-4 rounded-full bg-[#1A1B1E] hover:bg-[#2C2E33] dark:bg-[#F4F5F7] dark:hover:bg-[#E5E7EB] dark:text-[#111215] text-white text-xs font-semibold disabled:opacity-40 cursor-pointer"
                 >
                   Salvar
                 </button>
@@ -714,7 +714,7 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
                 onClick={() => openEditor(null, 'list')}
                 title="Expandir editor completo"
                 aria-label="Expandir editor completo"
-                className="pressable w-9 h-9 rounded-lg text-[#8D827A] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] flex items-center justify-center cursor-pointer shrink-0"
+                className="pressable w-9 h-9 rounded-lg text-[#9CA3AF] hover:bg-[#F2F3F5] dark:hover:bg-[#24272E] flex items-center justify-center cursor-pointer shrink-0"
               >
                 <Maximize2 className="w-3.5 h-3.5" />
               </button>
@@ -725,7 +725,7 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
                 {quickListDraft.map((item, idx) => (
                   <div
                     key={idx}
-                    className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[#FAF7F2] dark:bg-[#13100E] border border-[#E5DEC9]/70 dark:border-[#2C2522] text-xs text-[#1D1816] dark:text-[#F5EFE6]"
+                    className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[#F7F8FA] dark:bg-[#111215] border border-[#E5E7EB] dark:border-[#2A2D35] text-xs text-[#1A1B1E] dark:text-[#F4F5F7]"
                   >
                     <span className="truncate">{item}</span>
                     <button
@@ -734,7 +734,7 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
                         setQuickListDraft((prev) => prev.filter((_, i) => i !== idx))
                       }
                       aria-label="Remover item"
-                      className="text-[#8D827A] hover:text-[#B93842] cursor-pointer shrink-0"
+                      className="text-[#9CA3AF] hover:text-[#B93842] cursor-pointer shrink-0"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
@@ -767,7 +767,7 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
                   setQuickListInput('');
                 }}
                 aria-label="Adicionar item na lista"
-                className="pressable w-9 h-9 rounded-lg bg-[#EFE9DF] dark:bg-[#241E1B] text-[#1D1816] dark:text-[#F5EFE6] flex items-center justify-center cursor-pointer shrink-0"
+                className="pressable w-9 h-9 rounded-lg bg-[#F2F3F5] dark:bg-[#24272E] text-[#1A1B1E] dark:text-[#F4F5F7] flex items-center justify-center cursor-pointer shrink-0"
               >
                 <Plus className="w-4 h-4" />
               </button>
@@ -781,10 +781,10 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
                     hapticSelection();
                     setQuickScheduledDate((prev) => (prev === todayStr ? '' : todayStr));
                   }}
-                  className={`min-h-[30px] px-2 rounded-lg text-[11px] font-semibold border cursor-pointer whitespace-nowrap ${
+                  className={`min-h-[30px] px-2.5 rounded-full text-[11px] font-semibold border cursor-pointer whitespace-nowrap ${
                     quickScheduledDate === todayStr
-                      ? 'bg-[#A9442E] dark:bg-[#E07A5F] border-[#A9442E] dark:border-[#E07A5F] text-white dark:text-[#13100E]'
-                      : 'border-[#E5DEC9] dark:border-[#2C2522] text-[#5C534E] dark:text-[#AFA69F]'
+                      ? 'bg-[#1A1B1E] dark:bg-[#F4F5F7] border-[#1A1B1E] dark:border-[#F4F5F7] text-white dark:text-[#111215]'
+                      : 'border-[#E5E7EB] dark:border-[#2A2D35] text-[#6B7280] dark:text-[#A1A6B3]'
                   }`}
                 >
                   Hoje
@@ -794,7 +794,7 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
                   value={quickScheduledDate}
                   onChange={(e) => setQuickScheduledDate(e.target.value)}
                   aria-label="Dia na Agenda"
-                  className="h-[30px] px-1.5 rounded-lg border border-[#E5DEC9] dark:border-[#2C2522] bg-[#FAF7F2] dark:bg-[#13100E] text-[11px] font-mono tabular-nums text-[#1D1816] dark:text-[#F5EFE6]"
+                  className="h-[30px] px-1.5 rounded-lg border border-[#E5E7EB] dark:border-[#2A2D35] bg-[#F7F8FA] dark:bg-[#111215] text-[11px] font-mono tabular-nums text-[#1A1B1E] dark:text-[#F4F5F7]"
                 />
                 <div className="flex items-center gap-1 pl-1">
                   {DRAFT_COLOR_OPTIONS.map((opt) => {
@@ -812,9 +812,9 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
                         }}
                         className={`w-6 h-6 rounded-md border flex items-center justify-center cursor-pointer ${
                           opt.swatchClass
-                        } ${selected ? 'ring-2 ring-[#A9442E] dark:ring-[#E07A5F]' : 'opacity-80'}`}
+                        } ${selected ? 'ring-2 ring-[#1A1B1E] dark:ring-[#F4F5F7]' : 'opacity-80'}`}
                       >
-                        {selected && <Check className="w-2.5 h-2.5 text-[#1D1816] dark:text-[#F5EFE6]" />}
+                        {selected && <Check className="w-2.5 h-2.5 text-[#1A1B1E] dark:text-[#F4F5F7]" />}
                       </button>
                     );
                   })}
@@ -824,14 +824,14 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
                 <button
                   type="button"
                   onClick={resetComposer}
-                  className="min-h-[36px] px-3 rounded-lg text-xs font-medium text-[#5C534E] dark:text-[#AFA69F] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] cursor-pointer"
+                  className="min-h-[36px] px-3 rounded-full text-xs font-medium text-[#6B7280] dark:text-[#A1A6B3] hover:bg-[#F2F3F5] dark:hover:bg-[#24272E] cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={quickListDraft.length === 0 && !quickListInput.trim()}
-                  className="pressable min-h-[36px] px-3.5 rounded-lg bg-[#A9442E] hover:bg-[#933824] dark:bg-[#E07A5F] dark:text-[#13100E] text-white text-xs font-semibold disabled:opacity-40 cursor-pointer"
+                  className="pressable min-h-[36px] px-4 rounded-full bg-[#1A1B1E] hover:bg-[#2C2E33] dark:bg-[#F4F5F7] dark:hover:bg-[#E5E7EB] dark:text-[#111215] text-white text-xs font-semibold disabled:opacity-40 cursor-pointer"
                 >
                   Salvar lista
                 </button>
@@ -847,7 +847,7 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
               <button
                 type="button"
                 onClick={() => void openAndroidPermissionSettings('appDetails')}
-                className="px-2.5 py-1 rounded-lg bg-[#B93842] hover:bg-[#9C2E37] text-white text-[11px] font-semibold shrink-0 cursor-pointer"
+                className="px-2.5 py-1 rounded-full bg-[#B93842] hover:bg-[#9C2E37] text-white text-[11px] font-semibold shrink-0 cursor-pointer"
               >
                 Abrir ajustes
               </button>
@@ -858,17 +858,17 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
 
       {/* Cards de Rascunho Diferenciados por Tipo & Estado */}
       {sortedDrafts.length === 0 ? (
-        <div className="py-8 px-4 text-center bg-[#FFFFFF] dark:bg-[#191513] border border-[#E5DEC9] dark:border-[#2C2522] rounded-2xl space-y-2.5">
-          <div className="w-11 h-11 rounded-2xl bg-[#F8EFE2] dark:bg-[#2C2317] text-[#B46914] dark:text-[#E0A148] flex items-center justify-center mx-auto">
+        <div className="py-8 px-4 text-center bg-[#FFFFFF] dark:bg-[#1A1C21] border border-[#E5E7EB] dark:border-[#2A2D35] rounded-2xl space-y-2.5">
+          <div className="w-11 h-11 rounded-2xl bg-[#FAF2E4] dark:bg-[#231D16] text-[#8C5E22] dark:text-[#E2C8A0] flex items-center justify-center mx-auto">
             <StickyNote className="w-5 h-5" />
           </div>
           <div className="space-y-1">
-            <p className="text-xs sm:text-sm font-bold text-[#1D1816] dark:text-[#F5EFE6]">
+            <p className="text-xs sm:text-sm font-bold text-[#1A1B1E] dark:text-[#F4F5F7]">
               {draftNotes.length === 0
                 ? 'Nenhum rascunho criado ainda'
                 : 'Nenhum rascunho neste filtro'}
             </p>
-            <p className="text-[11px] text-[#5C534E] dark:text-[#AFA69F] max-w-xs mx-auto">
+            <p className="text-[11px] text-[#6B7280] dark:text-[#A1A6B3] max-w-xs mx-auto">
               Capture notas rápidas, listas de compras, fotos ou gravações de voz em um toque.
             </p>
           </div>
@@ -876,7 +876,7 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
             <button
               type="button"
               onClick={() => openEditor(null, 'text')}
-              className="pressable min-h-[40px] px-4 rounded-xl bg-[#A9442E] hover:bg-[#933824] dark:bg-[#E07A5F] dark:text-[#13100E] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+              className="pressable min-h-[40px] px-4 rounded-full bg-[#1A1B1E] hover:bg-[#2C2E33] dark:bg-[#F4F5F7] dark:hover:bg-[#E5E7EB] dark:text-[#111215] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Criar rascunho</span>
@@ -916,10 +916,10 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
                 {/* Cabeçalho do card */}
                 <div className="flex items-start justify-between gap-1.5">
                   <div className="min-w-0 flex-1">
-                    <h3 className="text-xs sm:text-sm font-bold text-[#1D1816] dark:text-[#F5EFE6] truncate">
+                    <h3 className="text-xs sm:text-sm font-bold text-[#1A1B1E] dark:text-[#F4F5F7] truncate">
                       {draft.title}
                     </h3>
-                    <div className="flex flex-wrap items-center gap-1 text-[10px] sm:text-[11px] text-[#8D827A] font-mono tabular-nums">
+                    <div className="flex flex-wrap items-center gap-1 text-[11px] text-[#5F6368] dark:text-[#9CA3AF] font-mono tabular-nums">
                       <span>
                         {new Date(draft.updatedAt).toLocaleDateString('pt-BR', {
                           day: '2-digit',
@@ -966,8 +966,8 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
                     aria-label={draft.isPinned ? 'Desafixar rascunho' : 'Fixar rascunho'}
                     className={`pressable w-8 h-8 rounded-xl flex items-center justify-center shrink-0 cursor-pointer ${
                       draft.isPinned
-                        ? 'text-[#B46914] dark:text-[#E0A148] bg-[#F8EFE2] dark:bg-[#2C2317]'
-                        : 'text-[#8D827A] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B]'
+                        ? 'text-[#8C5E22] dark:text-[#E2C8A0] bg-[#FAF2E4] dark:bg-[#231D16]'
+                        : 'text-[#9CA3AF] hover:bg-[#F2F3F5] dark:hover:bg-[#24272E]'
                     }`}
                   >
                     {draft.isPinned ? <Pin className="w-3.5 h-3.5" /> : <PinOff className="w-3.5 h-3.5" />}
@@ -976,15 +976,15 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
 
                 {/* Selo discreto da data vinculada na Agenda */}
                 {scheduledLabel && (
-                  <div className="flex items-center gap-1 text-[10px] sm:text-[11px] font-mono tabular-nums font-semibold text-[#A9442E] dark:text-[#E07A5F]">
-                    <Calendar className="w-3 h-3 shrink-0" />
+                  <div className="flex items-center gap-1 text-[11px] font-mono tabular-nums font-semibold text-[#1A1B1E] dark:text-[#F4F5F7]">
+                    <Calendar className="w-3 h-3 shrink-0 text-[#E05A47]" />
                     <span className="truncate">Agenda · {scheduledLabel}</span>
                   </div>
                 )}
 
                 {/* Progresso visual de checklist */}
                 {items.length > 0 && (
-                  <div className="w-full h-1 rounded-full bg-[#EFE9DF] dark:bg-[#241E1B] overflow-hidden">
+                  <div className="w-full h-1 rounded-full bg-[#F2F3F5] dark:bg-[#24272E] overflow-hidden">
                     <div
                       className="h-full rounded-full bg-[#246A49] dark:bg-[#4AA878] transition-[width] duration-200"
                       style={{ width: `${checklistPct}%` }}
@@ -994,11 +994,11 @@ export const DraftsSection: React.FC<DraftsSectionProps> = ({
 
                 {/* Prévia de Texto ou Checklist */}
                 {draft.content && draft.content !== draft.title ? (
-                  <p className="text-xs text-[#5C534E] dark:text-[#AFA69F] whitespace-pre-wrap leading-relaxed line-clamp-2">
+                  <p className="text-xs text-[#6B7280] dark:text-[#A1A6B3] whitespace-pre-wrap leading-relaxed line-clamp-2">
                     {draft.content}
                   </p>
                 ) : items.length > 0 ? (
-                  <p className="text-xs text-[#5C534E] dark:text-[#AFA69F] leading-relaxed line-clamp-2">
+                  <p className="text-xs text-[#6B7280] dark:text-[#A1A6B3] leading-relaxed line-clamp-2">
                     {items
                       .slice(0, 2)
                       .map((item) => `${item.completed ? '✓' : '•'} ${item.text}`)

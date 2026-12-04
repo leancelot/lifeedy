@@ -34,13 +34,13 @@ export const MonthCalendarGrid: React.FC<MonthCalendarGridProps> = ({
   );
 
   return (
-    <div className="bg-[#FFFFFF] dark:bg-[#191513] border border-[#E5DEC9] dark:border-[#2C2522] rounded-3xl p-3 sm:p-5 space-y-3 shadow-[0_1px_2px_rgba(29,24,22,0.04)]">
+    <div className="bg-white dark:bg-[#1A1C21] border border-[#E5E7EB] dark:border-[#2A2D35] rounded-3xl p-3 sm:p-5 space-y-3 shadow-[0_1px_2px_rgba(17,18,21,0.03)]">
       {/* Cabeçalho dos dias da semana */}
       <div className="grid grid-cols-7 gap-1 text-center">
         {WEEKDAY_HEADERS.map((wd) => (
           <div
             key={wd}
-            className="py-1 text-[11px] font-semibold text-[#847870] dark:text-[#AFA69F] tracking-wide"
+            className="py-1 text-[11px] font-semibold text-[#80868B] dark:text-[#9CA3AF] tracking-wide"
           >
             {wd}
           </div>
@@ -67,17 +67,17 @@ export const MonthCalendarGrid: React.FC<MonthCalendarGridProps> = ({
               aria-pressed={isSelected}
               className={`pressable min-h-[54px] sm:min-h-[64px] p-1 sm:p-1.5 rounded-2xl border flex flex-col items-center justify-between transition-colors cursor-pointer ${
                 isSelected
-                  ? 'bg-[#A9442E] dark:bg-[#E07A5F] border-[#A9442E] dark:border-[#E07A5F] text-white dark:text-[#13100E]'
+                  ? 'bg-[#1A1B1E] dark:bg-[#F4F5F7] border-[#1A1B1E] dark:border-[#F4F5F7] text-white dark:text-[#111215]'
                   : isToday
-                  ? 'bg-[#A9442E]/10 dark:bg-[#E07A5F]/15 border-[#A9442E]/40 dark:border-[#E07A5F]/40 text-[#A9442E] dark:text-[#E07A5F]'
+                  ? 'bg-[#FAF2E4] dark:bg-[#231D16] border-[#E0A148]/60 dark:border-[#6A5334] text-[#1A1B1E] dark:text-[#F4F5F7]'
                   : cell.inCurrentMonth
-                  ? 'bg-[#FAF7F2] dark:bg-[#241E1B]/70 border-[#E5DEC9]/70 dark:border-[#2C2522] text-[#1D1816] dark:text-[#F5EFE6] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B]'
-                  : 'bg-transparent border-transparent text-[#847870] dark:text-[#6D635D] hover:bg-[#EFE9DF]/50 dark:hover:bg-[#241E1B]/40'
+                  ? 'bg-[#F7F8FA] dark:bg-[#24272E]/70 border-[#E5E7EB]/80 dark:border-[#2A2D35] text-[#1A1B1E] dark:text-[#F4F5F7] hover:bg-[#EFEFF2] dark:hover:bg-[#2D313B]'
+                  : 'bg-transparent border-transparent text-[#80868B] dark:text-[#6E7681] hover:bg-[#F2F3F5]/60 dark:hover:bg-[#24272E]/40'
               }`}
             >
               <span
                 className={`text-xs sm:text-sm font-mono tabular-nums font-bold leading-none mt-0.5 ${
-                  isSelected ? 'text-white dark:text-[#13100E]' : ''
+                  isSelected ? 'text-white dark:text-[#111215]' : ''
                 }`}
               >
                 {cell.dayNumber}
@@ -90,35 +90,35 @@ export const MonthCalendarGrid: React.FC<MonthCalendarGridProps> = ({
                     {info.birthdays > 0 && (
                       <Cake
                         className={`w-2.5 h-2.5 ${
-                          isSelected ? 'text-white dark:text-[#13100E]' : 'text-[#A9442E] dark:text-[#E07A5F]'
+                          isSelected ? 'text-white dark:text-[#111215]' : 'text-rose-600 dark:text-rose-400'
                         }`}
                       />
                     )}
                     {info.holidays > 0 && (
                       <Sparkles
                         className={`w-2.5 h-2.5 ${
-                          isSelected ? 'text-white dark:text-[#13100E]' : 'text-[#B46914] dark:text-[#E0A148]'
+                          isSelected ? 'text-white dark:text-[#111215]' : 'text-[#B46914] dark:text-[#E0A148]'
                         }`}
                       />
                     )}
                     {info.regularEvents > 0 && (
                       <span
                         className={`w-1.5 h-1.5 rounded-full ${
-                          isSelected ? 'bg-white dark:bg-[#13100E]' : 'bg-[#A9442E] dark:bg-[#E07A5F]'
+                          isSelected ? 'bg-white dark:bg-[#111215]' : 'bg-[#1A1B1E] dark:bg-[#E2E4E9]'
                         }`}
                       />
                     )}
                     {info.pendingTasks > 0 && (
                       <span
                         className={`w-1.5 h-1.5 rounded-full ${
-                          isSelected ? 'bg-[#F8ECD9]' : 'bg-[#246A49] dark:bg-[#4AA878]'
+                          isSelected ? 'bg-emerald-300 dark:bg-emerald-600' : 'bg-emerald-600 dark:bg-emerald-400'
                         }`}
                       />
                     )}
                     {info.drafts > 0 && (
                       <StickyNote
                         className={`w-2.5 h-2.5 ${
-                          isSelected ? 'text-white dark:text-[#13100E]' : 'text-[#B46914] dark:text-[#E0A148]'
+                          isSelected ? 'text-white dark:text-[#111215]' : 'text-[#B46914] dark:text-[#E0A148]'
                         }`}
                       />
                     )}
@@ -130,7 +130,7 @@ export const MonthCalendarGrid: React.FC<MonthCalendarGridProps> = ({
                       info.drafts === 0 && (
                         <span
                           className={`w-1.5 h-1.5 rounded-full opacity-50 ${
-                            isSelected ? 'bg-white dark:bg-[#13100E]' : 'bg-[#847870]'
+                            isSelected ? 'bg-white dark:bg-[#111215]' : 'bg-[#80868B]'
                           }`}
                         />
                       )}
@@ -143,13 +143,13 @@ export const MonthCalendarGrid: React.FC<MonthCalendarGridProps> = ({
       </div>
 
       {/* Legenda limpa sem caixas */}
-      <div className="pt-2 border-t border-[#EFE9DF] dark:border-[#241E1B] flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-[#5C534E] dark:text-[#AFA69F]">
+      <div className="pt-2 border-t border-[#F2F3F5] dark:border-[#24272E] flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-[#5F6368] dark:text-[#9CA3AF]">
         <span className="inline-flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full bg-[#A9442E] dark:bg-[#E07A5F]" />
+          <span className="w-2 h-2 rounded-full bg-[#1A1B1E] dark:bg-[#E2E4E9]" />
           Compromissos
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full bg-[#246A49] dark:bg-[#4AA878]" />
+          <span className="w-2 h-2 rounded-full bg-emerald-600 dark:bg-emerald-400" />
           Tarefas pendentes
         </span>
         <span className="inline-flex items-center gap-1.5">
@@ -157,7 +157,7 @@ export const MonthCalendarGrid: React.FC<MonthCalendarGridProps> = ({
           Rascunhos
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <Cake className="w-3 h-3 text-[#A9442E] dark:text-[#E07A5F]" />
+          <Cake className="w-3 h-3 text-rose-600 dark:text-rose-400" />
           Aniversários
         </span>
         <span className="inline-flex items-center gap-1.5">

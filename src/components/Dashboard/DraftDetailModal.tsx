@@ -191,11 +191,11 @@ export const DraftDetailModal: React.FC<DraftDetailModalProps> = ({
             role="dialog"
             aria-modal="true"
             aria-labelledby="draft-detail-modal-title"
-            className="w-full sm:max-w-md max-h-[90dvh] flex flex-col overflow-hidden bg-[#FFFFFF] dark:bg-[#191513] border-t sm:border border-[#E5DEC9] dark:border-[#2C2522] rounded-t-3xl sm:rounded-3xl shadow-2xl animate-bottom-sheet"
+            className="w-full sm:max-w-md max-h-[90dvh] flex flex-col overflow-hidden bg-[#FFFFFF] dark:bg-[#1A1C21] border-t sm:border border-[#E5E7EB] dark:border-[#2A2D35] rounded-t-3xl sm:rounded-3xl shadow-2xl animate-bottom-sheet"
           >
             {/* Cabeçalho fixo espelhando AgendaEventDetailModal */}
-            <div className="px-5 sm:px-6 pt-3 sm:pt-5 pb-3 border-b border-[#EFE9DF] dark:border-[#241E1B] shrink-0">
-              <div className="sm:hidden w-10 h-1 rounded-full bg-[#D8CFC0] dark:bg-[#3A322D] mx-auto mb-3" />
+            <div className="px-5 sm:px-6 pt-3 sm:pt-5 pb-3 border-b border-[#F3F4F6] dark:border-[#22252C] shrink-0">
+              <div className="sm:hidden w-10 h-1 rounded-full bg-[#D1D5DB] dark:bg-[#363A45] mx-auto mb-3" />
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center gap-2.5 min-w-0 flex-1">
                   <div
@@ -206,11 +206,11 @@ export const DraftDetailModal: React.FC<DraftDetailModalProps> = ({
                   <div className="min-w-0 flex-1">
                     <h3
                       id="draft-detail-modal-title"
-                      className="font-display text-base font-semibold text-[#1D1816] dark:text-[#F5EFE6] truncate"
+                      className="font-display text-base font-semibold text-[#1A1B1E] dark:text-[#F4F5F7] truncate"
                     >
                       {draft.title || 'Rascunho'}
                     </h3>
-                    <p className="text-xs font-mono tabular-nums text-[#5C534E] dark:text-[#AFA69F] truncate">
+                    <p className="text-xs font-mono tabular-nums text-[#6B7280] dark:text-[#A1A6B3] truncate">
                       Atualizado {updatedLabel}
                       {scheduledLabel ? ` · Agenda: ${scheduledLabel}` : ''}
                     </p>
@@ -226,7 +226,7 @@ export const DraftDetailModal: React.FC<DraftDetailModalProps> = ({
                     className={`pressable h-10 px-2.5 rounded-full text-xs font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap ${
                       copiedFeedback
                         ? 'bg-[#E5F2EC] dark:bg-[#172B22] text-[#246A49] dark:text-[#4AA878]'
-                        : 'text-[#5C534E] dark:text-[#AFA69F] hover:text-[#1D1816] dark:hover:text-[#F5EFE6] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B]'
+                        : 'text-[#6B7280] dark:text-[#A1A6B3] hover:text-[#1A1B1E] dark:hover:text-[#F4F5F7] hover:bg-[#F2F3F5] dark:hover:bg-[#24272E]'
                     }`}
                   >
                     {copiedFeedback ? (
@@ -252,8 +252,8 @@ export const DraftDetailModal: React.FC<DraftDetailModalProps> = ({
                     aria-label={draft.isPinned ? 'Desafixar rascunho' : 'Fixar rascunho'}
                     className={`pressable w-10 h-10 rounded-full flex items-center justify-center cursor-pointer shrink-0 ${
                       draft.isPinned
-                        ? 'text-[#B46914] dark:text-[#E0A148] bg-[#F8EFE2] dark:bg-[#2C2317]'
-                        : 'text-[#847870] hover:text-[#1D1816] dark:hover:text-[#F5EFE6] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B]'
+                        ? 'text-[#8C5E22] dark:text-[#E2C8A0] bg-[#FAF2E4] dark:bg-[#231D16]'
+                        : 'text-[#9CA3AF] hover:text-[#1A1B1E] dark:hover:text-[#F4F5F7] hover:bg-[#F2F3F5] dark:hover:bg-[#24272E]'
                     }`}
                   >
                     {draft.isPinned ? <Pin className="w-4 h-4" /> : <PinOff className="w-4 h-4" />}
@@ -266,7 +266,7 @@ export const DraftDetailModal: React.FC<DraftDetailModalProps> = ({
                       onClose();
                     }}
                     aria-label="Fechar"
-                    className="pressable w-10 h-10 rounded-full text-[#847870] hover:text-[#1D1816] dark:hover:text-[#F5EFE6] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] flex items-center justify-center cursor-pointer shrink-0"
+                    className="pressable w-10 h-10 rounded-full text-[#9CA3AF] hover:text-[#1A1B1E] dark:hover:text-[#F4F5F7] hover:bg-[#F2F3F5] dark:hover:bg-[#24272E] flex items-center justify-center cursor-pointer shrink-0"
                   >
                     <X className="w-5 h-5" />
                   </button>
@@ -277,10 +277,10 @@ export const DraftDetailModal: React.FC<DraftDetailModalProps> = ({
             {/* Corpo rolável */}
             <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-5 sm:p-6 pb-[max(1.25rem,env(safe-area-inset-bottom,0px))] sm:pb-6 space-y-4 keyboard-modal-sheet">
               {/* Vínculo rápido com dia da Agenda + Cor sutil */}
-              <div className="space-y-2.5 pb-3 border-b border-[#EFE9DF] dark:border-[#241E1B]">
+              <div className="space-y-2.5 pb-3 border-b border-[#F3F4F6] dark:border-[#22252C]">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-[#5C534E] dark:text-[#AFA69F] inline-flex items-center gap-1.5">
-                    <Calendar className="w-3.5 h-3.5 text-[#A9442E] dark:text-[#E07A5F]" />
+                  <span className="text-xs font-semibold text-[#6B7280] dark:text-[#A1A6B3] inline-flex items-center gap-1.5">
+                    <Calendar className="w-3.5 h-3.5 text-[#E05A47]" />
                     <span>
                       {scheduledLabel ? `Agenda: ${scheduledLabel}` : 'Vincular a um dia'}
                     </span>
@@ -295,10 +295,10 @@ export const DraftDetailModal: React.FC<DraftDetailModalProps> = ({
                           scheduledDate: draft.scheduledDate === todayStr ? undefined : todayStr,
                         });
                       }}
-                      className={`pressable min-h-[32px] px-2.5 rounded-lg text-[11px] font-semibold border cursor-pointer transition-colors whitespace-nowrap ${
+                      className={`pressable min-h-[32px] px-3 rounded-full text-[11px] font-semibold border cursor-pointer transition-colors whitespace-nowrap ${
                         draft.scheduledDate === todayStr
-                          ? 'bg-[#A9442E] dark:bg-[#E07A5F] border-[#A9442E] dark:border-[#E07A5F] text-white dark:text-[#13100E]'
-                          : 'border-[#E5DEC9] dark:border-[#2C2522] text-[#5C534E] dark:text-[#AFA69F] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B]'
+                          ? 'bg-[#1A1B1E] dark:bg-[#F4F5F7] border-[#1A1B1E] dark:border-[#F4F5F7] text-white dark:text-[#111215]'
+                          : 'border-[#E5E7EB] dark:border-[#2A2D35] text-[#6B7280] dark:text-[#A1A6B3] hover:bg-[#F2F3F5] dark:hover:bg-[#24272E]'
                       }`}
                     >
                       Hoje
@@ -312,10 +312,10 @@ export const DraftDetailModal: React.FC<DraftDetailModalProps> = ({
                             draft.scheduledDate === tomorrowStr ? undefined : tomorrowStr,
                         });
                       }}
-                      className={`pressable min-h-[32px] px-2.5 rounded-lg text-[11px] font-semibold border cursor-pointer transition-colors whitespace-nowrap ${
+                      className={`pressable min-h-[32px] px-3 rounded-full text-[11px] font-semibold border cursor-pointer transition-colors whitespace-nowrap ${
                         draft.scheduledDate === tomorrowStr
-                          ? 'bg-[#A9442E] dark:bg-[#E07A5F] border-[#A9442E] dark:border-[#E07A5F] text-white dark:text-[#13100E]'
-                          : 'border-[#E5DEC9] dark:border-[#2C2522] text-[#5C534E] dark:text-[#AFA69F] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B]'
+                          ? 'bg-[#1A1B1E] dark:bg-[#F4F5F7] border-[#1A1B1E] dark:border-[#F4F5F7] text-white dark:text-[#111215]'
+                          : 'border-[#E5E7EB] dark:border-[#2A2D35] text-[#6B7280] dark:text-[#A1A6B3] hover:bg-[#F2F3F5] dark:hover:bg-[#24272E]'
                       }`}
                     >
                       Amanhã
@@ -330,7 +330,7 @@ export const DraftDetailModal: React.FC<DraftDetailModalProps> = ({
                         });
                       }}
                       aria-label="Data vinculada na Agenda"
-                      className="h-8 px-2 rounded-lg border border-[#E5DEC9] dark:border-[#2C2522] bg-[#FAF7F2] dark:bg-[#13100E] text-[11px] font-mono tabular-nums text-[#1D1816] dark:text-[#F5EFE6] cursor-pointer"
+                      className="h-8 px-2 rounded-lg border border-[#E5E7EB] dark:border-[#2A2D35] bg-[#F7F8FA] dark:bg-[#111215] text-[11px] font-mono tabular-nums text-[#1A1B1E] dark:text-[#F4F5F7] cursor-pointer"
                     />
                     {draft.scheduledDate && onOpenAgendaDate && (
                       <button
@@ -341,7 +341,7 @@ export const DraftDetailModal: React.FC<DraftDetailModalProps> = ({
                           onClose();
                           onOpenAgendaDate(targetDate);
                         }}
-                        className="pressable min-h-[32px] px-2.5 rounded-lg text-[11px] font-semibold text-[#A9442E] dark:text-[#E07A5F] hover:bg-[#F4E6DF] dark:hover:bg-[#2B1F1B] inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                        className="pressable min-h-[32px] px-2.5 rounded-full text-[11px] font-semibold text-[#1A1B1E] dark:text-[#F4F5F7] hover:bg-[#F2F3F5] dark:hover:bg-[#24272E] inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
                       >
                         <span>Ver dia</span>
                         <ArrowRight className="w-3 h-3" />
@@ -352,7 +352,7 @@ export const DraftDetailModal: React.FC<DraftDetailModalProps> = ({
 
                 {/* Seletor rápido de cor sutil */}
                 <div className="flex items-center justify-between gap-2 pt-1">
-                  <span className="text-[11px] font-medium text-[#847870] dark:text-[#AFA69F]">
+                  <span className="text-[11px] font-medium text-[#9CA3AF] dark:text-[#A1A6B3]">
                     Cor da nota
                   </span>
                   <div className="flex items-center gap-1.5" role="group" aria-label="Cor da nota">
@@ -375,11 +375,11 @@ export const DraftDetailModal: React.FC<DraftDetailModalProps> = ({
                             opt.swatchClass
                           } ${
                             selected
-                              ? 'ring-2 ring-[#A9442E] dark:ring-[#E07A5F] ring-offset-1 ring-offset-[#FFFFFF] dark:ring-offset-[#191513] scale-105'
+                              ? 'ring-2 ring-[#1A1B1E] dark:ring-[#F4F5F7] ring-offset-1 ring-offset-[#FFFFFF] dark:ring-offset-[#1A1C21] scale-105'
                               : 'opacity-85 hover:opacity-100'
                           }`}
                         >
-                          {selected && <Check className="w-3 h-3 text-[#1D1816] dark:text-[#F5EFE6]" />}
+                          {selected && <Check className="w-3 h-3 text-[#1A1B1E] dark:text-[#F4F5F7]" />}
                         </button>
                       );
                     })}
@@ -389,7 +389,7 @@ export const DraftDetailModal: React.FC<DraftDetailModalProps> = ({
 
               {/* Texto completo legível */}
               {draft.content && draft.content !== draft.title && (
-                <p className="text-xs sm:text-sm text-[#1D1816] dark:text-[#F5EFE6] leading-relaxed whitespace-pre-wrap">
+                <p className="text-xs sm:text-sm text-[#1A1B1E] dark:text-[#F4F5F7] leading-relaxed whitespace-pre-wrap">
                   {draft.content}
                 </p>
               )}
@@ -398,7 +398,7 @@ export const DraftDetailModal: React.FC<DraftDetailModalProps> = ({
               <div className="space-y-1.5">
                 {items.length > 0 && (
                   <>
-                    <div className="flex items-center justify-between text-[11px] font-mono tabular-nums text-[#5C534E] dark:text-[#AFA69F]">
+                    <div className="flex items-center justify-between text-[11px] font-mono tabular-nums text-[#6B7280] dark:text-[#A1A6B3]">
                       <span>Checklist</span>
                       <span
                         className={
@@ -410,7 +410,7 @@ export const DraftDetailModal: React.FC<DraftDetailModalProps> = ({
                         {completedCount}/{items.length} ({checklistPct}%)
                       </span>
                     </div>
-                    <div className="w-full h-1.5 rounded-full bg-[#EFE9DF] dark:bg-[#241E1B] overflow-hidden mb-1">
+                    <div className="w-full h-1.5 rounded-full bg-[#F2F3F5] dark:bg-[#24272E] overflow-hidden mb-1">
                       <div
                         className="h-full rounded-full bg-[#246A49] dark:bg-[#4AA878] transition-[width] duration-200"
                         style={{ width: `${checklistPct}%` }}
@@ -423,13 +423,13 @@ export const DraftDetailModal: React.FC<DraftDetailModalProps> = ({
                           key={item.id}
                           type="button"
                           onClick={() => toggleDraftChecklistItem(draft.id, item.id)}
-                          className="w-[calc(100%+0.75rem)] min-h-[44px] py-1.5 px-1.5 -mx-1.5 rounded-xl hover:bg-[#FAF7F2] dark:hover:bg-[#241E1B] flex items-center gap-2.5 text-left cursor-pointer transition-colors"
+                          className="w-[calc(100%+0.75rem)] min-h-[44px] py-1.5 px-1.5 -mx-1.5 rounded-xl hover:bg-[#F7F8FA] dark:hover:bg-[#24272E] flex items-center gap-2.5 text-left cursor-pointer transition-colors"
                         >
                           <span
                             className={`w-4 h-4 rounded-sm flex items-center justify-center shrink-0 transition-colors border ${
                               item.completed
                                 ? 'bg-[#246A49] border-[#246A49] text-white animate-check-pop'
-                                : 'border-[#D8CFC0] dark:border-[#3A322D]'
+                                : 'border-[#D1D5DB] dark:border-[#363A45]'
                             }`}
                           >
                             {item.completed && <Check className="w-3 h-3 stroke-[3]" />}
@@ -437,8 +437,8 @@ export const DraftDetailModal: React.FC<DraftDetailModalProps> = ({
                           <span
                             className={`text-xs sm:text-sm leading-snug ${
                               item.completed
-                                ? 'line-through text-[#8D827A]'
-                                : 'text-[#1D1816] dark:text-[#F5EFE6]'
+                                ? 'line-through text-[#9CA3AF]'
+                                : 'text-[#1A1B1E] dark:text-[#F4F5F7]'
                             }`}
                           >
                             {item.text}
@@ -470,7 +470,7 @@ export const DraftDetailModal: React.FC<DraftDetailModalProps> = ({
                       <button
                         type="submit"
                         aria-label="Adicionar item"
-                        className="pressable h-10 px-3 rounded-xl bg-[#A9442E] hover:bg-[#933824] dark:bg-[#E07A5F] dark:text-[#13100E] text-white text-xs font-semibold cursor-pointer shrink-0"
+                        className="pressable h-10 px-3.5 rounded-full bg-[#1A1B1E] hover:bg-[#2C2E33] dark:bg-[#F4F5F7] dark:hover:bg-[#E5E7EB] dark:text-[#111215] text-white text-xs font-semibold cursor-pointer shrink-0"
                       >
                         <Plus className="w-4 h-4" />
                       </button>
@@ -487,7 +487,7 @@ export const DraftDetailModal: React.FC<DraftDetailModalProps> = ({
                       key={img.id}
                       type="button"
                       onClick={() => setPreviewImage({ dataUrl: img.dataUrl, title: draft.title })}
-                      className="relative aspect-[4/3] rounded-xl overflow-hidden bg-[#EFE9DF] dark:bg-[#241E1B] ring-1 ring-black/5 dark:ring-white/10 cursor-pointer group"
+                      className="relative aspect-[4/3] rounded-xl overflow-hidden bg-[#F2F3F5] dark:bg-[#24272E] ring-1 ring-black/5 dark:ring-white/10 cursor-pointer group"
                     >
                       <img
                         src={img.dataUrl}
@@ -510,7 +510,7 @@ export const DraftDetailModal: React.FC<DraftDetailModalProps> = ({
               )}
 
               {/* Rodapé de ações rápidas espelhando AgendaEventDetailModal */}
-              <div className="grid grid-cols-1 gap-2 pt-3 border-t border-[#EFE9DF] dark:border-[#241E1B]">
+              <div className="grid grid-cols-1 gap-2 pt-3 border-t border-[#F3F4F6] dark:border-[#22252C]">
                 <div className="grid grid-cols-3 gap-2">
                   <button
                     type="button"
@@ -519,7 +519,7 @@ export const DraftDetailModal: React.FC<DraftDetailModalProps> = ({
                       onConvertToTask(draft);
                       onClose();
                     }}
-                    className="pressable min-h-[44px] px-2.5 rounded-xl bg-[#A9442E] hover:bg-[#933824] dark:bg-[#E07A5F] dark:text-[#13100E] text-white text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+                    className="pressable min-h-[44px] px-2.5 rounded-full bg-[#1A1B1E] hover:bg-[#2C2E33] dark:bg-[#F4F5F7] dark:hover:bg-[#E5E7EB] dark:text-[#111215] text-white text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
                   >
                     <CheckSquare className="w-3.5 h-3.5 shrink-0" />
                     <span>Tarefa</span>
@@ -532,7 +532,7 @@ export const DraftDetailModal: React.FC<DraftDetailModalProps> = ({
                       onClose();
                       onConvertToFinance(draft);
                     }}
-                    className="pressable min-h-[44px] px-2.5 rounded-xl border border-[#BFE0CC] dark:border-[#284D3C] bg-[#E7F3EC] dark:bg-[#172820] text-[#246A49] dark:text-[#4AA878] text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+                    className="pressable min-h-[44px] px-2.5 rounded-full border border-[#BFE0CC] dark:border-[#284D3C] bg-[#E7F3EC] dark:bg-[#172820] text-[#246A49] dark:text-[#4AA878] text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
                   >
                     <DollarSign className="w-3.5 h-3.5 shrink-0" />
                     <span>Gasto</span>
@@ -545,7 +545,7 @@ export const DraftDetailModal: React.FC<DraftDetailModalProps> = ({
                       onClose();
                       onConvertToEvent(draft);
                     }}
-                    className="pressable min-h-[44px] px-2.5 rounded-xl border border-[#EAD5AE] dark:border-[#4A3A20] bg-[#FDF6E8] dark:bg-[#221B11] text-[#B46914] dark:text-[#E0A148] text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+                    className="pressable min-h-[44px] px-2.5 rounded-full border border-[#E9D9BE] dark:border-[#4A3B26] bg-[#FAF2E4] dark:bg-[#231D16] text-[#8C5E22] dark:text-[#E2C8A0] text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
                   >
                     <CalendarPlus className="w-3.5 h-3.5 shrink-0" />
                     <span>Evento</span>
@@ -561,7 +561,7 @@ export const DraftDetailModal: React.FC<DraftDetailModalProps> = ({
                       onClose();
                       onEdit(currentDraft);
                     }}
-                    className="pressable min-h-[44px] px-3 rounded-xl border border-[#E5DEC9] dark:border-[#2C2522] text-[#1D1816] dark:text-[#F5EFE6] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="pressable min-h-[44px] px-3 rounded-full border border-[#E5E7EB] dark:border-[#2A2D35] text-[#1A1B1E] dark:text-[#F4F5F7] hover:bg-[#F2F3F5] dark:hover:bg-[#24272E] text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <Edit3 className="w-3.5 h-3.5" />
                     <span>Editar</span>
@@ -575,7 +575,7 @@ export const DraftDetailModal: React.FC<DraftDetailModalProps> = ({
                       onClose();
                       deleteDraftNote(id);
                     }}
-                    className="pressable min-h-[44px] px-3 rounded-xl bg-[#F7E5E7] dark:bg-[#2B1719] text-[#B93842] dark:text-[#E06A72] text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="pressable min-h-[44px] px-3 rounded-full bg-[#F7E5E7] dark:bg-[#2B1719] text-[#B93842] dark:text-[#E06A72] text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                     <span>Excluir</span>

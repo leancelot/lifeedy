@@ -116,14 +116,14 @@ export const CreditCardManagerModal: React.FC<CreditCardManagerModalProps> = ({
         <div
           role="dialog"
           aria-modal="true"
-          className="w-full sm:max-w-lg bg-[#FAF7F2] dark:bg-[#191513] border-t sm:border border-[#E5DEC9] dark:border-[#2C2522] rounded-t-3xl sm:rounded-3xl shadow-2xl keyboard-modal-sheet flex flex-col overflow-hidden animate-bottom-sheet"
+          className="w-full sm:max-w-lg bg-white dark:bg-[#1A1C21] border-t sm:border border-[#E5E7EB] dark:border-[#2A2D35] rounded-t-3xl sm:rounded-3xl shadow-2xl keyboard-modal-sheet flex flex-col overflow-hidden animate-bottom-sheet"
         >
-          <div className="shrink-0 px-5 sm:px-7 pt-3 sm:pt-6 pb-4 border-b border-zinc-100 dark:border-zinc-800">
-            <div className="sm:hidden w-10 h-1 rounded-full bg-zinc-300 dark:bg-zinc-700 mx-auto mb-3" />
+          <div className="shrink-0 px-5 sm:px-7 pt-3 sm:pt-6 pb-4 border-b border-[#F3F4F6] dark:border-[#22252C]">
+            <div className="sm:hidden w-10 h-1 rounded-full bg-[#D1D5DB] dark:bg-[#363A45] mx-auto mb-3" />
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
-                <CreditCard className="w-5 h-5 text-[#A9442E] dark:text-[#E07A5F] shrink-0" />
-                <h3 className="text-lg font-bold text-zinc-900 dark:text-zinc-100 truncate">
+                <CreditCard className="w-5 h-5 text-[#E05A47] dark:text-[#F08070] shrink-0" />
+                <h3 className="text-lg font-bold text-[#1A1B1E] dark:text-[#F4F5F7] truncate">
                   Cartões de Crédito
                 </h3>
               </div>
@@ -133,7 +133,7 @@ export const CreditCardManagerModal: React.FC<CreditCardManagerModalProps> = ({
                   hapticSelection();
                   onClose();
                 }}
-                className="pressable w-10 h-10 rounded-full text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-center cursor-pointer shrink-0"
+                className="pressable w-10 h-10 rounded-full text-[#9CA3AF] hover:text-[#1A1B1E] dark:hover:text-[#F4F5F7] hover:bg-[#F2F3F5] dark:hover:bg-[#24272E] flex items-center justify-center cursor-pointer shrink-0"
                 aria-label="Fechar"
               >
                 <X className="w-5 h-5" />
@@ -142,16 +142,16 @@ export const CreditCardManagerModal: React.FC<CreditCardManagerModalProps> = ({
           </div>
 
           <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 sm:px-7 py-4 pb-[max(1.25rem,env(safe-area-inset-bottom,0px))] sm:pb-6 space-y-5">
-            <form onSubmit={handleSubmit} className="space-y-3 bg-zinc-50/80 dark:bg-zinc-800/40 border border-zinc-200/80 dark:border-zinc-800 rounded-2xl p-4">
+            <form onSubmit={handleSubmit} className="space-y-3 bg-[#F7F8FA] dark:bg-[#111215] border border-[#E5E7EB] dark:border-[#2A2D35] rounded-2xl p-4">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-zinc-800 dark:text-zinc-200">
+                <span className="text-xs font-bold text-[#1A1B1E] dark:text-[#F4F5F7]">
                   {editingId ? 'Editar cartão' : 'Adicionar cartão'}
                 </span>
                 {editingId && (
                   <button
                     type="button"
                     onClick={resetForm}
-                    className="text-[11px] font-semibold text-[#A9442E] dark:text-[#E07A5F] hover:underline cursor-pointer"
+                    className="text-[11px] font-semibold text-[#E05A47] dark:text-[#F08070] hover:underline cursor-pointer"
                   >
                     Cancelar edição
                   </button>
@@ -159,7 +159,7 @@ export const CreditCardManagerModal: React.FC<CreditCardManagerModalProps> = ({
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1">
+                <label className="block text-[11px] font-semibold text-[#6B7280] dark:text-[#9CA3AF] mb-1">
                   Nome do cartão *
                 </label>
                 <input
@@ -174,7 +174,7 @@ export const CreditCardManagerModal: React.FC<CreditCardManagerModalProps> = ({
 
               <div className="grid grid-cols-3 gap-2.5">
                 <div>
-                  <label className="block text-[11px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1">
+                  <label className="block text-[11px] font-semibold text-[#6B7280] dark:text-[#9CA3AF] mb-1">
                     Fecha dia *
                   </label>
                   <input
@@ -188,7 +188,7 @@ export const CreditCardManagerModal: React.FC<CreditCardManagerModalProps> = ({
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1">
+                  <label className="block text-[11px] font-semibold text-[#6B7280] dark:text-[#9CA3AF] mb-1">
                     Vence dia *
                   </label>
                   <input
@@ -202,7 +202,7 @@ export const CreditCardManagerModal: React.FC<CreditCardManagerModalProps> = ({
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1">
+                  <label className="block text-[11px] font-semibold text-[#6B7280] dark:text-[#9CA3AF] mb-1">
                     Limite (opc.)
                   </label>
                   <input
@@ -226,7 +226,7 @@ export const CreditCardManagerModal: React.FC<CreditCardManagerModalProps> = ({
                       onClick={() => setColor(swatch)}
                       aria-label={`Cor ${swatch}`}
                       className={`w-6 h-6 rounded-full cursor-pointer transition-transform ${
-                        color === swatch ? 'ring-2 ring-offset-2 ring-zinc-900 dark:ring-white scale-110' : ''
+                        color === swatch ? 'ring-2 ring-offset-2 ring-[#1A1B1E] dark:ring-[#F4F5F7] scale-110' : ''
                       }`}
                       style={{ backgroundColor: swatch }}
                     />
@@ -235,7 +235,7 @@ export const CreditCardManagerModal: React.FC<CreditCardManagerModalProps> = ({
 
                 <button
                   type="submit"
-                  className="pressable min-h-[40px] px-4 rounded-xl bg-[#A9442E] hover:bg-[#8E3624] dark:bg-[#E07A5F] dark:hover:bg-[#C9674D] text-white dark:text-[#191513] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+                  className="pressable min-h-[40px] px-4 rounded-full bg-[#1A1B1E] hover:bg-[#2C2E33] dark:bg-[#F4F5F7] dark:hover:bg-[#E5E7EB] text-white dark:text-[#111215] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer shrink-0"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>{editingId ? 'Salvar' : 'Adicionar'}</span>
@@ -244,31 +244,31 @@ export const CreditCardManagerModal: React.FC<CreditCardManagerModalProps> = ({
             </form>
 
             <div className="space-y-2">
-              <h4 className="text-xs font-bold text-zinc-500 dark:text-zinc-400">
+              <h4 className="text-xs font-bold text-[#6B7280] dark:text-[#9CA3AF]">
                 Seus cartões ({creditCards.length})
               </h4>
 
               {creditCards.length === 0 ? (
-                <p className="text-xs text-zinc-500 dark:text-zinc-400 py-4 text-center">
+                <p className="text-xs text-[#6B7280] dark:text-[#9CA3AF] py-4 text-center">
                   Nenhum cartão cadastrado ainda. Adicione um cartão acima para agrupar suas faturas e parcelas automaticamente.
                 </p>
               ) : (
-                <div className="divide-y divide-zinc-100 dark:divide-zinc-800 border border-zinc-200/80 dark:border-zinc-800 rounded-2xl overflow-hidden">
+                <div className="divide-y divide-[#F3F4F6] dark:divide-[#22252C] border border-[#E5E7EB] dark:border-[#2A2D35] rounded-2xl overflow-hidden">
                   {creditCards.map((card) => (
                     <div
                       key={card.id}
-                      className="p-3.5 flex items-center justify-between gap-3 bg-white dark:bg-zinc-900"
+                      className="p-3.5 flex items-center justify-between gap-3 bg-white dark:bg-[#1A1C21]"
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         <span
                           className="w-3 h-8 rounded-full shrink-0"
-                          style={{ backgroundColor: card.color || '#B6543C' }}
+                          style={{ backgroundColor: card.color || '#E05A47' }}
                         />
                         <div className="min-w-0">
-                          <p className="text-sm font-bold text-zinc-900 dark:text-zinc-100 truncate">
+                          <p className="text-sm font-bold text-[#1A1B1E] dark:text-[#F4F5F7] truncate">
                             {card.name}
                           </p>
-                          <p className="text-[11px] text-zinc-500 dark:text-zinc-400 font-mono tabular-nums">
+                          <p className="text-[11px] text-[#6B7280] dark:text-[#9CA3AF] font-mono tabular-nums">
                             Fecha dia {card.closingDay} · Vence dia {card.dueDay}
                             {card.limit ? ` · Limite R$ ${card.limit.toLocaleString('pt-BR')}` : ''}
                           </p>
@@ -280,7 +280,7 @@ export const CreditCardManagerModal: React.FC<CreditCardManagerModalProps> = ({
                           type="button"
                           onClick={() => handleEdit(card)}
                           aria-label={`Editar ${card.name}`}
-                          className="pressable w-9 h-9 rounded-xl text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-center cursor-pointer"
+                          className="pressable w-9 h-9 rounded-full text-[#6B7280] hover:text-[#1A1B1E] dark:hover:text-[#F4F5F7] hover:bg-[#F2F3F5] dark:hover:bg-[#24272E] flex items-center justify-center cursor-pointer"
                         >
                           <Pencil className="w-3.5 h-3.5" />
                         </button>
@@ -288,7 +288,7 @@ export const CreditCardManagerModal: React.FC<CreditCardManagerModalProps> = ({
                           type="button"
                           onClick={() => onDeleteCard(card.id)}
                           aria-label={`Excluir ${card.name}`}
-                          className="pressable w-9 h-9 rounded-xl text-zinc-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 flex items-center justify-center cursor-pointer"
+                          className="pressable w-9 h-9 rounded-full text-[#9CA3AF] hover:text-[#B93842] hover:bg-[#F7E5E7] dark:hover:bg-[#2B1719] flex items-center justify-center cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -367,14 +367,14 @@ export const CustomCategoryModal: React.FC<CustomCategoryModalProps> = ({
         <div
           role="dialog"
           aria-modal="true"
-          className="w-full sm:max-w-md bg-white dark:bg-zinc-900 border-t sm:border border-zinc-200 dark:border-zinc-800 rounded-t-3xl sm:rounded-3xl shadow-2xl keyboard-modal-sheet flex flex-col overflow-hidden animate-bottom-sheet"
+          className="w-full sm:max-w-md bg-white dark:bg-[#1A1C21] border-t sm:border border-[#E5E7EB] dark:border-[#2A2D35] rounded-t-3xl sm:rounded-3xl shadow-2xl keyboard-modal-sheet flex flex-col overflow-hidden animate-bottom-sheet"
         >
-          <div className="shrink-0 px-5 sm:px-7 pt-3 sm:pt-6 pb-4 border-b border-zinc-100 dark:border-zinc-800">
-            <div className="sm:hidden w-10 h-1 rounded-full bg-zinc-300 dark:bg-zinc-700 mx-auto mb-3" />
+          <div className="shrink-0 px-5 sm:px-7 pt-3 sm:pt-6 pb-4 border-b border-[#F3F4F6] dark:border-[#22252C]">
+            <div className="sm:hidden w-10 h-1 rounded-full bg-[#D1D5DB] dark:bg-[#363A45] mx-auto mb-3" />
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
-                <Tag className="w-5 h-5 text-[#A9442E] dark:text-[#E07A5F] shrink-0" />
-                <h3 className="text-lg font-bold text-zinc-900 dark:text-zinc-100 truncate">
+                <Tag className="w-5 h-5 text-[#E05A47] dark:text-[#F08070] shrink-0" />
+                <h3 className="text-lg font-bold text-[#1A1B1E] dark:text-[#F4F5F7] truncate">
                   Categorias Próprias
                 </h3>
               </div>
@@ -384,7 +384,7 @@ export const CustomCategoryModal: React.FC<CustomCategoryModalProps> = ({
                   hapticSelection();
                   onClose();
                 }}
-                className="pressable w-10 h-10 rounded-full text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-center cursor-pointer shrink-0"
+                className="pressable w-10 h-10 rounded-full text-[#9CA3AF] hover:text-[#1A1B1E] dark:hover:text-[#F4F5F7] hover:bg-[#F2F3F5] dark:hover:bg-[#24272E] flex items-center justify-center cursor-pointer shrink-0"
                 aria-label="Fechar"
               >
                 <X className="w-5 h-5" />
@@ -393,16 +393,16 @@ export const CustomCategoryModal: React.FC<CustomCategoryModalProps> = ({
           </div>
 
           <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 sm:px-7 py-4 pb-[max(1.25rem,env(safe-area-inset-bottom,0px))] sm:pb-6 space-y-5">
-            <form onSubmit={handleSubmit} className="space-y-3 bg-zinc-50/80 dark:bg-zinc-800/40 border border-zinc-200/80 dark:border-zinc-800 rounded-2xl p-4">
+            <form onSubmit={handleSubmit} className="space-y-3 bg-[#F7F8FA] dark:bg-[#111215] border border-[#E5E7EB] dark:border-[#2A2D35] rounded-2xl p-4">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-zinc-800 dark:text-zinc-200">
+                <span className="text-xs font-bold text-[#1A1B1E] dark:text-[#F4F5F7]">
                   {editingId ? 'Editar categoria' : 'Nova categoria'}
                 </span>
                 {editingId && (
                   <button
                     type="button"
                     onClick={resetForm}
-                    className="text-[11px] font-semibold text-[#A9442E] dark:text-[#E07A5F] hover:underline cursor-pointer"
+                    className="text-[11px] font-semibold text-[#E05A47] dark:text-[#F08070] hover:underline cursor-pointer"
                   >
                     Cancelar
                   </button>
@@ -411,7 +411,7 @@ export const CustomCategoryModal: React.FC<CustomCategoryModalProps> = ({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
-                  <label className="block text-[11px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1">
+                  <label className="block text-[11px] font-semibold text-[#6B7280] dark:text-[#9CA3AF] mb-1">
                     Nome *
                   </label>
                   <input
@@ -424,7 +424,7 @@ export const CustomCategoryModal: React.FC<CustomCategoryModalProps> = ({
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-zinc-600 dark:text-zinc-400 mb-1">
+                  <label className="block text-[11px] font-semibold text-[#6B7280] dark:text-[#9CA3AF] mb-1">
                     Uso
                   </label>
                   <select
@@ -448,7 +448,7 @@ export const CustomCategoryModal: React.FC<CustomCategoryModalProps> = ({
                       onClick={() => setColor(swatch)}
                       aria-label={`Cor ${swatch}`}
                       className={`w-6 h-6 rounded-full cursor-pointer transition-transform ${
-                        color === swatch ? 'ring-2 ring-offset-2 ring-zinc-900 dark:ring-white scale-110' : ''
+                        color === swatch ? 'ring-2 ring-offset-2 ring-[#1A1B1E] dark:ring-[#F4F5F7] scale-110' : ''
                       }`}
                       style={{ backgroundColor: swatch }}
                     />
@@ -456,7 +456,7 @@ export const CustomCategoryModal: React.FC<CustomCategoryModalProps> = ({
                 </div>
                 <button
                   type="submit"
-                  className="pressable min-h-[40px] px-4 rounded-xl bg-[#A9442E] hover:bg-[#8E3624] dark:bg-[#E07A5F] dark:hover:bg-[#C9674D] text-white dark:text-[#191513] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+                  className="pressable min-h-[40px] px-4 rounded-full bg-[#1A1B1E] hover:bg-[#2C2E33] dark:bg-[#F4F5F7] dark:hover:bg-[#E5E7EB] text-white dark:text-[#111215] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer shrink-0"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>{editingId ? 'Salvar' : 'Criar'}</span>
@@ -465,20 +465,20 @@ export const CustomCategoryModal: React.FC<CustomCategoryModalProps> = ({
             </form>
 
             <div className="space-y-2">
-              <h4 className="text-xs font-bold text-zinc-500 dark:text-zinc-400">
+              <h4 className="text-xs font-bold text-[#6B7280] dark:text-[#9CA3AF]">
                 Suas categorias criadas ({customCategories.length})
               </h4>
 
               {customCategories.length === 0 ? (
-                <p className="text-xs text-zinc-500 dark:text-zinc-400 py-3 text-center">
+                <p className="text-xs text-[#6B7280] dark:text-[#9CA3AF] py-3 text-center">
                   As 10 categorias padrão já estão ativas. Crie acima categorias sob medida para o seu dia a dia.
                 </p>
               ) : (
-                <div className="divide-y divide-zinc-100 dark:divide-zinc-800 border border-zinc-200/80 dark:border-zinc-800 rounded-2xl overflow-hidden">
+                <div className="divide-y divide-[#F3F4F6] dark:divide-[#22252C] border border-[#E5E7EB] dark:border-[#2A2D35] rounded-2xl overflow-hidden">
                   {customCategories.map((cat) => (
                     <div
                       key={cat.id}
-                      className="p-3 flex items-center justify-between gap-2.5 bg-white dark:bg-zinc-900"
+                      className="p-3 flex items-center justify-between gap-2.5 bg-white dark:bg-[#1A1C21]"
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
                         <span
@@ -486,10 +486,10 @@ export const CustomCategoryModal: React.FC<CustomCategoryModalProps> = ({
                           style={{ backgroundColor: cat.color }}
                         />
                         <div className="min-w-0">
-                          <p className="text-xs font-bold text-zinc-900 dark:text-zinc-100 truncate">
+                          <p className="text-xs font-bold text-[#1A1B1E] dark:text-[#F4F5F7] truncate">
                             {cat.name}
                           </p>
-                          <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                          <p className="text-[11px] text-[#6B7280] dark:text-[#9CA3AF]">
                             {cat.type === 'despesa'
                               ? 'Despesas'
                               : cat.type === 'receita'
@@ -510,7 +510,7 @@ export const CustomCategoryModal: React.FC<CustomCategoryModalProps> = ({
                             setColor(cat.color);
                           }}
                           aria-label={`Editar ${cat.name}`}
-                          className="pressable w-8 h-8 rounded-lg text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-center cursor-pointer"
+                          className="pressable w-8 h-8 rounded-full text-[#6B7280] hover:text-[#1A1B1E] dark:hover:text-[#F4F5F7] hover:bg-[#F2F3F5] dark:hover:bg-[#24272E] flex items-center justify-center cursor-pointer"
                         >
                           <Pencil className="w-3.5 h-3.5" />
                         </button>
@@ -518,7 +518,7 @@ export const CustomCategoryModal: React.FC<CustomCategoryModalProps> = ({
                           type="button"
                           onClick={() => onDeleteCategory(cat.id)}
                           aria-label={`Excluir ${cat.name}`}
-                          className="pressable w-8 h-8 rounded-lg text-zinc-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 flex items-center justify-center cursor-pointer"
+                          className="pressable w-8 h-8 rounded-full text-[#9CA3AF] hover:text-[#B93842] hover:bg-[#F7E5E7] dark:hover:bg-[#2B1719] flex items-center justify-center cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -579,16 +579,16 @@ export const CardInvoiceDetailModal: React.FC<CardInvoiceDetailModalProps> = ({
         <div
           role="dialog"
           aria-modal="true"
-          className="w-full sm:max-w-lg bg-white dark:bg-zinc-900 border-t sm:border border-zinc-200 dark:border-zinc-800 rounded-t-3xl sm:rounded-3xl shadow-2xl keyboard-modal-sheet flex flex-col overflow-hidden animate-bottom-sheet"
+          className="w-full sm:max-w-lg bg-white dark:bg-[#1A1C21] border-t sm:border border-[#E5E7EB] dark:border-[#2A2D35] rounded-t-3xl sm:rounded-3xl shadow-2xl keyboard-modal-sheet flex flex-col overflow-hidden animate-bottom-sheet"
         >
-          <div className="shrink-0 px-5 sm:px-7 pt-3 sm:pt-6 pb-4 border-b border-zinc-100 dark:border-zinc-800">
-            <div className="sm:hidden w-10 h-1 rounded-full bg-zinc-300 dark:bg-zinc-700 mx-auto mb-3" />
+          <div className="shrink-0 px-5 sm:px-7 pt-3 sm:pt-6 pb-4 border-b border-[#F3F4F6] dark:border-[#22252C]">
+            <div className="sm:hidden w-10 h-1 rounded-full bg-[#D1D5DB] dark:bg-[#363A45] mx-auto mb-3" />
             <div className="flex items-center justify-between gap-2">
               <div className="min-w-0">
-                <h3 className="text-lg font-bold text-zinc-900 dark:text-zinc-100 truncate">
+                <h3 className="text-lg font-bold text-[#1A1B1E] dark:text-[#F4F5F7] truncate">
                   Fatura · {invoice.cardName}
                 </h3>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400 font-mono tabular-nums">
+                <p className="text-xs text-[#6B7280] dark:text-[#9CA3AF] font-mono tabular-nums">
                   {monthLabel}
                   {invoice.dueDate
                     ? ` · Vence em ${invoice.dueDate.split('-').reverse().join('/')}`
@@ -601,7 +601,7 @@ export const CardInvoiceDetailModal: React.FC<CardInvoiceDetailModalProps> = ({
                   hapticSelection();
                   onClose();
                 }}
-                className="pressable w-10 h-10 rounded-full text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-center cursor-pointer shrink-0"
+                className="pressable w-10 h-10 rounded-full text-[#9CA3AF] hover:text-[#1A1B1E] dark:hover:text-[#F4F5F7] hover:bg-[#F2F3F5] dark:hover:bg-[#24272E] flex items-center justify-center cursor-pointer shrink-0"
                 aria-label="Fechar"
               >
                 <X className="w-5 h-5" />
@@ -610,12 +610,12 @@ export const CardInvoiceDetailModal: React.FC<CardInvoiceDetailModalProps> = ({
           </div>
 
           <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 sm:px-7 py-4 space-y-4">
-            <div className="p-3.5 rounded-2xl bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200/70 dark:border-zinc-800 flex items-center justify-between gap-3">
+            <div className="p-3.5 rounded-2xl bg-[#F7F8FA] dark:bg-[#111215] border border-[#E5E7EB] dark:border-[#2A2D35] flex items-center justify-between gap-3">
               <div>
-                <span className="block text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">
+                <span className="block text-[11px] font-semibold text-[#6B7280] dark:text-[#9CA3AF]">
                   Total da fatura
                 </span>
-                <span className="text-xl font-extrabold font-mono tabular-nums text-zinc-900 dark:text-zinc-100">
+                <span className="text-xl font-extrabold font-mono tabular-nums text-[#1A1B1E] dark:text-[#F4F5F7]">
                   {formatMoney(invoice.total)}
                 </span>
               </div>
@@ -627,24 +627,24 @@ export const CardInvoiceDetailModal: React.FC<CardInvoiceDetailModalProps> = ({
                     onPayInvoice(pendingIds, invoice.cardName);
                     onClose();
                   }}
-                  className="pressable min-h-[42px] px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+                  className="pressable min-h-[42px] px-4 rounded-full bg-[#246A49] hover:bg-[#1D563B] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer shrink-0"
                 >
                   <CheckCheck className="w-4 h-4" />
                   <span>Pagar fatura ({formatMoney(invoice.pendingTotal)})</span>
                 </button>
               ) : (
-                <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400">
+                <span className="text-xs font-bold text-[#246A49] dark:text-[#4AA878]">
                   Fatura paga
                 </span>
               )}
             </div>
 
             {invoice.items.length === 0 ? (
-              <p className="text-xs text-zinc-500 dark:text-zinc-400 text-center py-6">
+              <p className="text-xs text-[#6B7280] dark:text-[#9CA3AF] text-center py-6">
                 Nenhum lançamento nesta fatura para este mês.
               </p>
             ) : (
-              <div className="divide-y divide-zinc-100 dark:divide-zinc-800">
+              <div className="divide-y divide-[#F3F4F6] dark:divide-[#22252C]">
                 {invoice.items.map((item) => (
                   <button
                     key={item.id}
@@ -653,13 +653,13 @@ export const CardInvoiceDetailModal: React.FC<CardInvoiceDetailModalProps> = ({
                       onClose();
                       onEditTransaction(item);
                     }}
-                    className="w-full py-3 flex items-center justify-between gap-3 text-left hover:bg-zinc-50 dark:hover:bg-zinc-800/40 px-2 rounded-xl transition-colors cursor-pointer"
+                    className="w-full py-3 flex items-center justify-between gap-3 text-left hover:bg-[#F7F8FA] dark:hover:bg-[#111215] px-2.5 rounded-xl transition-colors cursor-pointer"
                   >
                     <div className="min-w-0 space-y-0.5">
-                      <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 truncate">
+                      <p className="text-sm font-semibold text-[#1A1B1E] dark:text-[#F4F5F7] truncate">
                         {item.title}
                       </p>
-                      <p className="text-[11px] text-zinc-500 dark:text-zinc-400 font-mono tabular-nums">
+                      <p className="text-[11px] text-[#6B7280] dark:text-[#9CA3AF] font-mono tabular-nums">
                         {getCategoryLabel(item.category)}
                         {item.installmentNumber && item.installmentTotal
                           ? ` · Parcela ${item.installmentNumber}/${item.installmentTotal}`
@@ -668,7 +668,7 @@ export const CardInvoiceDetailModal: React.FC<CardInvoiceDetailModalProps> = ({
                         {item.status === 'pending' ? 'Em aberto' : 'Pago'}
                       </p>
                     </div>
-                    <span className="text-sm font-bold font-mono tabular-nums text-zinc-900 dark:text-zinc-100 shrink-0">
+                    <span className="text-sm font-bold font-mono tabular-nums text-[#1A1B1E] dark:text-[#F4F5F7] shrink-0">
                       {formatMoney(item.amount)}
                     </span>
                   </button>
@@ -718,13 +718,13 @@ export const DeleteInstallmentScopeModal: React.FC<DeleteInstallmentScopeModalPr
         <div
           role="dialog"
           aria-modal="true"
-          className="w-full sm:max-w-sm bg-white dark:bg-zinc-900 border-t sm:border border-zinc-200 dark:border-zinc-800 rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 sm:p-6 pb-[max(1.25rem,env(safe-area-inset-bottom,0px))] sm:pb-6 space-y-4 animate-bottom-sheet"
+          className="w-full sm:max-w-sm bg-white dark:bg-[#1A1C21] border-t sm:border border-[#E5E7EB] dark:border-[#2A2D35] rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 sm:p-6 pb-[max(1.25rem,env(safe-area-inset-bottom,0px))] sm:pb-6 space-y-4 animate-bottom-sheet"
         >
           <div className="space-y-1">
-            <h3 className="text-base font-bold text-zinc-900 dark:text-zinc-100">
+            <h3 className="text-base font-bold text-[#1A1B1E] dark:text-[#F4F5F7]">
               Excluir compra parcelada
             </h3>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
+            <p className="text-xs text-[#6B7280] dark:text-[#9CA3AF] leading-relaxed">
               &ldquo;{transaction.title}&rdquo; ({transaction.installmentNumber}/
               {transaction.installmentTotal}) faz parte de um parcelamento. Como deseja excluir?
             </p>
@@ -737,7 +737,7 @@ export const DeleteInstallmentScopeModal: React.FC<DeleteInstallmentScopeModalPr
                 onDeleteSingle(transaction.id);
                 onClose();
               }}
-              className="pressable w-full min-h-[44px] px-4 rounded-xl border border-zinc-200 dark:border-zinc-700 text-xs font-semibold text-zinc-800 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-zinc-800 cursor-pointer text-left"
+              className="pressable w-full min-h-[44px] px-4 rounded-full border border-[#E5E7EB] dark:border-[#2A2D35] text-xs font-semibold text-[#1A1B1E] dark:text-[#F4F5F7] hover:bg-[#F2F3F5] dark:hover:bg-[#24272E] cursor-pointer text-left"
             >
               Excluir apenas esta parcela ({transaction.installmentNumber}/
               {transaction.installmentTotal})
@@ -748,7 +748,7 @@ export const DeleteInstallmentScopeModal: React.FC<DeleteInstallmentScopeModalPr
                 onDeleteFromHere(transaction.installmentGroupId!, transaction.date);
                 onClose();
               }}
-              className="pressable w-full min-h-[44px] px-4 rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50/70 dark:bg-amber-950/30 text-xs font-semibold text-amber-900 dark:text-amber-200 hover:bg-amber-100/70 cursor-pointer text-left"
+              className="pressable w-full min-h-[44px] px-4 rounded-full border border-[#E9D9BE] dark:border-[#4A3B26] bg-[#FAF2E4] dark:bg-[#231D16] text-xs font-semibold text-[#8C5E22] dark:text-[#E2C8A0] hover:opacity-90 cursor-pointer text-left"
             >
               Excluir esta e as parcelas seguintes
             </button>
@@ -758,14 +758,14 @@ export const DeleteInstallmentScopeModal: React.FC<DeleteInstallmentScopeModalPr
                 onDeleteAll(transaction.installmentGroupId!);
                 onClose();
               }}
-              className="pressable w-full min-h-[44px] px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-xs font-semibold text-white cursor-pointer text-left"
+              className="pressable w-full min-h-[44px] px-4 rounded-full bg-[#B93842] hover:bg-[#9E2E37] text-xs font-semibold text-white cursor-pointer text-left"
             >
               Excluir todas as {transaction.installmentTotal} parcelas
             </button>
             <button
               type="button"
               onClick={onClose}
-              className="pressable w-full min-h-[40px] px-4 rounded-xl text-xs font-medium text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 cursor-pointer"
+              className="pressable w-full min-h-[40px] px-4 rounded-full text-xs font-medium text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#1A1B1E] dark:hover:text-[#F4F5F7] cursor-pointer"
             >
               Cancelar
             </button>

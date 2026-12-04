@@ -296,7 +296,7 @@ export const QrReceiptScannerView: React.FC<QrReceiptScannerViewProps> = ({
               <button
                 type="button"
                 onClick={() => void openAndroidPermissionSettings('appDetails')}
-                className="pressable min-h-[38px] px-3.5 py-1.5 rounded-xl bg-[#A9442E] hover:bg-[#8E3624] dark:bg-[#E07A5F] dark:hover:bg-[#C9674D] text-white dark:text-[#191513] text-[11px] font-semibold cursor-pointer"
+                className="pressable min-h-[38px] px-4 py-1.5 rounded-full bg-[#1A1B1E] hover:bg-[#2C2E33] dark:bg-[#F4F5F7] dark:hover:bg-[#E5E7EB] text-white dark:text-[#111215] text-[11px] font-semibold cursor-pointer"
               >
                 Abrir ajustes de câmera
               </button>
@@ -311,12 +311,12 @@ export const QrReceiptScannerView: React.FC<QrReceiptScannerViewProps> = ({
           type="button"
           disabled={isReadingFileQr}
           onClick={() => fileInputRef.current?.click()}
-          className="pressable flex-1 flex items-center justify-center gap-2 py-2.5 px-3 min-h-[44px] rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/70 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 text-xs font-semibold cursor-pointer disabled:opacity-60"
+          className="pressable flex-1 flex items-center justify-center gap-2 py-2.5 px-4 min-h-[44px] rounded-full border border-[#E5E7EB] dark:border-[#2A2D35] bg-[#F2F3F5] dark:bg-[#24272E] hover:bg-[#E5E7EB] dark:hover:bg-[#2F333C] text-[#1A1B1E] dark:text-[#F4F5F7] text-xs font-semibold cursor-pointer disabled:opacity-60"
         >
           {isReadingFileQr ? (
-            <Loader2 className="w-4 h-4 animate-spin text-[#A9442E] dark:text-[#E07A5F]" />
+            <Loader2 className="w-4 h-4 animate-spin text-[#E05A47] dark:text-[#F08070]" />
           ) : (
-            <ImageIcon className="w-4 h-4 text-[#A9442E] dark:text-[#E07A5F]" />
+            <ImageIcon className="w-4 h-4 text-[#E05A47] dark:text-[#F08070]" />
           )}
           <span>{isReadingFileQr ? 'Lendo QR da imagem...' : 'Ler QR Code de uma Foto'}</span>
         </button>
@@ -327,7 +327,7 @@ export const QrReceiptScannerView: React.FC<QrReceiptScannerViewProps> = ({
             stopCameraStream();
             onBackToUpload();
           }}
-          className="pressable py-2.5 px-4 min-h-[44px] rounded-2xl border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-semibold cursor-pointer whitespace-nowrap"
+          className="pressable py-2.5 px-4 min-h-[44px] rounded-full border border-[#E5E7EB] dark:border-[#2A2D35] text-[#6B7280] dark:text-[#9CA3AF] hover:bg-[#F2F3F5] dark:hover:bg-[#24272E] text-xs font-semibold cursor-pointer whitespace-nowrap"
         >
           Voltar
         </button>
@@ -350,8 +350,8 @@ export const QrReceiptScannerView: React.FC<QrReceiptScannerViewProps> = ({
         onSubmit={handleManualSubmit}
         className="p-3.5 rounded-2xl bg-zinc-50/70 dark:bg-zinc-800/40 border border-zinc-200/80 dark:border-zinc-700/80 space-y-2.5"
       >
-        <label className="flex items-center gap-1.5 text-xs font-semibold text-zinc-700 dark:text-zinc-200">
-          <KeyRound className="w-3.5 h-3.5 text-[#A9442E] dark:text-[#E07A5F]" />
+        <label className="flex items-center gap-1.5 text-xs font-semibold text-[#1A1B1E] dark:text-[#F4F5F7]">
+          <KeyRound className="w-3.5 h-3.5 text-[#E05A47] dark:text-[#F08070]" />
           <span>Ou cole a URL da NFC-e / chave de 44 dígitos</span>
         </label>
         <div className="flex gap-2">
@@ -363,11 +363,11 @@ export const QrReceiptScannerView: React.FC<QrReceiptScannerViewProps> = ({
               if (manualError) setManualError(null);
             }}
             placeholder="https://...fazenda...gov.br/... ou 44 dígitos"
-            className="lifeedy-field flex-1 min-w-0 min-h-0 h-10 text-xs bg-white dark:bg-zinc-900"
+            className="lifeedy-field flex-1 min-w-0 min-h-0 h-10 text-xs bg-white dark:bg-[#111215]"
           />
           <button
             type="submit"
-            className="pressable px-4 py-2 min-h-[40px] rounded-xl bg-[#A9442E] hover:bg-[#8E3624] dark:bg-[#E07A5F] dark:hover:bg-[#C9674D] text-white dark:text-[#191513] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+            className="pressable px-4 py-2 min-h-[40px] rounded-full bg-[#1A1B1E] hover:bg-[#2C2E33] dark:bg-[#F4F5F7] dark:hover:bg-[#E5E7EB] text-white dark:text-[#111215] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shrink-0"
           >
             <Search className="w-3.5 h-3.5" />
             <span>Consultar</span>

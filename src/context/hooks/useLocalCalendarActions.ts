@@ -12,7 +12,7 @@ import {
   parseIcsToLocalEvents,
 } from '../../services/icsCalendarService';
 import { hapticImpactLight, hapticSuccess, hapticWarning } from '../../services/hapticsService';
-import { LocalCalendarEvent, LocalSpecialDate, TaskItem } from '../../types';
+import { DraftImageAttachment, LocalCalendarEvent, LocalSpecialDate, TaskItem } from '../../types';
 import { formatLocalDateIso } from '../../utils/dateUtils';
 import { ConfirmActionInput } from './useConfirmDialog';
 
@@ -24,6 +24,7 @@ export interface CalendarEventPayload {
   endDateTime: string;
   allDay?: boolean;
   date?: string;
+  images?: DraftImageAttachment[];
 }
 
 export interface IcsImportSummary {
@@ -171,6 +172,7 @@ export function useLocalCalendarActions({
         eventCategory: 'event',
         source: 'local',
         editable: true,
+        ...(eventData.images && eventData.images.length > 0 ? { images: eventData.images } : {}),
       };
 
       hapticSuccess();
@@ -205,6 +207,9 @@ export function useLocalCalendarActions({
                 start: startObj,
                 end: endObj,
                 editable: true,
+                ...(eventData.images !== undefined
+                  ? { images: eventData.images.length > 0 ? eventData.images : undefined }
+                  : {}),
               }
             : ev
         )
@@ -266,9 +271,10 @@ export function useLocalCalendarActions({
 
       const created = addLocalEvent({
         summary: task.title,
-        description: task.description || 'Agendado a partir de tarefa no Lifeedy',
+        description: task.description || 'Agendado a partir de tarefa',
         startDateTime: startDate.toISOString(),
         endDateTime: endDate.toISOString(),
+        ...(task.images && task.images.length > 0 ? { images: task.images } : {}),
       });
 
       updateTask(task.id, { linkedEventId: created.id });
@@ -305,7 +311,7 @@ export function useLocalCalendarActions({
     const icsContent = exportLocalEventsToIcs(localEvents);
     const today = formatLocalDateIso();
     void shareOrDownloadTextFile({
-      fileName: `Lifeedy_Agenda_${today}.ics`,
+      fileName: `Agenda_${today}.ics`,
       content: icsContent,
       mimeType: 'text/calendar;charset=utf-8',
       chooserTitle: 'Exportar Agenda (.ics)',

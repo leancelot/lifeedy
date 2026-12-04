@@ -44,100 +44,86 @@ export const MobileNav: React.FC<MobileNavProps> = ({
       <nav
         data-tour="nav-bar"
         aria-label="Navegação principal"
-        className="pointer-events-auto w-full bg-[#FAF7F2]/95 dark:bg-[#13100E]/95 backdrop-blur-xl border-t border-[#E5DEC9] dark:border-[#2C2522] px-2 pb-[max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px),4px)]"
+        className="pointer-events-auto w-full bg-white/95 dark:bg-[#181A20]/95 backdrop-blur-xl border-t border-[#E5E7EB] dark:border-[#2A2D35] px-2 pb-[max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px),4px)]"
       >
-        <div className="mx-auto max-w-lg grid grid-cols-4 items-center gap-1 h-[58px]">
-          {/* 1. Início */}
+        <div className="mx-auto max-w-lg grid grid-cols-4 items-center gap-1 h-[60px]">
+          {/* 1. Início (somente ícone) */}
           <button
             type="button"
             onClick={() => handleTabClick('dashboard')}
+            aria-label="Início"
+            title="Início"
             aria-current={currentTab === 'dashboard' ? 'page' : undefined}
             className={`relative flex flex-col items-center justify-center min-h-[44px] h-full select-none transition-colors active:scale-95 cursor-pointer ${
               currentTab === 'dashboard'
-                ? 'text-[#A9442E] dark:text-[#E07A5F]'
-                : 'text-[#5C534E] dark:text-[#AFA69F] hover:text-[#1D1816] dark:hover:text-[#F5EFE6]'
+                ? 'text-[#1A1B1E] dark:text-[#F4F5F7]'
+                : 'text-[#80868B] dark:text-[#9CA3AF] hover:text-[#1A1B1E] dark:hover:text-[#F4F5F7]'
             }`}
           >
+            <LayoutGrid className="w-[21px] h-[21px]" />
             {currentTab === 'dashboard' && (
-              <span className="absolute top-0 w-8 h-0.5 rounded-b-full bg-[#A9442E] dark:bg-[#E07A5F]" />
+              <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-[#E05A47]" />
             )}
-            <LayoutGrid className="w-[18px] h-[18px]" />
-            <span
-              className={`text-[10px] mt-1 leading-none tracking-tight whitespace-nowrap ${
-                currentTab === 'dashboard' ? 'font-bold' : 'font-medium'
-              }`}
-            >
-              Início
-            </span>
           </button>
 
-          {/* 2. Agenda */}
+          {/* 2. Agenda (somente ícone) */}
           <button
             type="button"
             onClick={() => handleTabClick('agenda')}
+            aria-label="Agenda"
+            title="Agenda"
             aria-current={currentTab === 'agenda' ? 'page' : undefined}
             className={`relative flex flex-col items-center justify-center min-h-[44px] h-full select-none transition-colors active:scale-95 cursor-pointer ${
               currentTab === 'agenda'
-                ? 'text-[#A9442E] dark:text-[#E07A5F]'
-                : 'text-[#5C534E] dark:text-[#AFA69F] hover:text-[#1D1816] dark:hover:text-[#F5EFE6]'
+                ? 'text-[#1A1B1E] dark:text-[#F4F5F7]'
+                : 'text-[#80868B] dark:text-[#9CA3AF] hover:text-[#1A1B1E] dark:hover:text-[#F4F5F7]'
             }`}
           >
-            {currentTab === 'agenda' && (
-              <span className="absolute top-0 w-8 h-0.5 rounded-b-full bg-[#A9442E] dark:bg-[#E07A5F]" />
-            )}
             <div className="relative">
-              <CalendarDays className="w-[18px] h-[18px]" />
+              <CalendarDays className="w-[21px] h-[21px]" />
               {pendingToday > 0 && (
-                <span className="absolute -top-1.5 -right-2.5 bg-[#A9442E] dark:bg-[#E07A5F] text-white dark:text-[#13100E] text-[9px] font-bold font-mono tabular-nums min-w-[15px] h-[15px] px-1 rounded-full flex items-center justify-center">
+                <span className="absolute -top-1.5 -right-2.5 bg-[#1A1B1E] dark:bg-[#F4F5F7] text-white dark:text-[#111215] text-[9px] font-bold font-mono tabular-nums min-w-[15px] h-[15px] px-1 rounded-full flex items-center justify-center">
                   {pendingToday}
                 </span>
               )}
             </div>
-            <span
-              className={`text-[10px] mt-1 leading-none tracking-tight whitespace-nowrap ${
-                currentTab === 'agenda' ? 'font-bold' : 'font-medium'
-              }`}
-            >
-              Agenda
-            </span>
+            {currentTab === 'agenda' && (
+              <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-[#E05A47]" />
+            )}
           </button>
 
-          {/* 3. Finanças */}
+          {/* 3. Finanças (somente ícone) */}
           <button
             type="button"
             onClick={() => handleTabClick('financas')}
+            aria-label="Finanças"
+            title="Finanças"
             aria-current={currentTab === 'financas' ? 'page' : undefined}
             className={`relative flex flex-col items-center justify-center min-h-[44px] h-full select-none transition-colors active:scale-95 cursor-pointer ${
               currentTab === 'financas'
-                ? 'text-[#A9442E] dark:text-[#E07A5F]'
-                : 'text-[#5C534E] dark:text-[#AFA69F] hover:text-[#1D1816] dark:hover:text-[#F5EFE6]'
+                ? 'text-[#1A1B1E] dark:text-[#F4F5F7]'
+                : 'text-[#80868B] dark:text-[#9CA3AF] hover:text-[#1A1B1E] dark:hover:text-[#F4F5F7]'
             }`}
           >
+            <CircleDollarSign className="w-[21px] h-[21px]" />
             {currentTab === 'financas' && (
-              <span className="absolute top-0 w-8 h-0.5 rounded-b-full bg-[#A9442E] dark:bg-[#E07A5F]" />
+              <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-[#E05A47]" />
             )}
-            <CircleDollarSign className="w-[18px] h-[18px]" />
-            <span
-              className={`text-[10px] mt-1 leading-none tracking-tight whitespace-nowrap ${
-                currentTab === 'financas' ? 'font-bold' : 'font-medium'
-              }`}
-            >
-              Finanças
-            </span>
           </button>
 
-          {/* 4. Ação Rápida (+) */}
+          {/* 4. Ação Rápida e IA (+) */}
           <div className="flex items-center justify-center min-h-[44px] h-full">
             <button
               type="button"
               data-tour="quick-add"
               onClick={handleQuickButtonClick}
-              aria-label={isQuickMenuOpen ? 'Fechar novo registro' : 'Novo registro'}
+              aria-label={isQuickMenuOpen ? 'Fechar criação rápida e IA' : 'Criar ou usar IA'}
+              title={isQuickMenuOpen ? 'Fechar' : 'Criar ou usar IA'}
               aria-expanded={isQuickMenuOpen}
-              className={`w-11 h-10 rounded-xl flex items-center justify-center transition-all duration-150 active:scale-95 cursor-pointer ${
+              className={`w-11 h-10 rounded-full flex items-center justify-center transition-all duration-150 active:scale-95 cursor-pointer ${
                 isQuickMenuOpen
-                  ? 'bg-[#1D1816] dark:bg-[#F5EFE6] text-[#FAF7F2] dark:text-[#13100E] rotate-45'
-                  : 'bg-[#A9442E] hover:bg-[#933824] dark:bg-[#E07A5F] dark:hover:bg-[#E88B72] text-white dark:text-[#13100E]'
+                  ? 'bg-[#E05A47] text-white rotate-45'
+                  : 'bg-[#1A1B1E] hover:bg-[#2D2F34] dark:bg-[#F4F5F7] dark:hover:bg-[#E2E4E9] text-white dark:text-[#111215]'
               }`}
             >
               <Plus className="w-5 h-5 stroke-[2.25]" />

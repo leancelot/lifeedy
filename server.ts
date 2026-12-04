@@ -160,6 +160,7 @@ const receiptRateLimiter = createRateLimiter('receipt', 15, 5 * 60 * 1000);
 const nfceRateLimiter = createRateLimiter('nfce', 25, 5 * 60 * 1000);
 const diagnosticsRateLimiter = createRateLimiter('diagnostics', 20, 5 * 60 * 1000);
 const weatherRateLimiter = createRateLimiter('weather', 45, 5 * 60 * 1000);
+const assistantRateLimiter = createRateLimiter('assistant', 30, 5 * 60 * 1000);
 
 // Increase body limit to support base64 photos/receipts
 app.use(express.json({ limit: '18mb' }));
@@ -912,6 +913,187 @@ app.post('/api/nfce/consultar', nfceRateLimiter, async (req, res) => {
     console.error('Erro inesperado na consulta NFC-e:', err);
     return res.status(500).json({
       error: 'Não foi possível consultar os dados da nota fiscal na Receita Federal/SEFAZ agora.',
+    });
+  }
+});
+
+app.post('/api/gemini/assistant', assistantRateLimiter, async (req, res) => {
+  try {
+    if (!process.env.GEMINI_API_KEY) {
+      return res.status(500).json({
+        error: 'Serviço de assistente inteligente não configurado no servidor.',
+      });
+    }
+
+    const body = (req.body && typeof req.body === 'object' ? req.body : {}) as {
+      message?: unknown;
+      todayIso?: unknown;
+      financialSummary?: unknown;
+      agendaSummary?: unknown;
+      customCategoryNames?: unknown;
+    };
+
+    const rawMessage = typeof body.message === 'string' ? body.message.trim() : '';
+    if (!rawMessage) {
+      return res.status(400).json({ error: 'Digite ou fale um pedido para o assistente.' });
+    }
+    if (rawMessage.length > 1500) {
+      return res.status(400).json({ error: 'Mensagem muito longa. Resuma seu pedido em até 1500 caracteres.' });
+    }
+
+    const todayIso =
+      typeof body.todayIso === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(body.todayIso.trim())
+        ? body.todayIso.trim()
+        : getServerLocalDateIso();
+
+    const financialSummary =
+      typeof body.financialSummary === 'string' ? body.financialSummary.slice(0, 600) : '';
+    const agendaSummary =
+      body.agendaSummary && typeof body.agendaSummary === 'object'
+        ? JSON.stringify(body.agendaSummary).slice(0, 800)
+        : '';
+    const customCategories = Array.isArray(body.customCategoryNames)
+      ? body.customCategoryNames.filter((c): c is string => typeof c === 'string').slice(0, 15).join(', ')
+      : '';
+
+    const promptText = `Data local de hoje: ${todayIso}
+Resumo financeiro atual: ${financialSummary || 'Sem movimentações no mês'}
+Resumo da agenda atual: ${agendaSummary || 'Sem itens futuros listados'}
+${customCategories ? `Categorias financeiras personalizadas do usuário: ${customCategories}` : ''}
+
+Pedido do usuário:
+"${rawMessage}"
+
+Classifique a intenção e responda em português do Brasil:
+- "transaction": quando o usuário informar gasto, compra, pagamento, recebimento ou entrada de valor numérico (preencha o objeto "transaction").
+- "event": quando o usuário pedir para agendar reunião, consulta, evento, compromisso em data/hora específica (preencha o objeto "event").
+- "task": quando o usuário pedir para lembrar de algo, criar tarefa, afazer ou checklist (preencha o objeto "task").
+- "reply": quando for dúvida, pedido de resumo financeiro/agenda, saudação ou dica (deixe os objetos opcionais vazios e responda diretamente em "replyText").`;
+
+    const { ai, ThinkingLevel, Type } = await getGenAiRuntime();
+
+    const callAssistantModel = async (model: string) =>
+      ai.models.generateContent({
+        model,
+        contents: promptText,
+        config: {
+          systemInstruction:
+            'Você é um assistente pessoal inteligente integrado a um aplicativo de agenda e finanças pessoais. Responda de forma objetiva, acolhedora e precisa em português do Brasil. Nunca invente valores financeiros quando não existirem no pedido e converta datas relativas ("hoje", "amanhã", "segunda") usando a data local informada.',
+          ...(model === RECEIPT_PRIMARY_MODEL
+            ? { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } }
+            : {}),
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: Type.OBJECT,
+            properties: {
+              intent: {
+                type: Type.STRING,
+                enum: ['reply', 'task', 'event', 'transaction'],
+              },
+              replyText: {
+                type: Type.STRING,
+                description: 'Resposta clara e útil em português do Brasil para exibir ao usuário.',
+              },
+              task: {
+                type: Type.OBJECT,
+                properties: {
+                  title: { type: Type.STRING },
+                  description: { type: Type.STRING },
+                  dueDate: { type: Type.STRING, description: 'Data no formato YYYY-MM-DD' },
+                  dueTime: { type: Type.STRING, description: 'Hora opcional HH:mm' },
+                  priority: { type: Type.STRING, enum: ['high', 'medium', 'low'] },
+                  category: {
+                    type: Type.STRING,
+                    enum: ['trabalho', 'pessoal', 'saude', 'estudos', 'financas', 'outros'],
+                  },
+                },
+                required: ['title', 'dueDate', 'priority', 'category'],
+              },
+              event: {
+                type: Type.OBJECT,
+                properties: {
+                  summary: { type: Type.STRING },
+                  description: { type: Type.STRING },
+                  location: { type: Type.STRING },
+                  date: { type: Type.STRING, description: 'Data no formato YYYY-MM-DD' },
+                  startTime: { type: Type.STRING, description: 'Hora de início HH:mm' },
+                  endTime: { type: Type.STRING, description: 'Hora de término HH:mm' },
+                  allDay: { type: Type.BOOLEAN },
+                },
+                required: ['summary', 'date'],
+              },
+              transaction: {
+                type: Type.OBJECT,
+                properties: {
+                  type: { type: Type.STRING, enum: ['despesa', 'receita'] },
+                  title: { type: Type.STRING },
+                  amount: { type: Type.NUMBER },
+                  category: {
+                    type: Type.STRING,
+                    description:
+                      'Uma entre: alimentacao, moradia, transporte, saude, educacao, lazer, salario, investimentos, freelance, outros',
+                  },
+                  date: { type: Type.STRING, description: 'Data no formato YYYY-MM-DD' },
+                  paymentMethod: {
+                    type: Type.STRING,
+                    enum: ['pix', 'cartao_credito', 'cartao_debito', 'dinheiro', 'transferencia'],
+                  },
+                  notes: { type: Type.STRING },
+                },
+                required: ['type', 'title', 'amount', 'category', 'date'],
+              },
+            },
+            required: ['intent', 'replyText'],
+          },
+        },
+      });
+
+    let response;
+    let lastError: unknown = null;
+
+    for (let attempt = 0; attempt <= RETRY_DELAYS_MS.length; attempt++) {
+      try {
+        response = await callAssistantModel(RECEIPT_PRIMARY_MODEL);
+        break;
+      } catch (err) {
+        lastError = err;
+        const info = extractErrorInfo(err);
+        if (!isTransientGeminiError(info) || attempt === RETRY_DELAYS_MS.length) {
+          break;
+        }
+        await sleep(RETRY_DELAYS_MS[attempt]);
+      }
+    }
+
+    if (!response && lastError) {
+      const info = extractErrorInfo(lastError);
+      const isKeyOrPermError =
+        info.code === 401 ||
+        info.code === 403 ||
+        info.status.toUpperCase() === 'PERMISSION_DENIED' ||
+        info.message.toLowerCase().includes('api key');
+      if (isTransientGeminiError(info) || (info.code === 400 && !isKeyOrPermError)) {
+        try {
+          response = await callAssistantModel(RECEIPT_FALLBACK_MODEL);
+          lastError = null;
+        } catch (fallbackErr) {
+          lastError = fallbackErr;
+        }
+      }
+    }
+
+    if (!response) {
+      throw lastError || new Error('Falha ao processar solicitação no assistente.');
+    }
+
+    const parsedData = JSON.parse(response.text || '{}');
+    return res.json(parsedData);
+  } catch (err: unknown) {
+    const info = extractErrorInfo(err);
+    console.error('Erro no assistente Gemini:', info);
+    const mapped = mapReceiptErrorToPortuguese(info);
+    return res.status(mapped.httpStatus).json({
+      error: mapped.userMessage,
     });
   }
 });

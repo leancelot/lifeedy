@@ -133,17 +133,17 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
     const mailtoUrl = buildErrorReportMailtoUrl();
 
     return (
-      <div className="min-h-screen bg-[#FAF7F2] dark:bg-[#13100E] text-[#1D1816] dark:text-[#F5EFE6] flex items-center justify-center p-4 pt-[max(1.5rem,env(safe-area-inset-top,0px))] pb-[max(1.5rem,env(safe-area-inset-bottom,0px))] font-sans">
-        <div className="w-full max-w-md bg-[#FFFFFF] dark:bg-[#191513] border border-[#E5DEC9] dark:border-[#2C2522] rounded-3xl p-6 sm:p-8 shadow-xl space-y-5">
-          <div className="w-12 h-12 rounded-2xl bg-[#F8ECD9] dark:bg-[#332613] text-[#B46914] dark:text-[#E0A148] flex items-center justify-center">
+      <div className="min-h-screen bg-[#F7F8FA] dark:bg-[#111215] text-[#1A1B1E] dark:text-[#F4F5F7] flex items-center justify-center p-4 pt-[max(1.5rem,env(safe-area-inset-top,0px))] pb-[max(1.5rem,env(safe-area-inset-bottom,0px))] font-sans">
+        <div className="w-full max-w-md bg-[#FFFFFF] dark:bg-[#1A1C21] border border-[#E5E7EB] dark:border-[#2A2D35] rounded-3xl p-6 sm:p-8 shadow-xl space-y-5">
+          <div className="w-12 h-12 rounded-2xl bg-[#FAF2E4] dark:bg-[#231D16] text-[#8C5E22] dark:text-[#E2C8A0] border border-[#E9D9BE] dark:border-[#4A3B26] flex items-center justify-center">
             <AlertTriangle className="w-6 h-6" />
           </div>
 
           <div className="space-y-1.5">
-            <h1 className="font-display text-lg font-semibold text-[#1D1816] dark:text-[#F5EFE6]">
+            <h1 className="font-display text-lg font-semibold text-[#1A1B1E] dark:text-[#F4F5F7]">
               Algo inesperado aconteceu
             </h1>
-            <p className="text-xs sm:text-sm text-[#5C534E] dark:text-[#AFA69F] leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#6B7280] dark:text-[#9CA3AF] leading-relaxed">
               {isDynamicImportError(this.state.errorMessage)
                 ? 'Uma nova versão da página ficou disponível ou houve uma falha temporária ao carregar esta tela. Recarregue o app para continuar normalmente — seus dados locais estão seguros.'
                 : 'Ocorreu uma falha temporária ao exibir esta tela. O evento foi salvo no diário local e seus dados permanecem protegidos no aparelho.'}
@@ -157,7 +157,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
           )}
 
           {this.state.reportStatus && (
-            <p className="text-xs font-medium text-[#A9442E] dark:text-[#E07A5F] bg-[#FDF1EB] dark:bg-[#2B1F1B] border border-[#E5CBBF] dark:border-[#4A3229] rounded-xl px-3.5 py-2.5">
+            <p className="text-xs font-medium text-[#8C5E22] dark:text-[#E2C8A0] bg-[#FAF2E4] dark:bg-[#231D16] border border-[#E9D9BE] dark:border-[#4A3B26] rounded-xl px-3.5 py-2.5">
               {this.state.reportStatus}
             </p>
           )}
@@ -166,7 +166,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
             <button
               type="button"
               onClick={this.handleReset}
-              className="pressable w-full min-h-[46px] px-4 py-2.5 rounded-2xl bg-[#A9442E] hover:bg-[#933824] dark:bg-[#E07A5F] dark:text-[#13100E] text-white text-sm font-semibold flex items-center justify-center gap-2 shadow-xs cursor-pointer"
+              className="pressable w-full min-h-[46px] px-4 py-2.5 rounded-full bg-[#1A1B1E] hover:bg-[#2C2E33] dark:bg-[#F4F5F7] dark:hover:bg-[#E5E7EB] dark:text-[#111215] text-white text-sm font-semibold flex items-center justify-center gap-2 shadow-xs cursor-pointer"
             >
               <RefreshCw className="w-4 h-4" />
               <span>

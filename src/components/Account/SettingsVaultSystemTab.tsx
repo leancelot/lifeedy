@@ -144,7 +144,7 @@ export const SettingsVaultSystemTab: React.FC<SettingsVaultSystemTabProps> = ({
         'success',
         res.profile?.email
           ? `Conta Google conectada: ${res.profile.email}`
-          : 'Conta Google conectada ao Google Drive.'
+          : 'Conta Google conectada ao Google Drive e Agenda.'
       );
     } else if (res.error) {
       onShowFeedback('error', res.error);
@@ -393,7 +393,7 @@ export const SettingsVaultSystemTab: React.FC<SettingsVaultSystemTabProps> = ({
       {/* Backup na Nuvem (Google Drive · .lifeedy) */}
       <section className="space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-xs font-semibold text-[#5C534E] dark:text-[#AFA69F]">
+          <span className="text-xs font-semibold text-[#6B7280] dark:text-[#A1A6B3]">
             Conta Google &amp; Backup na nuvem (.lifeedy)
           </span>
           {googleDriveState.googleUser && googleDriveState.hasActiveDriveSession && (
@@ -404,7 +404,7 @@ export const SettingsVaultSystemTab: React.FC<SettingsVaultSystemTabProps> = ({
                 hapticSelection();
                 void refreshDriveBackupFile();
               }}
-              className="text-[11px] font-semibold text-[#A9442E] dark:text-[#E07A5F] hover:underline inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
+              className="text-[11px] font-semibold text-[#E05A47] dark:text-[#F08070] hover:underline inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
             >
               <RefreshCw
                 className={`w-3 h-3 ${googleDriveState.isCheckingDrive ? 'animate-spin' : ''}`}
@@ -414,15 +414,15 @@ export const SettingsVaultSystemTab: React.FC<SettingsVaultSystemTabProps> = ({
           )}
         </div>
 
-        <div className="p-4 rounded-2xl border border-[#E5DEC9] dark:border-[#2C2522] space-y-3 bg-[#FFFFFF] dark:bg-[#191513]">
+        <div className="p-4 rounded-2xl border border-[#E5E7EB] dark:border-[#2A2D35] space-y-3 bg-[#FFFFFF] dark:bg-[#1A1C21]">
           {!googleDriveState.googleUser ? (
             <div className="space-y-3">
               <div className="flex items-start gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-[#F4E6DF] dark:bg-[#2B1F1B] text-[#A9442E] dark:text-[#E07A5F] flex items-center justify-center shrink-0">
+                <div className="w-9 h-9 rounded-xl bg-[#FAF2E4] dark:bg-[#231D16] text-[#8C5E22] dark:text-[#E2C8A0] flex items-center justify-center shrink-0">
                   <Cloud className="w-4 h-4" />
                 </div>
-                <p className="text-xs text-[#5C534E] dark:text-[#AFA69F] leading-relaxed">
-                  Conecte sua conta Google para manter um backup cifrado por senha (.lifeedy) no seu Google Drive, mantendo disponibilidade completa offline no aparelho.
+                <p className="text-xs text-[#6B7280] dark:text-[#A1A6B3] leading-relaxed">
+                  Conecte sua conta Google para sincronizar o Google Agenda e manter um backup cifrado por senha (.lifeedy) no seu Google Drive, mantendo disponibilidade completa offline no aparelho.
                 </p>
               </div>
               <GoogleSignInButton
@@ -434,13 +434,13 @@ export const SettingsVaultSystemTab: React.FC<SettingsVaultSystemTabProps> = ({
             </div>
           ) : !googleDriveState.hasActiveDriveSession ? (
             <div className="space-y-3">
-              <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#EFE9DF] dark:border-[#241E1B]">
+              <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#F3F4F6] dark:border-[#22252C]">
                 <div className="min-w-0">
-                  <span className="text-xs font-bold text-[#1D1816] dark:text-[#F5EFE6] block truncate">
+                  <span className="text-xs font-bold text-[#1A1B1E] dark:text-[#F4F5F7] block truncate">
                     {googleDriveState.googleUser.displayName || 'Conta Google'}
                   </span>
                   {googleDriveState.googleUser.email && (
-                    <span className="text-[11px] text-[#5C534E] dark:text-[#AFA69F] block truncate">
+                    <span className="text-[11px] text-[#6B7280] dark:text-[#A1A6B3] block truncate">
                       {googleDriveState.googleUser.email}
                     </span>
                   )}
@@ -448,35 +448,35 @@ export const SettingsVaultSystemTab: React.FC<SettingsVaultSystemTabProps> = ({
                 <button
                   type="button"
                   onClick={() => void handleGoogleSignOut()}
-                  className="text-[11px] font-semibold text-[#5C534E] hover:text-[#B93842] dark:text-[#AFA69F] dark:hover:text-[#E06A72] cursor-pointer shrink-0"
+                  className="text-[11px] font-semibold text-[#6B7280] hover:text-[#B93842] dark:text-[#A1A6B3] dark:hover:text-[#E06A72] cursor-pointer shrink-0"
                 >
                   Sair
                 </button>
               </div>
-              <p className="text-[11px] text-[#5C534E] dark:text-[#AFA69F] leading-relaxed">
-                Por segurança, a permissão do Google Drive e a senha de cifragem não ficam gravadas entre sessões. Reconecte para enviar, atualizar ou restaurar do Drive.
+              <p className="text-[11px] text-[#6B7280] dark:text-[#A1A6B3] leading-relaxed">
+                Por segurança, as permissões do Google Drive, Google Agenda e a senha de cifragem não ficam gravadas entre sessões. Reconecte para sincronizar eventos ou enviar/restaurar backups.
               </p>
               <GoogleSignInButton
                 onClick={() => void handleGoogleSignIn()}
                 loading={googleDriveState.isAuthBusy}
-                label="Reconectar Google Drive"
+                label="Reconectar Google (Drive e Agenda)"
                 className="w-full sm:w-auto"
               />
             </div>
           ) : (
             <div className="space-y-3">
-              <div className="flex items-start justify-between gap-3 pb-2.5 border-b border-[#EFE9DF] dark:border-[#241E1B]">
+              <div className="flex items-start justify-between gap-3 pb-2.5 border-b border-[#F3F4F6] dark:border-[#22252C]">
                 <div className="flex items-start gap-2.5 min-w-0">
-                  <div className="w-9 h-9 rounded-xl bg-[#F4E6DF] dark:bg-[#2B1F1B] text-[#A9442E] dark:text-[#E07A5F] flex items-center justify-center shrink-0">
+                  <div className="w-9 h-9 rounded-xl bg-[#FAF2E4] dark:bg-[#231D16] text-[#8C5E22] dark:text-[#E2C8A0] flex items-center justify-center shrink-0">
                     <Cloud className="w-4 h-4" />
                   </div>
                   <div className="min-w-0">
-                    <span className="text-xs font-bold text-[#1D1816] dark:text-[#F5EFE6] block truncate">
+                    <span className="text-xs font-bold text-[#1A1B1E] dark:text-[#F4F5F7] block truncate">
                       {googleDriveState.googleUser.email ||
                         googleDriveState.googleUser.displayName ||
                         'Google Drive conectado'}
                     </span>
-                    <span className="text-[11px] font-mono tabular-nums text-[#5C534E] dark:text-[#AFA69F] block truncate">
+                    <span className="text-[11px] font-mono tabular-nums text-[#6B7280] dark:text-[#A1A6B3] block truncate">
                       {googleDriveState.isCheckingDrive
                         ? 'Consultando Google Drive...'
                         : googleDriveState.driveBackupFile
@@ -493,7 +493,7 @@ export const SettingsVaultSystemTab: React.FC<SettingsVaultSystemTabProps> = ({
                 <button
                   type="button"
                   onClick={() => void handleGoogleSignOut()}
-                  className="min-h-[34px] px-2 rounded-lg text-[11px] font-semibold text-[#5C534E] dark:text-[#AFA69F] hover:text-[#B93842] dark:hover:text-[#E06A72] inline-flex items-center gap-1 cursor-pointer shrink-0"
+                  className="min-h-[34px] px-2.5 rounded-full text-[11px] font-semibold text-[#6B7280] dark:text-[#A1A6B3] hover:text-[#B93842] dark:hover:text-[#E06A72] inline-flex items-center gap-1 cursor-pointer shrink-0"
                 >
                   <LogOut className="w-3.5 h-3.5" />
                   <span>Sair</span>
@@ -507,14 +507,14 @@ export const SettingsVaultSystemTab: React.FC<SettingsVaultSystemTabProps> = ({
               )}
 
               {googleDriveState.pendingCloudSync && (
-                <p className="text-[11px] text-[#B46914] dark:text-[#E0A148] bg-[#F8ECD9] dark:bg-[#332613] border border-[#E6CA9B] dark:border-[#55401C] rounded-xl px-3 py-2">
+                <p className="text-[11px] text-[#8C5E22] dark:text-[#E2C8A0] bg-[#FAF2E4] dark:bg-[#231D16] border border-[#E9D9BE] dark:border-[#4A3B26] rounded-xl px-3 py-2">
                   Alterações pendentes na fila — serão enviadas ao Drive assim que houver internet e senha ativa nesta sessão.
                 </p>
               )}
 
               <form onSubmit={handleSaveDriveSessionPassphrase} className="space-y-1.5">
-                <span className="text-[11px] font-semibold text-[#1D1816] dark:text-[#F5EFE6] flex items-center gap-1">
-                  <Lock className="w-3 h-3 text-[#A9442E] dark:text-[#E07A5F]" />
+                <span className="text-[11px] font-semibold text-[#1A1B1E] dark:text-[#F4F5F7] flex items-center gap-1">
+                  <Lock className="w-3 h-3 text-[#8C5E22] dark:text-[#E2C8A0]" />
                   <span>
                     {googleDriveState.hasSessionPassphrase
                       ? 'Senha da sessão (.lifeedy) · Ativa'
@@ -539,7 +539,7 @@ export const SettingsVaultSystemTab: React.FC<SettingsVaultSystemTabProps> = ({
                       type="button"
                       onClick={() => setShowDrivePass((p) => !p)}
                       aria-label={showDrivePass ? 'Ocultar senha' : 'Mostrar senha'}
-                      className="pressable absolute right-1 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg flex items-center justify-center text-[#847870] hover:text-[#1D1816] dark:hover:text-[#F5EFE6] cursor-pointer"
+                      className="pressable absolute right-1 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center text-[#9CA3AF] hover:text-[#1A1B1E] dark:hover:text-[#F4F5F7] cursor-pointer"
                     >
                       {showDrivePass ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                     </button>
@@ -547,23 +547,23 @@ export const SettingsVaultSystemTab: React.FC<SettingsVaultSystemTabProps> = ({
                   <button
                     type="submit"
                     disabled={drivePassDraft.trim().length < 4}
-                    className="pressable h-10 px-3.5 rounded-xl border border-[#E5DEC9] dark:border-[#2C2522] bg-[#FAF7F2] dark:bg-[#241E1B] hover:bg-[#EFE9DF] dark:hover:bg-[#2C2522] disabled:opacity-40 text-[#1D1816] dark:text-[#F5EFE6] text-xs font-semibold cursor-pointer shrink-0 whitespace-nowrap"
+                    className="pressable h-10 px-4 rounded-full border border-[#E5E7EB] dark:border-[#2A2D35] bg-[#F7F8FA] dark:bg-[#24272E] hover:bg-[#F2F3F5] dark:hover:bg-[#2F333C] disabled:opacity-40 text-[#1A1B1E] dark:text-[#F4F5F7] text-xs font-semibold cursor-pointer shrink-0 whitespace-nowrap"
                   >
                     {googleDriveState.hasSessionPassphrase ? 'Atualizar' : 'Definir'}
                   </button>
                 </div>
-                <p className="text-[11px] text-[#5C534E] dark:text-[#AFA69F]">
+                <p className="text-[11px] text-[#6B7280] dark:text-[#A1A6B3]">
                   A senha fica apenas na memória durante esta sessão e cifra seus dados antes de sair do aparelho.
                 </p>
               </form>
 
-              <label className="flex items-center justify-between gap-2 text-xs text-[#1D1816] dark:text-[#F5EFE6] cursor-pointer pt-1">
+              <label className="flex items-center justify-between gap-2 text-xs text-[#1A1B1E] dark:text-[#F4F5F7] cursor-pointer pt-1">
                 <span>Sincronizar automaticamente após cada alteração</span>
                 <input
                   type="checkbox"
                   checked={googleDriveState.autoSyncEnabled}
                   onChange={(e) => handleToggleDriveAutoSync(e.target.checked)}
-                  className="w-4 h-4 rounded accent-[#A9442E] dark:accent-[#E07A5F] shrink-0"
+                  className="w-4 h-4 rounded accent-[#1A1B1E] dark:accent-[#F4F5F7] shrink-0"
                 />
               </label>
 
@@ -576,7 +576,7 @@ export const SettingsVaultSystemTab: React.FC<SettingsVaultSystemTabProps> = ({
                     (!googleDriveState.hasSessionPassphrase && drivePassDraft.trim().length < 4)
                   }
                   onClick={handleManualSaveToDrive}
-                  className="pressable flex-1 min-w-[170px] min-h-[44px] px-3.5 rounded-xl bg-[#A9442E] hover:bg-[#933824] dark:bg-[#E07A5F] dark:text-[#13100E] disabled:opacity-45 text-white font-semibold text-xs inline-flex items-center justify-center gap-2 cursor-pointer"
+                  className="pressable flex-1 min-w-[170px] min-h-[44px] px-4 rounded-full bg-[#1A1B1E] hover:bg-[#2C2E33] dark:bg-[#F4F5F7] dark:hover:bg-[#E5E7EB] dark:text-[#111215] disabled:opacity-45 text-white font-semibold text-xs inline-flex items-center justify-center gap-2 cursor-pointer"
                 >
                   {googleDriveState.isSyncingDrive ? (
                     <>
@@ -597,9 +597,9 @@ export const SettingsVaultSystemTab: React.FC<SettingsVaultSystemTabProps> = ({
                       type="button"
                       disabled={googleDriveState.isCheckingDrive || isOperatingDrive}
                       onClick={() => void handleRestoreFromDrive()}
-                      className="pressable min-h-[44px] px-3.5 rounded-xl border border-[#E5DEC9] dark:border-[#2C2522] bg-[#FAF7F2] dark:bg-[#241E1B] hover:bg-[#EFE9DF] dark:hover:bg-[#2C2522] disabled:opacity-45 text-[#1D1816] dark:text-[#F5EFE6] font-semibold text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="pressable min-h-[44px] px-4 rounded-full border border-[#E5E7EB] dark:border-[#2A2D35] bg-[#F7F8FA] dark:bg-[#24272E] hover:bg-[#F2F3F5] dark:hover:bg-[#2F333C] disabled:opacity-45 text-[#1A1B1E] dark:text-[#F4F5F7] font-semibold text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer"
                     >
-                      <Download className="w-4 h-4 text-[#A9442E] dark:text-[#E07A5F] shrink-0" />
+                      <Download className="w-4 h-4 text-[#1A1B1E] dark:text-[#F4F5F7] shrink-0" />
                       <span>Restaurar do Drive</span>
                     </button>
 
@@ -609,7 +609,7 @@ export const SettingsVaultSystemTab: React.FC<SettingsVaultSystemTabProps> = ({
                       onClick={handleDeleteFromDrive}
                       aria-label="Remover backup do Google Drive"
                       title="Remover backup do Google Drive"
-                      className="pressable min-h-[44px] px-3 rounded-xl border border-[#E7BFC3] dark:border-[#55262A] text-[#B93842] dark:text-[#E06A72] hover:bg-[#F7E5E7] dark:hover:bg-[#2B1719] disabled:opacity-45 text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="pressable min-h-[44px] px-3.5 rounded-full border border-[#E7BFC3] dark:border-[#55262A] text-[#B93842] dark:text-[#E06A72] hover:bg-[#F7E5E7] dark:hover:bg-[#2B1719] disabled:opacity-45 text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       <Trash2 className="w-4 h-4 shrink-0" />
                       <span>Remover</span>
@@ -629,7 +629,7 @@ export const SettingsVaultSystemTab: React.FC<SettingsVaultSystemTabProps> = ({
             <button
               type="button"
               onClick={() => serverUrlInputRef.current?.focus()}
-              className="pressable text-[11px] font-semibold text-[#A9442E] dark:text-[#E07A5F] hover:underline inline-flex items-center gap-1 cursor-pointer"
+              className="pressable text-[11px] font-semibold text-[#E05A47] dark:text-[#F08070] hover:underline inline-flex items-center gap-1 cursor-pointer"
             >
               <Globe className="w-3.5 h-3.5" />
               <span>Configurar URL Web abaixo</span>
@@ -641,18 +641,18 @@ export const SettingsVaultSystemTab: React.FC<SettingsVaultSystemTabProps> = ({
       {/* Backup Portátil Cifrado */}
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-xs font-semibold text-[#5C534E] dark:text-[#AFA69F]">
+          <span className="text-xs font-semibold text-[#6B7280] dark:text-[#A1A6B3]">
             Backup portátil cifrado (.lifeedy · offline)
           </span>
-          <span className="text-[11px] font-mono tabular-nums text-[#5C534E] dark:text-[#AFA69F]">
+          <span className="text-[11px] font-mono tabular-nums text-[#6B7280] dark:text-[#A1A6B3]">
             {tasks.length} tar. · {localEvents.length} ev. · {transactions.length} lanç. ·{' '}
             {financialGoals.length + draftNotes.length} metas/notas
           </span>
         </div>
 
-        <div className="p-4 rounded-2xl border border-[#E5DEC9] dark:border-[#2C2522] space-y-3 bg-[#FFFFFF] dark:bg-[#191513]">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] pb-2 border-b border-[#EFE9DF] dark:border-[#241E1B]">
-            <span className="text-[#5C534E] dark:text-[#AFA69F] font-medium">
+        <div className="p-4 rounded-2xl border border-[#E5E7EB] dark:border-[#2A2D35] space-y-3 bg-[#FFFFFF] dark:bg-[#1A1C21]">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] pb-2 border-b border-[#F3F4F6] dark:border-[#22252C]">
+            <span className="text-[#6B7280] dark:text-[#A1A6B3] font-medium">
               Último backup portátil
             </span>
             <span
@@ -660,8 +660,8 @@ export const SettingsVaultSystemTab: React.FC<SettingsVaultSystemTabProps> = ({
                 backupHealth.level === 'healthy'
                   ? 'text-[#246A49] dark:text-[#4AA878]'
                   : backupHealth.level === 'warning'
-                  ? 'text-[#B46914] dark:text-[#E0A148]'
-                  : 'text-[#847870] dark:text-[#AFA69F]'
+                  ? 'text-[#8C5E22] dark:text-[#E2C8A0]'
+                  : 'text-[#9CA3AF] dark:text-[#A1A6B3]'
               }`}
             >
               {backupHealth.lastBackupAt
@@ -675,7 +675,7 @@ export const SettingsVaultSystemTab: React.FC<SettingsVaultSystemTabProps> = ({
             </span>
           </div>
 
-          <p className="text-xs text-[#5C534E] dark:text-[#AFA69F] leading-relaxed">
+          <p className="text-xs text-[#6B7280] dark:text-[#A1A6B3] leading-relaxed">
             Gere um arquivo protegido por senha (AES-256) para guardar seus dados no celular, enviar para você mesmo ou restaurar ao trocar de aparelho.
           </p>
 
@@ -686,7 +686,7 @@ export const SettingsVaultSystemTab: React.FC<SettingsVaultSystemTabProps> = ({
                 hapticImpactLight();
                 onOpenEncryptedExport();
               }}
-              className="pressable min-h-[44px] px-3.5 rounded-xl bg-[#A9442E] hover:bg-[#933824] dark:bg-[#E07A5F] dark:text-[#13100E] text-white font-semibold text-xs flex items-center justify-center gap-2 cursor-pointer"
+              className="pressable min-h-[44px] px-4 rounded-full bg-[#1A1B1E] hover:bg-[#2C2E33] dark:bg-[#F4F5F7] dark:hover:bg-[#E5E7EB] dark:text-[#111215] text-white font-semibold text-xs flex items-center justify-center gap-2 cursor-pointer"
             >
               <FileKey2 className="w-4 h-4 shrink-0" />
               <span>Criar backup cifrado</span>
@@ -695,9 +695,9 @@ export const SettingsVaultSystemTab: React.FC<SettingsVaultSystemTabProps> = ({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="pressable min-h-[44px] px-3.5 rounded-xl border border-[#E5DEC9] dark:border-[#2C2522] bg-[#FAF7F2] dark:bg-[#241E1B] hover:bg-[#EFE9DF] dark:hover:bg-[#2C2522] text-[#1D1816] dark:text-[#F5EFE6] font-semibold text-xs flex items-center justify-center gap-2 cursor-pointer"
+              className="pressable min-h-[44px] px-4 rounded-full border border-[#E5E7EB] dark:border-[#2A2D35] bg-[#F7F8FA] dark:bg-[#24272E] hover:bg-[#F2F3F5] dark:hover:bg-[#2F333C] text-[#1A1B1E] dark:text-[#F4F5F7] font-semibold text-xs flex items-center justify-center gap-2 cursor-pointer"
             >
-              <Upload className="w-4 h-4 text-[#A9442E] dark:text-[#E07A5F] shrink-0" />
+              <Upload className="w-4 h-4 text-[#1A1B1E] dark:text-[#F4F5F7] shrink-0" />
               <span>Restaurar (.lifeedy / .json)</span>
             </button>
           </div>
@@ -710,8 +710,8 @@ export const SettingsVaultSystemTab: React.FC<SettingsVaultSystemTabProps> = ({
             className="hidden"
           />
 
-          <div className="pt-2 border-t border-[#EFE9DF] dark:border-[#241E1B] flex items-center justify-between gap-2">
-            <span className="text-[11px] text-[#5C534E] dark:text-[#AFA69F]">
+          <div className="pt-2 border-t border-[#F3F4F6] dark:border-[#22252C] flex items-center justify-between gap-2">
+            <span className="text-[11px] text-[#6B7280] dark:text-[#A1A6B3]">
               Precisa de formato aberto sem senha?
             </span>
             <button
@@ -727,7 +727,7 @@ export const SettingsVaultSystemTab: React.FC<SettingsVaultSystemTabProps> = ({
                   );
                 });
               }}
-              className="text-[11px] font-semibold text-[#A9442E] dark:text-[#E07A5F] hover:underline inline-flex items-center gap-1 cursor-pointer shrink-0"
+              className="text-[11px] font-semibold text-[#E05A47] dark:text-[#F08070] hover:underline inline-flex items-center gap-1 cursor-pointer shrink-0"
             >
               <Download className="w-3.5 h-3.5" />
               <span>{isNativeApk ? 'Exportar JSON' : 'Baixar JSON simples'}</span>
@@ -738,30 +738,30 @@ export const SettingsVaultSystemTab: React.FC<SettingsVaultSystemTabProps> = ({
 
       {/* Pasta Automática Android (Storage Access Framework) */}
       <section className="space-y-2.5">
-        <span className="text-xs font-semibold text-[#5C534E] dark:text-[#AFA69F] block">
+        <span className="text-xs font-semibold text-[#6B7280] dark:text-[#A1A6B3] block">
           Cópia automática em pasta do aparelho
         </span>
 
         {autoBackupStatus.supported ? (
-          <div className="p-4 rounded-2xl border border-[#E5DEC9] dark:border-[#2C2522] bg-[#FFFFFF] dark:bg-[#191513] space-y-3">
+          <div className="p-4 rounded-2xl border border-[#E5E7EB] dark:border-[#2A2D35] bg-[#FFFFFF] dark:bg-[#1A1C21] space-y-3">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-start gap-2.5 min-w-0">
                 <div
                   className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
                     autoBackupStatus.configured && autoBackupStatus.accessible
                       ? 'bg-[#E5F2EC] dark:bg-[#172B22] text-[#246A49] dark:text-[#4AA878]'
-                      : 'bg-[#EFE9DF] dark:bg-[#241E1B] text-[#5C534E]'
+                      : 'bg-[#F2F3F5] dark:bg-[#24272E] text-[#6B7280]'
                   }`}
                 >
                   <FolderSync className="w-4 h-4" />
                 </div>
                 <div className="min-w-0">
-                  <span className="text-xs font-bold text-[#1D1816] dark:text-[#F5EFE6] block truncate">
+                  <span className="text-xs font-bold text-[#1A1B1E] dark:text-[#F4F5F7] block truncate">
                     {autoBackupStatus.configured
                       ? autoBackupStatus.folderName || 'Pasta selecionada'
                       : 'Nenhuma pasta selecionada'}
                   </span>
-                  <span className="text-[11px] text-[#5C534E] dark:text-[#AFA69F] block">
+                  <span className="text-[11px] text-[#6B7280] dark:text-[#A1A6B3] block">
                     {autoBackupStatus.configured
                       ? autoBackupStatus.accessible
                         ? autoBackupStatus.lastSyncedAt
@@ -785,15 +785,15 @@ export const SettingsVaultSystemTab: React.FC<SettingsVaultSystemTabProps> = ({
                     }
                   });
                 }}
-                className="pressable min-h-[40px] px-3 rounded-xl border border-[#E5DEC9] dark:border-[#2C2522] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] text-xs font-semibold text-[#1D1816] dark:text-[#F5EFE6] inline-flex items-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap"
+                className="pressable min-h-[40px] px-3.5 rounded-full border border-[#E5E7EB] dark:border-[#2A2D35] hover:bg-[#F2F3F5] dark:hover:bg-[#24272E] text-xs font-semibold text-[#1A1B1E] dark:text-[#F4F5F7] inline-flex items-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap"
               >
-                <FolderOpen className="w-3.5 h-3.5 text-[#A9442E] dark:text-[#E07A5F]" />
+                <FolderOpen className="w-3.5 h-3.5 text-[#8C5E22] dark:text-[#E2C8A0]" />
                 <span>{autoBackupStatus.configured ? 'Alterar' : 'Escolher pasta'}</span>
               </button>
             </div>
 
             {autoBackupStatus.configured && (
-              <div className="pt-2.5 border-t border-[#EFE9DF] dark:border-[#241E1B] space-y-2.5">
+              <div className="pt-2.5 border-t border-[#F3F4F6] dark:border-[#22252C] space-y-2.5">
                 <form
                   onSubmit={async (e) => {
                     e.preventDefault();
@@ -818,8 +818,8 @@ export const SettingsVaultSystemTab: React.FC<SettingsVaultSystemTabProps> = ({
                   }}
                   className="space-y-1.5"
                 >
-                  <span className="text-[11px] font-semibold text-[#1D1816] dark:text-[#F5EFE6] flex items-center gap-1">
-                    <Lock className="w-3 h-3 text-[#A9442E] dark:text-[#E07A5F]" />
+                  <span className="text-[11px] font-semibold text-[#1A1B1E] dark:text-[#F4F5F7] flex items-center gap-1">
+                    <Lock className="w-3 h-3 text-[#8C5E22] dark:text-[#E2C8A0]" />
                     <span>
                       {autoBackupStatus.hasPassphrase
                         ? 'Senha do backup automático · Configurada'
@@ -842,7 +842,7 @@ export const SettingsVaultSystemTab: React.FC<SettingsVaultSystemTabProps> = ({
                     <button
                       type="submit"
                       disabled={isSavingAutoPass || autoPassDraft.trim().length < 4}
-                      className="pressable h-10 px-3.5 rounded-xl bg-[#A9442E] hover:bg-[#933824] dark:bg-[#E07A5F] dark:text-[#13100E] disabled:opacity-40 text-white text-xs font-semibold cursor-pointer shrink-0 whitespace-nowrap"
+                      className="pressable h-10 px-4 rounded-full bg-[#1A1B1E] hover:bg-[#2C2E33] dark:bg-[#F4F5F7] dark:hover:bg-[#E5E7EB] dark:text-[#111215] disabled:opacity-40 text-white text-xs font-semibold cursor-pointer shrink-0 whitespace-nowrap"
                     >
                       {isSavingAutoPass
                         ? 'Salvando...'
@@ -853,7 +853,7 @@ export const SettingsVaultSystemTab: React.FC<SettingsVaultSystemTabProps> = ({
                   </div>
                 </form>
 
-                <label className="flex items-center justify-between gap-2 text-xs text-[#1D1816] dark:text-[#F5EFE6] cursor-pointer pt-1">
+                <label className="flex items-center justify-between gap-2 text-xs text-[#1A1B1E] dark:text-[#F4F5F7] cursor-pointer pt-1">
                   <span>Atualizar arquivo automaticamente após alterações</span>
                   <input
                     type="checkbox"
@@ -862,7 +862,7 @@ export const SettingsVaultSystemTab: React.FC<SettingsVaultSystemTabProps> = ({
                       hapticSelection();
                       toggleAutoBackupEnabled(e.target.checked);
                     }}
-                    className="w-4 h-4 rounded accent-[#A9442E] dark:accent-[#E07A5F] shrink-0"
+                    className="w-4 h-4 rounded accent-[#1A1B1E] dark:accent-[#F4F5F7] shrink-0"
                   />
                 </label>
 
@@ -894,7 +894,7 @@ export const SettingsVaultSystemTab: React.FC<SettingsVaultSystemTabProps> = ({
                         }
                       });
                     }}
-                    className="pressable min-h-[38px] px-3 rounded-xl bg-[#1D1816] dark:bg-[#F5EFE6] text-[#FAF7F2] dark:text-[#13100E] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-40 cursor-pointer"
+                    className="pressable min-h-[38px] px-3.5 rounded-full bg-[#1A1B1E] dark:bg-[#F4F5F7] text-white dark:text-[#111215] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-40 cursor-pointer"
                   >
                     <RefreshCw
                       className={`w-3.5 h-3.5 ${autoBackupStatus.isSyncing ? 'animate-spin' : ''}`}
@@ -912,7 +912,7 @@ export const SettingsVaultSystemTab: React.FC<SettingsVaultSystemTabProps> = ({
                       hapticSelection();
                       void disconnectAutoBackupFolder();
                     }}
-                    className="min-h-[38px] px-2.5 rounded-xl text-[11px] font-semibold text-[#5C534E] hover:text-[#B93842] dark:text-[#AFA69F] dark:hover:text-[#E06A72] inline-flex items-center gap-1 cursor-pointer"
+                    className="min-h-[38px] px-3 rounded-full text-[11px] font-semibold text-[#6B7280] hover:text-[#B93842] dark:text-[#A1A6B3] dark:hover:text-[#E06A72] inline-flex items-center gap-1 cursor-pointer"
                   >
                     <Unlink className="w-3.5 h-3.5" />
                     <span>Desconectar</span>
@@ -922,23 +922,23 @@ export const SettingsVaultSystemTab: React.FC<SettingsVaultSystemTabProps> = ({
             )}
           </div>
         ) : (
-          <div className="p-3.5 rounded-2xl border border-[#E5DEC9] dark:border-[#2C2522] bg-[#FFFFFF] dark:bg-[#191513] text-xs text-[#5C534E] dark:text-[#AFA69F] leading-relaxed">
-            No aplicativo Android instalado (APK), você pode vincular uma pasta fixa do celular (como <span className="font-mono text-[#1D1816] dark:text-[#F5EFE6]">Documents/Lifeedy</span>) para gravar cópias cifradas automáticas.
+          <div className="p-3.5 rounded-2xl border border-[#E5E7EB] dark:border-[#2A2D35] bg-[#FFFFFF] dark:bg-[#1A1C21] text-xs text-[#6B7280] dark:text-[#A1A6B3] leading-relaxed">
+            No aplicativo Android instalado (APK), você pode vincular uma pasta fixa do celular (como <span className="font-mono text-[#1A1B1E] dark:text-[#F4F5F7]">Documents/Lifeedy</span>) para gravar cópias cifradas automáticas.
           </div>
         )}
       </section>
 
-      <div className="pt-3 border-t border-[#E5DEC9] dark:border-[#2C2522]">
+      <div className="pt-3 border-t border-[#E5E7EB] dark:border-[#2A2D35]">
         <DiagnosticsAndPermissionsSection mode="vault" />
       </div>
 
       {/* Versão e Atualizações */}
-      <section className="space-y-2.5 pt-3 border-t border-[#E5DEC9] dark:border-[#2C2522]">
+      <section className="space-y-2.5 pt-3 border-t border-[#E5E7EB] dark:border-[#2A2D35]">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-semibold text-[#5C534E] dark:text-[#AFA69F]">
+          <span className="text-xs font-semibold text-[#6B7280] dark:text-[#A1A6B3]">
             Versão e atualizações
           </span>
-          <span className="text-[11px] font-mono tabular-nums text-[#5C534E] dark:text-[#AFA69F]">
+          <span className="text-[11px] font-mono tabular-nums text-[#6B7280] dark:text-[#A1A6B3]">
             {installedAppVersion}
             {installedBuildNumber > 0 ? ` · #${installedBuildNumber}` : ''}
             {' · '}
@@ -947,11 +947,11 @@ export const SettingsVaultSystemTab: React.FC<SettingsVaultSystemTabProps> = ({
         </div>
 
         {isNativeApk ? (
-          <div className="p-3.5 rounded-2xl border border-[#E5DEC9] dark:border-[#2C2522] bg-[#FFFFFF] dark:bg-[#191513] space-y-3">
+          <div className="p-3.5 rounded-2xl border border-[#E5E7EB] dark:border-[#2A2D35] bg-[#FFFFFF] dark:bg-[#1A1C21] space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
-                <Package className="w-4 h-4 text-[#A9442E] dark:text-[#E07A5F] shrink-0" />
-                <span className="text-xs font-semibold text-[#1D1816] dark:text-[#F5EFE6] font-mono truncate">
+                <Package className="w-4 h-4 text-[#8C5E22] dark:text-[#E2C8A0] shrink-0" />
+                <span className="text-xs font-semibold text-[#1A1B1E] dark:text-[#F4F5F7] font-mono truncate">
                   {githubRepo}
                 </span>
               </div>
@@ -959,7 +959,7 @@ export const SettingsVaultSystemTab: React.FC<SettingsVaultSystemTabProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowRepoConfig((prev) => !prev)}
-                  className="pressable min-h-[36px] px-2.5 rounded-lg border border-[#E5DEC9] dark:border-[#2C2522] text-[11px] font-semibold text-[#5C534E] dark:text-[#AFA69F] inline-flex items-center gap-1 cursor-pointer"
+                  className="pressable min-h-[36px] px-3 rounded-full border border-[#E5E7EB] dark:border-[#2A2D35] text-[11px] font-semibold text-[#6B7280] dark:text-[#A1A6B3] inline-flex items-center gap-1 cursor-pointer"
                 >
                   <Settings className="w-3 h-3" />
                   <span>Repo</span>
@@ -968,7 +968,7 @@ export const SettingsVaultSystemTab: React.FC<SettingsVaultSystemTabProps> = ({
                   type="button"
                   onClick={() => void handleCheckUpdates()}
                   disabled={isCheckingAppUpdate || isDownloadingNow}
-                  className="pressable min-h-[36px] px-3 rounded-lg bg-[#A9442E] hover:bg-[#933824] dark:bg-[#E07A5F] dark:text-[#13100E] text-white text-[11px] font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60 whitespace-nowrap"
+                  className="pressable min-h-[36px] px-3.5 rounded-full bg-[#1A1B1E] hover:bg-[#2C2E33] dark:bg-[#F4F5F7] dark:hover:bg-[#E5E7EB] dark:text-[#111215] text-white text-[11px] font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60 whitespace-nowrap"
                 >
                   <RefreshCw className={`w-3 h-3 ${isCheckingAppUpdate ? 'animate-spin' : ''}`} />
                   <span>{isCheckingAppUpdate ? 'Buscando...' : 'Buscar atualização'}</span>
@@ -979,11 +979,11 @@ export const SettingsVaultSystemTab: React.FC<SettingsVaultSystemTabProps> = ({
             {showRepoConfig && (
               <form
                 onSubmit={handleSaveGitHubConfigAndCheck}
-                className="space-y-2.5 pt-2.5 border-t border-[#EFE9DF] dark:border-[#241E1B]"
+                className="space-y-2.5 pt-2.5 border-t border-[#F3F4F6] dark:border-[#22252C]"
               >
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <label className="block space-y-1">
-                    <span className="text-[11px] font-semibold text-[#5C534E] dark:text-[#AFA69F] flex items-center gap-1">
+                    <span className="text-[11px] font-semibold text-[#6B7280] dark:text-[#A1A6B3] flex items-center gap-1">
                       <GitBranch className="w-3 h-3" /> Repositório
                     </span>
                     <input
@@ -996,7 +996,7 @@ export const SettingsVaultSystemTab: React.FC<SettingsVaultSystemTabProps> = ({
                     />
                   </label>
                   <label className="block space-y-1">
-                    <span className="text-[11px] font-semibold text-[#5C534E] dark:text-[#AFA69F] flex items-center gap-1">
+                    <span className="text-[11px] font-semibold text-[#6B7280] dark:text-[#A1A6B3] flex items-center gap-1">
                       <Key className="w-3 h-3" /> Token (opcional)
                     </span>
                     <input
@@ -1010,19 +1010,19 @@ export const SettingsVaultSystemTab: React.FC<SettingsVaultSystemTabProps> = ({
                   </label>
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <label className="flex items-center gap-2 text-[11px] text-[#5C534E] dark:text-[#AFA69F] cursor-pointer">
+                  <label className="flex items-center gap-2 text-[11px] text-[#6B7280] dark:text-[#A1A6B3] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={autoCheckUpdates}
                       onChange={(e) => setAutoCheckUpdates(e.target.checked)}
-                      className="w-4 h-4 rounded accent-[#A9442E] dark:accent-[#E07A5F]"
+                      className="w-4 h-4 rounded accent-[#1A1B1E] dark:accent-[#F4F5F7]"
                     />
                     <span>Verificar automaticamente</span>
                   </label>
                   <button
                     type="submit"
                     disabled={isCheckingAppUpdate || !githubRepo.trim()}
-                    className="pressable min-h-[36px] px-3 rounded-lg bg-[#A9442E] dark:bg-[#E07A5F] dark:text-[#13100E] text-white text-[11px] font-semibold cursor-pointer"
+                    className="pressable min-h-[36px] px-3.5 rounded-full bg-[#1A1B1E] dark:bg-[#F4F5F7] dark:text-[#111215] text-white text-[11px] font-semibold cursor-pointer"
                   >
                     Salvar e verificar
                   </button>
@@ -1031,8 +1031,8 @@ export const SettingsVaultSystemTab: React.FC<SettingsVaultSystemTabProps> = ({
             )}
 
             {appUpdateResult?.error ? (
-              <div className="p-3 rounded-xl bg-[#F8ECD9] dark:bg-[#332613] border border-[#E6CA9B] dark:border-[#55401C] space-y-2">
-                <div className="flex items-start gap-2 text-xs text-[#B46914] dark:text-[#E0A148]">
+              <div className="p-3 rounded-xl bg-[#FAF2E4] dark:bg-[#231D16] border border-[#E9D9BE] dark:border-[#4A3B26] space-y-2">
+                <div className="flex items-start gap-2 text-xs text-[#8C5E22] dark:text-[#E2C8A0]">
                   <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                   <span>{appUpdateResult.error}</span>
                 </div>
@@ -1040,20 +1040,20 @@ export const SettingsVaultSystemTab: React.FC<SettingsVaultSystemTabProps> = ({
                   href={appUpdateResult.actionsUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-[11px] font-semibold text-[#B46914] dark:text-[#E0A148] inline-flex items-center gap-1 hover:underline"
+                  className="text-[11px] font-semibold text-[#8C5E22] dark:text-[#E2C8A0] inline-flex items-center gap-1 hover:underline"
                 >
                   <ExternalLink className="w-3 h-3" /> Abrir GitHub Actions
                 </a>
               </div>
             ) : appUpdateResult?.hasUpdate ? (
-              <div className="p-3 rounded-xl bg-[#FDF1EB] dark:bg-[#2B1F1B] border border-[#E5CBBF] dark:border-[#4A3229] space-y-2.5">
+              <div className="p-3 rounded-xl bg-[#FAF2E4] dark:bg-[#231D16] border border-[#E9D9BE] dark:border-[#4A3B26] space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-[#A9442E] dark:text-[#E07A5F]">
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-[#8C5E22] dark:text-[#E2C8A0]">
                     <Sparkles className="w-3.5 h-3.5" />
                     <span>Nova versão disponível: {appUpdateResult.latestVersion}</span>
                   </div>
                   {installTarget?.size ? (
-                    <span className="text-[11px] font-mono tabular-nums text-[#A9442E] dark:text-[#E07A5F]">
+                    <span className="text-[11px] font-mono tabular-nums text-[#8C5E22] dark:text-[#E2C8A0]">
                       {formatFileSize(installTarget.size)}
                     </span>
                   ) : null}
@@ -1061,7 +1061,7 @@ export const SettingsVaultSystemTab: React.FC<SettingsVaultSystemTabProps> = ({
 
                 {isDownloadingNow && (
                   <div className="space-y-1">
-                    <div className="flex items-center justify-between text-[11px] font-mono tabular-nums text-[#A9442E] dark:text-[#E07A5F]">
+                    <div className="flex items-center justify-between text-[11px] font-mono tabular-nums text-[#1A1B1E] dark:text-[#F4F5F7]">
                       <span>
                         {updateDownloadState.status === 'extracting'
                           ? 'Extraindo APK...'
@@ -1071,9 +1071,9 @@ export const SettingsVaultSystemTab: React.FC<SettingsVaultSystemTabProps> = ({
                       </span>
                       <span>{updateDownloadState.progress}%</span>
                     </div>
-                    <div className="w-full h-1.5 rounded-full bg-[#E5DEC9] dark:bg-[#2C2522] overflow-hidden">
+                    <div className="w-full h-1.5 rounded-full bg-[#E5E7EB] dark:bg-[#2A2D35] overflow-hidden">
                       <div
-                        className="h-full bg-[#A9442E] dark:bg-[#E07A5F] rounded-full transition-all duration-150"
+                        className="h-full bg-[#1A1B1E] dark:bg-[#F4F5F7] rounded-full transition-all duration-150"
                         style={{
                           width: `${Math.max(4, Math.min(100, updateDownloadState.progress))}%`,
                         }}
@@ -1083,22 +1083,22 @@ export const SettingsVaultSystemTab: React.FC<SettingsVaultSystemTabProps> = ({
                 )}
 
                 {updateDownloadState.status === 'permission_required' && (
-                  <div className="p-2.5 rounded-xl bg-[#F8ECD9] dark:bg-[#332613] border border-[#E6CA9B] dark:border-[#55401C] space-y-2">
-                    <p className="text-[11px] text-[#B46914] dark:text-[#E0A148]">
-                      Autorize o Livedia a instalar atualizações nas configurações do Android. Ao voltar, a instalação abrirá sozinha.
+                  <div className="p-2.5 rounded-xl bg-[#FFFFFF] dark:bg-[#1A1C21] border border-[#E9D9BE] dark:border-[#4A3B26] space-y-2">
+                    <p className="text-[11px] text-[#8C5E22] dark:text-[#E2C8A0]">
+                      Autorize o aplicativo a instalar atualizações nas configurações do Android. Ao voltar, a instalação abrirá sozinha.
                     </p>
                     <div className="flex flex-wrap gap-2">
                       <button
                         type="button"
                         onClick={() => void openUnknownSourcesAndAwaitReturn()}
-                        className="pressable min-h-[36px] px-3 rounded-lg bg-[#B46914] dark:bg-[#E0A148] dark:text-[#13100E] text-white text-xs font-semibold cursor-pointer"
+                        className="pressable min-h-[36px] px-3.5 rounded-full bg-[#1A1B1E] dark:bg-[#F4F5F7] dark:text-[#111215] text-white text-xs font-semibold cursor-pointer"
                       >
                         Permitir instalação
                       </button>
                       <button
                         type="button"
                         onClick={() => void retryInstallPendingApk()}
-                        className="pressable min-h-[36px] px-3 rounded-lg border border-[#E6CA9B] dark:border-[#55401C] text-[#B46914] dark:text-[#E0A148] text-xs font-semibold cursor-pointer"
+                        className="pressable min-h-[36px] px-3.5 rounded-full border border-[#E5E7EB] dark:border-[#2A2D35] text-[#1A1B1E] dark:text-[#F4F5F7] text-xs font-semibold cursor-pointer"
                       >
                         Já permiti
                       </button>
@@ -1115,7 +1115,7 @@ export const SettingsVaultSystemTab: React.FC<SettingsVaultSystemTabProps> = ({
                 {updateDownloadState.status === 'error' &&
                   updateDownloadState.error &&
                   (/assinatura digital|signature/i.test(updateDownloadState.error) ? (
-                    <div className="p-3 rounded-xl bg-[#F8ECD9] dark:bg-[#332613] border border-[#E6CA9B] dark:border-[#55401C] space-y-2 text-[11px] text-[#B46914] dark:text-[#E0A148]">
+                    <div className="p-3 rounded-xl bg-[#FFFFFF] dark:bg-[#1A1C21] border border-[#E9D9BE] dark:border-[#4A3B26] space-y-2 text-[11px] text-[#8C5E22] dark:text-[#E2C8A0]">
                       <p className="font-bold">Troca única de assinatura do APK</p>
                       <p className="leading-relaxed">
                         Esta versão instalada usa uma chave antiga diferente da atualização. Exporte um backup (.lifeedy), baixe o novo APK pelo navegador, desinstale esta versão e instale o novo arquivo.
@@ -1127,7 +1127,7 @@ export const SettingsVaultSystemTab: React.FC<SettingsVaultSystemTabProps> = ({
                             hapticSelection();
                             onOpenEncryptedExport();
                           }}
-                          className="pressable min-h-[36px] px-3 rounded-lg bg-[#B46914] dark:bg-[#E0A148] dark:text-[#13100E] text-white text-xs font-semibold cursor-pointer"
+                          className="pressable min-h-[36px] px-3.5 rounded-full bg-[#1A1B1E] dark:bg-[#F4F5F7] dark:text-[#111215] text-white text-xs font-semibold cursor-pointer"
                         >
                           Fazer backup (.lifeedy)
                         </button>
@@ -1140,7 +1140,7 @@ export const SettingsVaultSystemTab: React.FC<SettingsVaultSystemTabProps> = ({
                             }
                             target="_blank"
                             rel="noreferrer"
-                            className="pressable min-h-[36px] px-3 rounded-lg border border-[#E6CA9B] dark:border-[#55401C] text-[#B46914] dark:text-[#E0A148] text-xs font-semibold inline-flex items-center gap-1.5"
+                            className="pressable min-h-[36px] px-3.5 rounded-full border border-[#E5E7EB] dark:border-[#2A2D35] text-[#1A1B1E] dark:text-[#F4F5F7] text-xs font-semibold inline-flex items-center gap-1.5"
                           >
                             <Download className="w-3.5 h-3.5" />
                             <span>Baixar APK no navegador</span>
@@ -1163,7 +1163,7 @@ export const SettingsVaultSystemTab: React.FC<SettingsVaultSystemTabProps> = ({
                       <button
                         type="button"
                         onClick={() => void startInAppUpdate()}
-                        className="pressable min-h-[38px] px-3.5 rounded-lg bg-[#A9442E] hover:bg-[#933824] dark:bg-[#E07A5F] dark:text-[#13100E] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                        className="pressable min-h-[38px] px-4 rounded-full bg-[#1A1B1E] hover:bg-[#2C2E33] dark:bg-[#F4F5F7] dark:hover:bg-[#E5E7EB] dark:text-[#111215] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                       >
                         <Download className="w-3.5 h-3.5" />
                         <span>Atualizar agora</span>
@@ -1172,7 +1172,7 @@ export const SettingsVaultSystemTab: React.FC<SettingsVaultSystemTabProps> = ({
                       <button
                         type="button"
                         onClick={() => void startInAppUpdate()}
-                        className="pressable min-h-[38px] px-3 rounded-lg bg-[#A9442E] hover:bg-[#933824] dark:bg-[#E07A5F] dark:text-[#13100E] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                        className="pressable min-h-[38px] px-4 rounded-full bg-[#1A1B1E] hover:bg-[#2C2E33] dark:bg-[#F4F5F7] dark:hover:bg-[#E5E7EB] dark:text-[#111215] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                       >
                         <Download className="w-3.5 h-3.5" />
                         <span>
@@ -1188,7 +1188,7 @@ export const SettingsVaultSystemTab: React.FC<SettingsVaultSystemTabProps> = ({
                         href={appUpdateResult.latestRelease.html_url}
                         target="_blank"
                         rel="noreferrer"
-                        className="pressable min-h-[38px] px-3 rounded-lg border border-[#E5CBBF] dark:border-[#4A3229] text-[#A9442E] dark:text-[#E07A5F] text-xs font-semibold inline-flex items-center gap-1.5"
+                        className="pressable min-h-[38px] px-3.5 rounded-full border border-[#E5E7EB] dark:border-[#2A2D35] text-[#1A1B1E] dark:text-[#F4F5F7] text-xs font-semibold inline-flex items-center gap-1.5"
                       >
                         <ExternalLink className="w-3.5 h-3.5" />
                         <span>Release</span>
@@ -1216,18 +1216,18 @@ export const SettingsVaultSystemTab: React.FC<SettingsVaultSystemTabProps> = ({
             )}
 
             {appUpdateResult?.recentCommits && appUpdateResult.recentCommits.length > 0 && (
-              <div className="pt-2 border-t border-[#EFE9DF] dark:border-[#241E1B] space-y-1">
+              <div className="pt-2 border-t border-[#F3F4F6] dark:border-[#22252C] space-y-1">
                 {appUpdateResult.recentCommits.slice(0, 2).map((commit) => (
                   <a
                     key={commit.sha}
                     href={commit.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="flex items-center justify-between gap-2 text-[11px] text-[#5C534E] dark:text-[#AFA69F] hover:text-[#A9442E] dark:hover:text-[#E07A5F]"
+                    className="flex items-center justify-between gap-2 text-[11px] text-[#6B7280] dark:text-[#A1A6B3] hover:text-[#1A1B1E] dark:hover:text-[#F4F5F7]"
                   >
                     <span className="truncate flex items-center gap-1.5">
-                      <GitCommit className="w-3 h-3 shrink-0 text-[#847870]" />
-                      <span className="font-mono text-[#A9442E] dark:text-[#E07A5F]">
+                      <GitCommit className="w-3 h-3 shrink-0 text-[#9CA3AF]" />
+                      <span className="font-mono text-[#E05A47] dark:text-[#F08070]">
                         {commit.shortSha}
                       </span>
                       <span className="truncate">{commit.message}</span>
@@ -1238,14 +1238,14 @@ export const SettingsVaultSystemTab: React.FC<SettingsVaultSystemTabProps> = ({
             )}
           </div>
         ) : (
-          <div className="p-3.5 rounded-2xl border border-[#E5DEC9] dark:border-[#2C2522] bg-[#FFFFFF] dark:bg-[#191513] flex items-center justify-between gap-3">
+          <div className="p-3.5 rounded-2xl border border-[#E5E7EB] dark:border-[#2A2D35] bg-[#FFFFFF] dark:bg-[#1A1C21] flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 min-w-0">
               <CheckCircle2 className="w-4 h-4 text-[#246A49] dark:text-[#4AA878] shrink-0" />
               <div className="min-w-0">
-                <span className="text-xs font-bold text-[#1D1816] dark:text-[#F5EFE6] block">
+                <span className="text-xs font-bold text-[#1A1B1E] dark:text-[#F4F5F7] block">
                   Versão Web ativa
                 </span>
-                <span className="text-[11px] text-[#5C534E] dark:text-[#AFA69F] block truncate">
+                <span className="text-[11px] text-[#6B7280] dark:text-[#A1A6B3] block truncate">
                   Atualizações aplicadas automaticamente ao recarregar o navegador
                 </span>
               </div>
@@ -1254,7 +1254,7 @@ export const SettingsVaultSystemTab: React.FC<SettingsVaultSystemTabProps> = ({
               type="button"
               onClick={handleHardRefresh}
               disabled={isRefreshingCache}
-              className="pressable min-h-[36px] px-3 rounded-xl border border-[#E5DEC9] dark:border-[#2C2522] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] text-xs font-semibold text-[#1D1816] dark:text-[#F5EFE6] inline-flex items-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap"
+              className="pressable min-h-[36px] px-3.5 rounded-full border border-[#E5E7EB] dark:border-[#2A2D35] hover:bg-[#F2F3F5] dark:hover:bg-[#24272E] text-xs font-semibold text-[#1A1B1E] dark:text-[#F4F5F7] inline-flex items-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isRefreshingCache ? 'animate-spin' : ''}`} />
               <span>Recarregar app</span>
@@ -1264,28 +1264,28 @@ export const SettingsVaultSystemTab: React.FC<SettingsVaultSystemTabProps> = ({
       </section>
 
       {(isNativeApk || hasCustomServerUrl) && (
-        <section className="pt-3 border-t border-[#E5DEC9] dark:border-[#2C2522]">
+        <section className="pt-3 border-t border-[#E5E7EB] dark:border-[#2A2D35]">
           <form
             onSubmit={handleSaveServerUrl}
-            className="p-3.5 rounded-2xl border border-[#E5DEC9] dark:border-[#2C2522] bg-[#FFFFFF] dark:bg-[#191513] space-y-2.5"
+            className="p-3.5 rounded-2xl border border-[#E5E7EB] dark:border-[#2A2D35] bg-[#FFFFFF] dark:bg-[#1A1C21] space-y-2.5"
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-bold text-[#1D1816] dark:text-[#F5EFE6] flex items-center gap-1.5">
-                <Globe className="w-3.5 h-3.5 text-[#A9442E] dark:text-[#E07A5F]" />
-                <span>URL Web do Livedia (Login Google &amp; IA)</span>
+              <span className="text-xs font-bold text-[#1A1B1E] dark:text-[#F4F5F7] flex items-center gap-1.5">
+                <Globe className="w-3.5 h-3.5 text-[#8C5E22] dark:text-[#E2C8A0]" />
+                <span>URL Web do Servidor (Login Google &amp; IA)</span>
               </span>
               {hasCustomServerUrl && (
                 <button
                   type="button"
                   onClick={handleClearCustomServerUrl}
-                  className="text-[11px] font-semibold text-[#5C534E] hover:text-[#B93842] dark:hover:text-[#E06A72] cursor-pointer"
+                  className="text-[11px] font-semibold text-[#6B7280] hover:text-[#B93842] dark:hover:text-[#E06A72] cursor-pointer"
                 >
                   Limpar
                 </button>
               )}
             </div>
-            <p className="text-[11px] text-[#5C534E] dark:text-[#AFA69F] leading-relaxed">
-              Necessária no APK para autenticar o Google Drive com segurança via Chrome. O leitor de cupons offline segue funcionando sem servidor.
+            <p className="text-[11px] text-[#6B7280] dark:text-[#A1A6B3] leading-relaxed">
+              Necessária no APK para autenticar o Google Drive e o Google Agenda com segurança via Chrome. O leitor de cupons offline segue funcionando sem servidor.
             </p>
             <div className="flex gap-2">
               <input
@@ -1299,7 +1299,7 @@ export const SettingsVaultSystemTab: React.FC<SettingsVaultSystemTabProps> = ({
               <button
                 type="submit"
                 disabled={!serverUrlDraft.trim() || isTestingServerUrl}
-                className="pressable h-10 px-3.5 rounded-xl bg-[#A9442E] hover:bg-[#933824] dark:bg-[#E07A5F] dark:text-[#13100E] disabled:opacity-40 text-white text-xs font-semibold cursor-pointer shrink-0 whitespace-nowrap"
+                className="pressable h-10 px-4 rounded-full bg-[#1A1B1E] hover:bg-[#2C2E33] dark:bg-[#F4F5F7] dark:hover:bg-[#E5E7EB] dark:text-[#111215] disabled:opacity-40 text-white text-xs font-semibold cursor-pointer shrink-0 whitespace-nowrap"
               >
                 {isTestingServerUrl ? 'Testando...' : 'Salvar URL'}
               </button>
@@ -1308,17 +1308,17 @@ export const SettingsVaultSystemTab: React.FC<SettingsVaultSystemTabProps> = ({
         </section>
       )}
 
-      <div className="pt-3 border-t border-[#E5DEC9] dark:border-[#2C2522]">
+      <div className="pt-3 border-t border-[#E5E7EB] dark:border-[#2A2D35]">
         <DiagnosticsAndPermissionsSection mode="logs" />
       </div>
 
       {/* Reiniciar dados locais */}
-      <section className="pt-4 border-t border-[#E5DEC9] dark:border-[#2C2522] flex items-center justify-between gap-3">
+      <section className="pt-4 border-t border-[#E5E7EB] dark:border-[#2A2D35] flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <span className="text-xs font-bold text-[#1D1816] dark:text-[#F5EFE6] block">
+          <span className="text-xs font-bold text-[#1A1B1E] dark:text-[#F4F5F7] block">
             Reiniciar dados locais
           </span>
-          <span className="text-[11px] text-[#5C534E] dark:text-[#AFA69F] block">
+          <span className="text-[11px] text-[#6B7280] dark:text-[#A1A6B3] block">
             Limpa este dispositivo com confirmação prévia
           </span>
         </div>
@@ -1329,7 +1329,7 @@ export const SettingsVaultSystemTab: React.FC<SettingsVaultSystemTabProps> = ({
             onClose();
             openStartFromScratchModal();
           }}
-          className="pressable min-h-[40px] px-3.5 rounded-xl border border-[#E7BFC3] dark:border-[#55262A] text-xs font-semibold text-[#B93842] dark:text-[#E06A72] hover:bg-[#F7E5E7] dark:hover:bg-[#2B1719] inline-flex items-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap"
+          className="pressable min-h-[40px] px-4 rounded-full border border-[#E7BFC3] dark:border-[#55262A] text-xs font-semibold text-[#B93842] dark:text-[#E06A72] hover:bg-[#F7E5E7] dark:hover:bg-[#2B1719] inline-flex items-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap"
         >
           <RotateCcw className="w-3.5 h-3.5" />
           <span>Recomeçar do zero</span>

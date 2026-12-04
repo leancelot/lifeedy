@@ -128,7 +128,7 @@ export const SettingsPreferencesTab: React.FC<SettingsPreferencesTabProps> = ({
     <div role="tabpanel" className="space-y-5">
       {/* Perfil de Exibição */}
       <section className="space-y-2.5">
-        <span className="text-xs font-semibold text-[#5C534E] dark:text-[#AFA69F] block">
+        <span className="text-xs font-semibold text-[#6B7280] dark:text-[#A1A6B3] block">
           Perfil de exibição
         </span>
         <form onSubmit={handleSaveName} className="flex gap-2">
@@ -143,7 +143,7 @@ export const SettingsPreferencesTab: React.FC<SettingsPreferencesTabProps> = ({
           <button
             type="submit"
             disabled={!nameDraft.trim()}
-            className="pressable h-11 px-4 rounded-xl bg-[#A9442E] hover:bg-[#933824] dark:bg-[#E07A5F] dark:text-[#13100E] disabled:opacity-40 text-white text-xs font-semibold cursor-pointer shrink-0 whitespace-nowrap"
+            className="pressable h-11 px-4 rounded-full bg-[#1A1B1E] hover:bg-[#2C2E33] dark:bg-[#F4F5F7] dark:hover:bg-[#E5E7EB] dark:text-[#111215] disabled:opacity-40 text-white text-xs font-semibold cursor-pointer shrink-0 whitespace-nowrap"
           >
             {nameSavedFeedback ? 'Salvo!' : 'Salvar nome'}
           </button>
@@ -152,10 +152,10 @@ export const SettingsPreferencesTab: React.FC<SettingsPreferencesTabProps> = ({
 
       {/* Resumo compacto da Conta Google (ações completas ficam em Cofre & Sistema) */}
       <section className="space-y-2.5">
-        <span className="text-xs font-semibold text-[#5C534E] dark:text-[#AFA69F] block">
+        <span className="text-xs font-semibold text-[#6B7280] dark:text-[#A1A6B3] block">
           Conta Google
         </span>
-        <div className="p-3.5 rounded-2xl border border-[#E5DEC9] dark:border-[#2C2522] bg-[#FFFFFF] dark:bg-[#191513] flex items-center justify-between gap-3">
+        <div className="p-3.5 rounded-2xl border border-[#E5E7EB] dark:border-[#2A2D35] bg-[#FFFFFF] dark:bg-[#1A1C21] flex items-center justify-between gap-3">
           {googleDriveState.googleUser ? (
             <div className="flex items-center gap-3 min-w-0">
               {googleDriveState.googleUser.photoURL && !googleAvatarError ? (
@@ -164,10 +164,10 @@ export const SettingsPreferencesTab: React.FC<SettingsPreferencesTabProps> = ({
                   alt={googleDriveState.googleUser.displayName || 'Foto da conta Google'}
                   referrerPolicy="no-referrer"
                   onError={() => setGoogleAvatarError(true)}
-                  className="w-9 h-9 rounded-full object-cover border border-[#E5DEC9] dark:border-[#2C2522] shrink-0"
+                  className="w-9 h-9 rounded-full object-cover border border-[#E5E7EB] dark:border-[#2A2D35] shrink-0"
                 />
               ) : (
-                <div className="w-9 h-9 rounded-full bg-[#F4E6DF] dark:bg-[#2B1F1B] text-[#A9442E] dark:text-[#E07A5F] flex items-center justify-center text-sm font-bold shrink-0">
+                <div className="w-9 h-9 rounded-full bg-[#FAF2E4] dark:bg-[#231D16] text-[#8C5E22] dark:text-[#E2C8A0] flex items-center justify-center text-sm font-bold shrink-0">
                   {(
                     googleDriveState.googleUser.displayName ||
                     googleDriveState.googleUser.email ||
@@ -178,23 +178,23 @@ export const SettingsPreferencesTab: React.FC<SettingsPreferencesTabProps> = ({
                 </div>
               )}
               <div className="min-w-0">
-                <span className="text-xs font-bold text-[#1D1816] dark:text-[#F5EFE6] block truncate">
+                <span className="text-xs font-bold text-[#1A1B1E] dark:text-[#F4F5F7] block truncate">
                   {googleDriveState.googleUser.displayName || 'Conta Google conectada'}
                 </span>
-                <span className="text-[11px] text-[#5C534E] dark:text-[#AFA69F] block truncate">
+                <span className="text-[11px] text-[#6B7280] dark:text-[#A1A6B3] block truncate">
                   {googleDriveState.googleUser.email ||
                     (googleDriveState.hasActiveDriveSession
-                      ? 'Google Drive autorizado nesta sessão'
+                      ? 'Google Drive e Agenda autorizados'
                       : 'Sessão offline local')}
                 </span>
               </div>
             </div>
           ) : (
             <div className="min-w-0">
-              <span className="text-xs font-bold text-[#1D1816] dark:text-[#F5EFE6] block">
+              <span className="text-xs font-bold text-[#1A1B1E] dark:text-[#F4F5F7] block">
                 Nenhuma conta conectada
               </span>
-              <span className="text-[11px] text-[#5C534E] dark:text-[#AFA69F] block">
+              <span className="text-[11px] text-[#6B7280] dark:text-[#A1A6B3] block">
                 Conecte no Cofre &amp; Sistema para sincronizar na nuvem
               </span>
             </div>
@@ -213,7 +213,7 @@ export const SettingsPreferencesTab: React.FC<SettingsPreferencesTabProps> = ({
                     hapticSuccess();
                     onShowFeedback('success', 'Nome do perfil atualizado com sua conta Google.');
                   }}
-                  className="pressable min-h-[36px] px-2.5 rounded-xl border border-[#E5DEC9] dark:border-[#2C2522] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] text-[11px] font-semibold text-[#1D1816] dark:text-[#F5EFE6] cursor-pointer whitespace-nowrap"
+                  className="pressable min-h-[36px] px-3 rounded-full border border-[#E5E7EB] dark:border-[#2A2D35] hover:bg-[#F2F3F5] dark:hover:bg-[#24272E] text-[11px] font-semibold text-[#1A1B1E] dark:text-[#F4F5F7] cursor-pointer whitespace-nowrap"
                 >
                   Usar nome
                 </button>
@@ -224,7 +224,7 @@ export const SettingsPreferencesTab: React.FC<SettingsPreferencesTabProps> = ({
                 hapticSelection();
                 onGoToVault();
               }}
-              className="pressable min-h-[36px] px-3 rounded-xl bg-[#EFE9DF] dark:bg-[#241E1B] hover:bg-[#E5DEC9] dark:hover:bg-[#2C2522] text-[11px] font-semibold text-[#A9442E] dark:text-[#E07A5F] inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+              className="pressable min-h-[36px] px-3 rounded-full bg-[#F2F3F5] dark:bg-[#24272E] hover:bg-[#E5E7EB] dark:hover:bg-[#2F333C] text-[11px] font-semibold text-[#1A1B1E] dark:text-[#F4F5F7] inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
             >
               <span>{googleDriveState.googleUser ? 'Gerenciar' : 'Conectar'}</span>
               <ArrowRight className="w-3 h-3" />
@@ -235,23 +235,23 @@ export const SettingsPreferencesTab: React.FC<SettingsPreferencesTabProps> = ({
 
       {/* Aparência do Aplicativo */}
       <section className="space-y-2.5">
-        <span className="text-xs font-semibold text-[#5C534E] dark:text-[#AFA69F] block">
+        <span className="text-xs font-semibold text-[#6B7280] dark:text-[#A1A6B3] block">
           Aparência do aplicativo
         </span>
-        <div className="p-3.5 rounded-2xl border border-[#E5DEC9] dark:border-[#2C2522] bg-[#FFFFFF] dark:bg-[#191513] flex items-center justify-between gap-3">
+        <div className="p-3.5 rounded-2xl border border-[#E5E7EB] dark:border-[#2A2D35] bg-[#FFFFFF] dark:bg-[#1A1C21] flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-[#EFE9DF] dark:bg-[#241E1B] flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-[#FAF2E4] dark:bg-[#231D16] flex items-center justify-center shrink-0">
               {theme === 'dark' ? (
-                <Moon className="w-4 h-4 text-[#E07A5F]" />
+                <Moon className="w-4 h-4 text-[#E2C8A0]" />
               ) : (
-                <Sun className="w-4 h-4 text-[#B46914]" />
+                <Sun className="w-4 h-4 text-[#8C5E22]" />
               )}
             </div>
             <div className="min-w-0">
-              <span className="text-xs font-bold text-[#1D1816] dark:text-[#F5EFE6] block">
+              <span className="text-xs font-bold text-[#1A1B1E] dark:text-[#F4F5F7] block">
                 Tema do aplicativo
               </span>
-              <span className="text-[11px] text-[#5C534E] dark:text-[#AFA69F]">
+              <span className="text-[11px] text-[#6B7280] dark:text-[#A1A6B3]">
                 {theme === 'dark' ? 'Modo Escuro ativo' : 'Modo Claro ativo'}
               </span>
             </div>
@@ -259,7 +259,7 @@ export const SettingsPreferencesTab: React.FC<SettingsPreferencesTabProps> = ({
           <div
             role="group"
             aria-label="Escolher tema"
-            className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#EFE9DF] dark:bg-[#241E1B] shrink-0"
+            className="inline-flex items-center gap-1 p-1 rounded-full bg-[#F2F3F5] dark:bg-[#24272E] shrink-0"
           >
             <button
               type="button"
@@ -270,13 +270,13 @@ export const SettingsPreferencesTab: React.FC<SettingsPreferencesTabProps> = ({
                 }
               }}
               aria-pressed={theme === 'light'}
-              className={`pressable min-h-[36px] px-3 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+              className={`pressable min-h-[36px] px-3 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                 theme === 'light'
-                  ? 'bg-[#FFFFFF] text-[#1D1816] shadow-xs'
-                  : 'text-[#5C534E] hover:text-[#1D1816] dark:text-[#AFA69F] dark:hover:text-[#F5EFE6]'
+                  ? 'bg-[#1A1B1E] text-white shadow-xs'
+                  : 'text-[#6B7280] hover:text-[#1A1B1E] dark:text-[#A1A6B3] dark:hover:text-[#F4F5F7]'
               }`}
             >
-              <Sun className="w-3.5 h-3.5 text-[#B46914]" />
+              <Sun className={`w-3.5 h-3.5 ${theme === 'light' ? 'text-[#E2C8A0]' : 'text-[#8C5E22]'}`} />
               <span>Claro</span>
             </button>
             <button
@@ -288,13 +288,13 @@ export const SettingsPreferencesTab: React.FC<SettingsPreferencesTabProps> = ({
                 }
               }}
               aria-pressed={theme === 'dark'}
-              className={`pressable min-h-[36px] px-3 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+              className={`pressable min-h-[36px] px-3 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                 theme === 'dark'
-                  ? 'bg-[#13100E] text-[#F5EFE6] shadow-xs'
-                  : 'text-[#5C534E] hover:text-[#1D1816] dark:text-[#AFA69F] dark:hover:text-[#F5EFE6]'
+                  ? 'bg-[#F4F5F7] text-[#111215] shadow-xs'
+                  : 'text-[#6B7280] hover:text-[#1A1B1E] dark:text-[#A1A6B3] dark:hover:text-[#F4F5F7]'
               }`}
             >
-              <Moon className="w-3.5 h-3.5 text-[#E07A5F]" />
+              <Moon className={`w-3.5 h-3.5 ${theme === 'dark' ? 'text-[#111215]' : 'text-[#E2C8A0]'}`} />
               <span>Escuro</span>
             </button>
           </div>
@@ -303,27 +303,27 @@ export const SettingsPreferencesTab: React.FC<SettingsPreferencesTabProps> = ({
 
       {/* Privacidade e Automações */}
       <section className="space-y-2.5">
-        <span className="text-xs font-semibold text-[#5C534E] dark:text-[#AFA69F] block">
+        <span className="text-xs font-semibold text-[#6B7280] dark:text-[#A1A6B3] block">
           Privacidade e automações
         </span>
 
         {/* Biometria */}
-        <div className="p-3.5 rounded-2xl border border-[#E5DEC9] dark:border-[#2C2522] bg-[#FFFFFF] dark:bg-[#191513] flex items-center justify-between gap-3">
+        <div className="p-3.5 rounded-2xl border border-[#E5E7EB] dark:border-[#2A2D35] bg-[#FFFFFF] dark:bg-[#1A1C21] flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0 flex-1">
             <div
               className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
                 financeLockEnabled
-                  ? 'bg-[#F4E6DF] dark:bg-[#2B1F1B] text-[#A9442E] dark:text-[#E07A5F]'
-                  : 'bg-[#EFE9DF] dark:bg-[#241E1B] text-[#5C534E] dark:text-[#AFA69F]'
+                  ? 'bg-[#FAF2E4] dark:bg-[#231D16] text-[#8C5E22] dark:text-[#E2C8A0]'
+                  : 'bg-[#F2F3F5] dark:bg-[#24272E] text-[#6B7280] dark:text-[#A1A6B3]'
               }`}
             >
               <Fingerprint className="w-4 h-4" />
             </div>
             <div className="min-w-0 flex-1">
-              <span className="text-xs font-bold text-[#1D1816] dark:text-[#F5EFE6] block">
+              <span className="text-xs font-bold text-[#1A1B1E] dark:text-[#F4F5F7] block">
                 Biometria em Finanças {financeLockEnabled ? '· Ativa' : ''}
               </span>
-              <span className="text-[11px] text-[#5C534E] dark:text-[#AFA69F] block">
+              <span className="text-[11px] text-[#6B7280] dark:text-[#A1A6B3] block">
                 {!biometricPlatformSupported
                   ? 'Protege saldos e lançamentos no APK Android'
                   : biometricAvailable
@@ -331,7 +331,7 @@ export const SettingsPreferencesTab: React.FC<SettingsPreferencesTabProps> = ({
                   : 'Configure digital ou PIN de tela no Android'}
               </span>
               {biometricMessage && (
-                <span className="text-[11px] font-medium text-[#A9442E] dark:text-[#E07A5F] block mt-0.5">
+                <span className="text-[11px] font-medium text-[#8C5E22] dark:text-[#E2C8A0] block mt-0.5">
                   {biometricMessage}
                 </span>
               )}
@@ -341,10 +341,10 @@ export const SettingsPreferencesTab: React.FC<SettingsPreferencesTabProps> = ({
             type="button"
             onClick={handleToggleFinanceLock}
             disabled={isCheckingBiometric}
-            className={`pressable min-h-[40px] px-3.5 rounded-xl text-xs font-semibold cursor-pointer shrink-0 disabled:opacity-60 whitespace-nowrap ${
+            className={`pressable min-h-[40px] px-4 rounded-full text-xs font-semibold cursor-pointer shrink-0 disabled:opacity-60 whitespace-nowrap ${
               financeLockEnabled
-                ? 'border border-[#E5DEC9] dark:border-[#2C2522] text-[#1D1816] dark:text-[#F5EFE6] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B]'
-                : 'bg-[#A9442E] hover:bg-[#933824] dark:bg-[#E07A5F] dark:text-[#13100E] text-white'
+                ? 'border border-[#E5E7EB] dark:border-[#2A2D35] text-[#1A1B1E] dark:text-[#F4F5F7] hover:bg-[#F2F3F5] dark:hover:bg-[#24272E]'
+                : 'bg-[#1A1B1E] hover:bg-[#2C2E33] dark:bg-[#F4F5F7] dark:hover:bg-[#E5E7EB] dark:text-[#111215] text-white'
             }`}
           >
             {isCheckingBiometric ? 'Validando...' : financeLockEnabled ? 'Desativar' : 'Ativar'}
@@ -353,14 +353,14 @@ export const SettingsPreferencesTab: React.FC<SettingsPreferencesTabProps> = ({
 
         {/* Leitura Financeira */}
         {enabledModules.bankAutoCapture && (
-          <div className="p-3.5 rounded-2xl border border-[#E5DEC9] dark:border-[#2C2522] bg-[#FFFFFF] dark:bg-[#191513] space-y-3">
+          <div className="p-3.5 rounded-2xl border border-[#E5E7EB] dark:border-[#2A2D35] bg-[#FFFFFF] dark:bg-[#1A1C21] space-y-3">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-start gap-2.5 min-w-0 flex-1">
                 <div
                   className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 mt-0.5 ${
                     bankListenerSupported && bankListenerPermission
                       ? 'bg-[#E5F2EC] dark:bg-[#172B22] text-[#246A49] dark:text-[#4AA878]'
-                      : 'bg-[#EFE9DF] dark:bg-[#241E1B] text-[#5C534E] dark:text-[#AFA69F]'
+                      : 'bg-[#F2F3F5] dark:bg-[#24272E] text-[#6B7280] dark:text-[#A1A6B3]'
                   }`}
                 >
                   {bankListenerSupported && bankListenerPermission ? (
@@ -370,7 +370,7 @@ export const SettingsPreferencesTab: React.FC<SettingsPreferencesTabProps> = ({
                   )}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <span className="text-xs font-bold text-[#1D1816] dark:text-[#F5EFE6] block">
+                  <span className="text-xs font-bold text-[#1A1B1E] dark:text-[#F4F5F7] block">
                     Leitura Financeira{' '}
                     {bankListenerSupported
                       ? bankListenerPermission
@@ -378,7 +378,7 @@ export const SettingsPreferencesTab: React.FC<SettingsPreferencesTabProps> = ({
                         : '· Inativa'
                       : ''}
                   </span>
-                  <span className="text-[11px] text-[#5C534E] dark:text-[#AFA69F] block mt-0.5 leading-relaxed">
+                  <span className="text-[11px] text-[#6B7280] dark:text-[#A1A6B3] block mt-0.5 leading-relaxed">
                     {[
                       bankCaptureSettings.captureBanksEnabled ? 'Bancos' : null,
                       bankCaptureSettings.captureWalletEnabled ? 'Google Wallet' : null,
@@ -402,7 +402,7 @@ export const SettingsPreferencesTab: React.FC<SettingsPreferencesTabProps> = ({
                   onClick={() => void refreshBankListenerPermission()}
                   aria-label="Verificar permissão bancária"
                   title="Verificar permissão bancária"
-                  className="pressable w-9 h-9 rounded-xl border border-[#E5DEC9] dark:border-[#2C2522] flex items-center justify-center text-[#5C534E] dark:text-[#AFA69F] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] cursor-pointer shrink-0"
+                  className="pressable w-9 h-9 rounded-full border border-[#E5E7EB] dark:border-[#2A2D35] flex items-center justify-center text-[#6B7280] dark:text-[#A1A6B3] hover:bg-[#F2F3F5] dark:hover:bg-[#24272E] cursor-pointer shrink-0"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
                 </button>
@@ -410,7 +410,7 @@ export const SettingsPreferencesTab: React.FC<SettingsPreferencesTabProps> = ({
             </div>
 
             {(onOpenBankCaptureInFinance || bankListenerSupported) && (
-              <div className="pt-2.5 border-t border-[#EFE9DF] dark:border-[#241E1B] flex flex-wrap items-center justify-between gap-2">
+              <div className="pt-2.5 border-t border-[#F3F4F6] dark:border-[#22252C] flex flex-wrap items-center justify-between gap-2">
                 {onOpenBankCaptureInFinance ? (
                   <button
                     type="button"
@@ -419,7 +419,7 @@ export const SettingsPreferencesTab: React.FC<SettingsPreferencesTabProps> = ({
                       onClose();
                       onOpenBankCaptureInFinance();
                     }}
-                    className="pressable min-h-[38px] px-3 rounded-xl border border-[#E5DEC9] dark:border-[#2C2522] text-[#1D1816] dark:text-[#F5EFE6] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                    className="pressable min-h-[38px] px-3.5 rounded-full border border-[#E5E7EB] dark:border-[#2A2D35] text-[#1A1B1E] dark:text-[#F4F5F7] hover:bg-[#F2F3F5] dark:hover:bg-[#24272E] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
                   >
                     <span>Configurar em Finanças</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -432,7 +432,7 @@ export const SettingsPreferencesTab: React.FC<SettingsPreferencesTabProps> = ({
                   <button
                     type="button"
                     onClick={() => void openBankListenerSettings()}
-                    className="pressable min-h-[38px] px-3.5 rounded-xl bg-[#A9442E] hover:bg-[#933824] dark:bg-[#E07A5F] dark:text-[#13100E] text-white text-xs font-semibold cursor-pointer whitespace-nowrap ml-auto"
+                    className="pressable min-h-[38px] px-4 rounded-full bg-[#1A1B1E] hover:bg-[#2C2E33] dark:bg-[#F4F5F7] dark:hover:bg-[#E5E7EB] dark:text-[#111215] text-white text-xs font-semibold cursor-pointer whitespace-nowrap ml-auto"
                   >
                     Permissão
                   </button>
@@ -443,25 +443,25 @@ export const SettingsPreferencesTab: React.FC<SettingsPreferencesTabProps> = ({
         )}
       </section>
 
-      <div className="pt-3 border-t border-[#E5DEC9] dark:border-[#2C2522]">
+      <div className="pt-3 border-t border-[#E5E7EB] dark:border-[#2A2D35]">
         <DiagnosticsAndPermissionsSection mode="permissions" />
       </div>
 
       {onOpenQuickTour && (
-        <section className="space-y-2.5 pt-2 border-t border-[#E5DEC9] dark:border-[#2C2522]">
-          <span className="text-xs font-semibold text-[#5C534E] dark:text-[#AFA69F] block">
+        <section className="space-y-2.5 pt-2 border-t border-[#E5E7EB] dark:border-[#2A2D35]">
+          <span className="text-xs font-semibold text-[#6B7280] dark:text-[#A1A6B3] block">
             Guia do aplicativo
           </span>
-          <div className="p-3.5 rounded-2xl border border-[#E5DEC9] dark:border-[#2C2522] bg-[#FFFFFF] dark:bg-[#191513] flex items-center justify-between gap-3">
+          <div className="p-3.5 rounded-2xl border border-[#E5E7EB] dark:border-[#2A2D35] bg-[#FFFFFF] dark:bg-[#1A1C21] flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-9 h-9 rounded-xl bg-[#F4E6DF] dark:bg-[#2B1F1B] text-[#A9442E] dark:text-[#E07A5F] flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 rounded-xl bg-[#FAF2E4] dark:bg-[#231D16] text-[#8C5E22] dark:text-[#E2C8A0] flex items-center justify-center shrink-0">
                 <Compass className="w-4 h-4" />
               </div>
               <div className="min-w-0">
-                <span className="text-xs font-bold text-[#1D1816] dark:text-[#F5EFE6] block">
+                <span className="text-xs font-bold text-[#1A1B1E] dark:text-[#F4F5F7] block">
                   Tour interativo (4 cliques)
                 </span>
-                <span className="text-[11px] text-[#5C534E] dark:text-[#AFA69F] block">
+                <span className="text-[11px] text-[#6B7280] dark:text-[#A1A6B3] block">
                   Aponta barra principal, botão +, avisos e ajustes
                 </span>
               </div>
@@ -473,7 +473,7 @@ export const SettingsPreferencesTab: React.FC<SettingsPreferencesTabProps> = ({
                 onClose();
                 onOpenQuickTour();
               }}
-              className="pressable min-h-[40px] px-4 rounded-xl border border-[#E5DEC9] dark:border-[#2C2522] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] text-xs font-semibold text-[#1D1816] dark:text-[#F5EFE6] cursor-pointer shrink-0 whitespace-nowrap"
+              className="pressable min-h-[40px] px-4 rounded-full border border-[#E5E7EB] dark:border-[#2A2D35] hover:bg-[#F2F3F5] dark:hover:bg-[#24272E] text-xs font-semibold text-[#1A1B1E] dark:text-[#F4F5F7] cursor-pointer shrink-0 whitespace-nowrap"
             >
               Ver tour
             </button>

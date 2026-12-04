@@ -94,22 +94,22 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
         <div
           role="dialog"
           aria-modal="true"
-          className="w-full sm:max-w-xl max-h-[90dvh] flex flex-col bg-[#FAF7F2] dark:bg-[#191513] border-t sm:border border-[#E5DEC9] dark:border-[#2C2522] rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden relative animate-bottom-sheet"
+          className="w-full sm:max-w-xl max-h-[90dvh] flex flex-col bg-[#F7F8FA] dark:bg-[#111215] border-t sm:border border-[#E5E7EB] dark:border-[#2A2D35] rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden relative animate-bottom-sheet"
         >
-          {/* Pinned Header + 3-Tab Editorial Underline Navigation */}
-          <div className="px-5 sm:px-6 pt-3 sm:pt-5 pb-0 border-b border-[#E5DEC9] dark:border-[#2C2522] shrink-0 space-y-3 bg-[#FAF7F2] dark:bg-[#191513]">
-            <div className="sm:hidden w-10 h-1 rounded-full bg-[#D8CFC0] dark:bg-[#3A322D] mx-auto" />
+          {/* Pinned Header + Capsule Tab Navigation */}
+          <div className="px-5 sm:px-6 pt-3 sm:pt-5 pb-3 border-b border-[#E5E7EB] dark:border-[#2A2D35] shrink-0 space-y-3 bg-[#FFFFFF] dark:bg-[#1A1C21]">
+            <div className="sm:hidden w-10 h-1 rounded-full bg-[#D1D5DB] dark:bg-[#363A45] mx-auto" />
 
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl border border-[#D8CFC0] dark:border-[#3A322D] bg-[#FFFFFF] dark:bg-[#241E1B] text-[#A9442E] dark:text-[#E07A5F] flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl border border-[#E5E7EB] dark:border-[#2A2D35] bg-[#FAF2E4] dark:bg-[#231D16] text-[#1A1B1E] dark:text-[#F4F5F7] flex items-center justify-center shrink-0">
                   <UserIcon className="w-4 h-4" />
                 </div>
                 <div className="min-w-0">
-                  <h3 className="font-display text-lg sm:text-xl font-semibold text-[#1D1816] dark:text-[#F5EFE6] truncate">
+                  <h3 className="font-display text-lg sm:text-xl font-semibold text-[#1A1B1E] dark:text-[#F4F5F7] truncate">
                     Configurações
                   </h3>
-                  <p className="text-xs text-[#847870] dark:text-[#AFA69F] truncate">
+                  <p className="text-xs text-[#6B7280] dark:text-[#A1A6B3] truncate">
                     {userName || 'Preferências, módulos e cofre'}
                   </p>
                 </div>
@@ -121,7 +121,7 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
                   hapticSelection();
                   onClose();
                 }}
-                className="pressable w-10 h-10 rounded-full text-[#847870] hover:text-[#1D1816] dark:hover:text-[#F5EFE6] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] flex items-center justify-center cursor-pointer shrink-0"
+                className="pressable w-10 h-10 rounded-full text-[#9CA3AF] hover:text-[#1A1B1E] dark:hover:text-[#F4F5F7] hover:bg-[#F2F3F5] dark:hover:bg-[#24272E] flex items-center justify-center cursor-pointer shrink-0"
                 aria-label="Fechar"
               >
                 <X className="w-5 h-5" />
@@ -131,7 +131,7 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
             <div
               role="tablist"
               aria-label="Categorias de configurações"
-              className="flex items-center gap-5 overflow-x-auto no-scrollbar"
+              className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"
             >
               {CATEGORY_TABS.map(({ id, label, Icon }) => {
                 const isActive = activeTab === id;
@@ -147,22 +147,18 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({
                       hapticSelection();
                       setActiveTab(id);
                     }}
-                    className={`relative min-h-[42px] px-0.5 text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 border-b-2 -mb-px ${
+                    className={`relative min-h-[38px] px-3.5 rounded-full text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                       isActive
-                        ? 'border-[#A9442E] dark:border-[#E07A5F] text-[#1D1816] dark:text-[#F5EFE6]'
-                        : 'border-transparent text-[#5C534E] dark:text-[#AFA69F] hover:text-[#1D1816] dark:hover:text-[#F5EFE6]'
+                        ? 'bg-[#1A1B1E] text-white dark:bg-[#F4F5F7] dark:text-[#111215]'
+                        : 'bg-[#F2F3F5] text-[#6B7280] hover:text-[#1A1B1E] dark:bg-[#24272E] dark:text-[#A1A6B3] dark:hover:text-[#F4F5F7]'
                     }`}
                   >
-                    <Icon
-                      className={`w-3.5 h-3.5 shrink-0 ${
-                        isActive ? 'text-[#A9442E] dark:text-[#E07A5F]' : ''
-                      }`}
-                    />
+                    <Icon className="w-3.5 h-3.5 shrink-0" />
                     <span>{label}</span>
                     {hasUpdateDot && (
                       <span
                         aria-label="Atualização disponível"
-                        className="w-1.5 h-1.5 rounded-full bg-[#A9442E] dark:bg-[#E07A5F] shrink-0"
+                        className="w-1.5 h-1.5 rounded-full bg-[#E05A47] shrink-0"
                       />
                     )}
                   </button>

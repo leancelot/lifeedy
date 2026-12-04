@@ -476,4 +476,72 @@ describe('sanitizeLegacyPayload', () => {
     expect(validated.ok).toBe(true);
     expect(validated.data?.payload.bankNotificationHistory).toHaveLength(200);
   });
+
+  it('preserva fotos anexadas em tarefas, transações, eventos e no mapa eventPhotos', () => {
+    const samplePhoto = {
+      id: 'photo-1',
+      dataUrl: 'data:image/webp;base64,QUFBQQ==',
+      width: 640,
+      height: 480,
+      caption: 'Comprovante',
+    };
+
+    const payload = {
+      version: CURRENT_DATA_VERSION,
+      userName: 'Leandro',
+      onboardingCompleted: true,
+      tasks: [
+        {
+          id: 't-photo',
+          title: 'Revisar documento',
+          dueDate: '2026-12-10',
+          priority: 'medium',
+          category: 'pessoal',
+          completed: false,
+          subtasks: [],
+          images: [samplePhoto],
+        },
+      ],
+      events: [
+        {
+          id: 'ev-photo',
+          summary: 'Consulta',
+          start: { date: '2026-12-12' },
+          end: { date: '2026-12-12' },
+          source: 'local',
+          images: [samplePhoto],
+        },
+      ],
+      transactions: [
+        {
+          id: 'tx-photo',
+          type: 'despesa',
+          title: 'Farmácia',
+          amount: 55.9,
+          category: 'saude',
+          date: '2026-12-10',
+          images: [samplePhoto],
+        },
+      ],
+      eventPhotos: {
+        'google-ev-123': [samplePhoto],
+      },
+      financialGoals: [],
+      budgetLimits: [],
+      draftNotes: [],
+    };
+
+    const sanitized = sanitizeLegacyPayload(payload);
+    expect(sanitized.tasks?.[0].images).toHaveLength(1);
+    expect(sanitized.events?.[0].images).toHaveLength(1);
+    expect(sanitized.transactions?.[0].images).toHaveLength(1);
+    expect(sanitized.eventPhotos?.['google-ev-123']).toHaveLength(1);
+
+    const validated = validateAndParseBackupJson(JSON.stringify(payload));
+    expect(validated.ok).toBe(true);
+    expect(validated.data?.payload.tasks?.[0].images?.[0].id).toBe('photo-1');
+    expect(validated.data?.payload.events?.[0].images?.[0].id).toBe('photo-1');
+    expect(validated.data?.payload.transactions?.[0].images?.[0].id).toBe('photo-1');
+    expect(validated.data?.payload.eventPhotos?.['google-ev-123']?.[0].id).toBe('photo-1');
+  });
 });

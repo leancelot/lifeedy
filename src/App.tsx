@@ -25,6 +25,7 @@ import { QuickActionFab } from './components/Common/QuickActionFab';
 import { ToastUndo } from './components/Common/ToastUndo';
 import { InAppUpdateBanner } from './components/Common/InAppUpdateBanner';
 import { NetworkStatusBanner } from './components/Common/NetworkStatusBanner';
+import { PastelSandSplash } from './components/Common/PastelSandSplash';
 import { lazyWithRetry } from './utils/lazyWithRetry';
 import {
   QuickTourTarget,
@@ -96,16 +97,16 @@ export type FinanceQuickOpenAction =
 const TabLoadingFallback: React.FC = () => (
   <div className="max-w-6xl mx-auto space-y-5 pb-16 animate-pulse" aria-busy="true">
     <div className="space-y-2 pt-1">
-      <div className="h-7 w-52 rounded-xl bg-[#EFE9DF] dark:bg-[#241E1B]" />
-      <div className="h-4 w-72 rounded-lg bg-[#EFE9DF]/70 dark:bg-[#241E1B]/70" />
+      <div className="h-7 w-52 rounded-xl bg-[#E5E7EB] dark:bg-[#24272E]" />
+      <div className="h-4 w-72 rounded-lg bg-[#E5E7EB]/70 dark:bg-[#24272E]/70" />
     </div>
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-      <div className="h-24 rounded-2xl bg-[#FFFFFF] dark:bg-[#191513] border border-[#E5DEC9] dark:border-[#2C2522]" />
-      <div className="h-24 rounded-2xl bg-[#FFFFFF] dark:bg-[#191513] border border-[#E5DEC9] dark:border-[#2C2522]" />
-      <div className="h-24 rounded-2xl bg-[#FFFFFF] dark:bg-[#191513] border border-[#E5DEC9] dark:border-[#2C2522] hidden lg:block" />
-      <div className="h-24 rounded-2xl bg-[#FFFFFF] dark:bg-[#191513] border border-[#E5DEC9] dark:border-[#2C2522] hidden lg:block" />
+      <div className="h-24 rounded-2xl bg-white dark:bg-[#1A1C21] border border-[#E5E7EB] dark:border-[#2A2D35]" />
+      <div className="h-24 rounded-2xl bg-white dark:bg-[#1A1C21] border border-[#E5E7EB] dark:border-[#2A2D35]" />
+      <div className="h-24 rounded-2xl bg-white dark:bg-[#1A1C21] border border-[#E5E7EB] dark:border-[#2A2D35] hidden lg:block" />
+      <div className="h-24 rounded-2xl bg-white dark:bg-[#1A1C21] border border-[#E5E7EB] dark:border-[#2A2D35] hidden lg:block" />
     </div>
-    <div className="h-56 rounded-2xl bg-[#FFFFFF] dark:bg-[#191513] border border-[#E5DEC9] dark:border-[#2C2522]" />
+    <div className="h-56 rounded-2xl bg-white dark:bg-[#1A1C21] border border-[#E5E7EB] dark:border-[#2A2D35]" />
   </div>
 );
 
@@ -136,6 +137,7 @@ const MainApp: React.FC = () => {
   const quickFeedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [quickTourDone, setQuickTourDone] = useState<boolean>(() => hasCompletedQuickTour());
   const [isQuickTourOpen, setIsQuickTourOpen] = useState(false);
+  const [showSplash, setShowSplash] = useState<boolean>(() => onboardingCompleted);
   const prevOnboardingRef = useRef<boolean>(onboardingCompleted);
 
   const openQuickCreate = useCallback(
@@ -440,7 +442,7 @@ const MainApp: React.FC = () => {
 
   if (!onboardingCompleted) {
     return (
-      <Suspense fallback={<div className="min-h-screen bg-[#FAF7F2] dark:bg-[#13100E]" />}>
+      <Suspense fallback={<div className="min-h-screen bg-[#F5E9D6] dark:bg-[#1E1914]" />}>
         <OnboardingView />
       </Suspense>
     );
@@ -450,25 +452,17 @@ const MainApp: React.FC = () => {
   const isQuickCreateOpen = Boolean(quickCreateRequest);
 
   return (
-    <div className="min-h-screen bg-[#FAF7F2] dark:bg-[#13100E] text-[#1D1816] dark:text-[#F5EFE6] flex flex-col font-sans transition-colors selection:bg-[#A9442E] selection:text-white">
+    <div className="min-h-screen bg-[#F7F8FA] dark:bg-[#111215] text-[#1A1B1E] dark:text-[#F4F5F7] flex flex-col font-sans transition-colors selection:bg-[#1A1B1E] selection:text-white dark:selection:bg-[#F4F5F7] dark:selection:text-[#111215]">
+      {showSplash && <PastelSandSplash onDismiss={() => setShowSplash(false)} />}
       <Header
         currentTab={currentTab}
         setCurrentTab={(tab) => {
           closeQuickCreate();
           setCurrentTab(tab);
         }}
-        openAccountModal={() => {
-          setAccountInitialTab('preferences');
-          setIsAccountModalOpen(true);
-        }}
-        openNotificationCenter={() => setIsNotificationCenterOpen(true)}
-        openGlobalSearch={() => setIsGlobalSearchOpen(true)}
-        openAssistantModal={
-          enabledModules.aiAssistant ? () => setIsAssistantModalOpen(true) : undefined
-        }
       />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 pt-3 sm:pt-6 keyboard-safe-main">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 pt-[max(0.75rem,env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px))] md:pt-6 keyboard-safe-main">
         <NetworkStatusBanner />
         <InAppUpdateBanner
           onOpenBackup={() => {
@@ -490,6 +484,11 @@ const MainApp: React.FC = () => {
               onDismissTourPrompt={() => finishQuickTour()}
               isFinanceLocked={isFinanceLocked}
               onOpenQuickCreate={openQuickCreate}
+              onOpenAccountSettings={() => {
+                setAccountInitialTab('preferences');
+                setIsAccountModalOpen(true);
+              }}
+              onOpenNotifications={() => setIsNotificationCenterOpen(true)}
               onOpenFinanceSection={(section) => {
                 setCurrentTab('financas');
                 setFinanceQuickOpen(section);
@@ -511,21 +510,21 @@ const MainApp: React.FC = () => {
           )}
           {currentTab === 'financas' &&
             (isFinanceLocked ? (
-              <div className="max-w-md mx-auto mt-8 sm:mt-16 bg-[#FFFFFF] dark:bg-[#191513] border border-[#E5DEC9] dark:border-[#2C2522] rounded-3xl p-6 sm:p-8 text-center space-y-5">
-                <div className="w-14 h-14 mx-auto rounded-2xl bg-[#F4E6DF] dark:bg-[#2B1F1B] text-[#A9442E] dark:text-[#E07A5F] border border-[#E5CBBF] dark:border-[#4A3229] flex items-center justify-center">
+              <div className="max-w-md mx-auto mt-8 sm:mt-16 bg-white dark:bg-[#1A1C21] border border-[#E5E7EB] dark:border-[#2A2D35] rounded-3xl p-6 sm:p-8 text-center space-y-5">
+                <div className="w-14 h-14 mx-auto rounded-2xl bg-[#FAF2E4] dark:bg-[#231D16] text-[#8A5A19] dark:text-[#E0A148] border border-[#EADBC3] dark:border-[#3D3225] flex items-center justify-center">
                   <Lock className="w-6 h-6" />
                 </div>
                 <div className="space-y-1.5">
-                  <h2 className="font-display text-xl font-semibold tracking-tight text-[#1D1816] dark:text-[#F5EFE6] text-balance">
+                  <h2 className="font-display text-xl font-bold tracking-tight text-[#1A1B1E] dark:text-[#F4F5F7] text-balance">
                     Finanças Protegidas
                   </h2>
-                  <p className="text-xs sm:text-sm text-[#5C534E] dark:text-[#AFA69F] leading-relaxed max-w-xs mx-auto">
+                  <p className="text-xs sm:text-sm text-[#5F6368] dark:text-[#9CA3AF] leading-relaxed max-w-xs mx-auto">
                     Confirme sua identidade com biometria ou PIN do aparelho para visualizar saldos e lançamentos.
                   </p>
                 </div>
 
                 {financeUnlockError && (
-                  <p className="text-xs font-medium text-[#B93842] dark:text-[#E06A72] bg-[#F7E5E7] dark:bg-[#2B1719] border border-[#E7BFC3] dark:border-[#55262A] rounded-xl px-3.5 py-2.5">
+                  <p className="text-xs font-medium text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/60 rounded-xl px-3.5 py-2.5">
                     {financeUnlockError}
                   </p>
                 )}
@@ -538,7 +537,7 @@ const MainApp: React.FC = () => {
                       void requestFinanceUnlock();
                     }}
                     disabled={isUnlockingFinance}
-                    className="pressable w-full min-h-[48px] px-5 rounded-2xl bg-[#A9442E] hover:bg-[#933824] dark:bg-[#E07A5F] dark:text-[#13100E] text-white text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+                    className="pressable w-full min-h-[48px] px-5 rounded-full bg-[#1A1B1E] hover:bg-[#2D2F34] dark:bg-[#F4F5F7] dark:hover:bg-[#E2E4E9] dark:text-[#111215] text-white text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
                   >
                     <Fingerprint className="w-4 h-4" />
                     <span>{isUnlockingFinance ? 'Verificando...' : 'Desbloquear com Biometria'}</span>
@@ -549,7 +548,7 @@ const MainApp: React.FC = () => {
                       hapticImpactLight();
                       setCurrentTab('dashboard');
                     }}
-                    className="pressable w-full min-h-[44px] rounded-xl text-xs font-semibold text-[#5C534E] dark:text-[#AFA69F] hover:text-[#1D1816] dark:hover:text-[#F5EFE6] hover:bg-[#EFE9DF] dark:hover:bg-[#241E1B] cursor-pointer"
+                    className="pressable w-full min-h-[44px] rounded-full text-xs font-semibold text-[#5F6368] dark:text-[#9CA3AF] hover:text-[#1A1B1E] dark:hover:text-[#F4F5F7] hover:bg-[#F2F3F5] dark:hover:bg-[#24272E] cursor-pointer"
                   >
                     Voltar para Início
                   </button>
@@ -587,7 +586,7 @@ const MainApp: React.FC = () => {
       />
 
       {quickCreateFeedback && (
-        <div className="fixed bottom-24 md:bottom-8 left-1/2 -translate-x-1/2 z-40 px-4 py-2.5 rounded-2xl bg-[#1D1816] dark:bg-[#F5EFE6] text-[#FAF7F2] dark:text-[#13100E] shadow-xl flex items-center gap-3 text-xs font-semibold animate-sheet-up max-w-[calc(100vw-2rem)]">
+        <div className="fixed bottom-24 md:bottom-8 left-1/2 -translate-x-1/2 z-40 px-4 py-2.5 rounded-full bg-[#1A1B1E] dark:bg-[#F4F5F7] text-white dark:text-[#111215] shadow-xl flex items-center gap-3 text-xs font-semibold animate-sheet-up max-w-[calc(100vw-2rem)]">
           <span className="truncate">{quickCreateFeedback.text}</span>
           {quickCreateFeedback.targetTab && quickCreateFeedback.targetTab !== currentTab && (
             <button
@@ -597,7 +596,7 @@ const MainApp: React.FC = () => {
                 setQuickCreateFeedback(null);
                 if (target) setCurrentTab(target);
               }}
-              className="text-[#E07A5F] dark:text-[#A9442E] underline shrink-0 cursor-pointer"
+              className="text-[#E0A148] dark:text-[#8A5A19] underline shrink-0 cursor-pointer"
             >
               Ver
             </button>

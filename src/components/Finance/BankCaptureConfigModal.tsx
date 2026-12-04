@@ -215,20 +215,20 @@ export const BankCaptureConfigModal: React.FC<BankCaptureConfigModalProps> = ({
         aria-modal="true"
         aria-labelledby="bank-capture-config-title"
         onClick={(e) => e.stopPropagation()}
-        className="w-full sm:max-w-2xl bg-white dark:bg-zinc-900 rounded-t-3xl sm:rounded-3xl border-t sm:border border-zinc-200/80 dark:border-zinc-800 shadow-2xl max-h-[90dvh] pb-[env(safe-area-inset-bottom,0px)] sm:pb-0 keyboard-modal-sheet animate-bottom-sheet flex flex-col overflow-hidden"
+        className="w-full sm:max-w-2xl bg-white dark:bg-[#1A1C21] rounded-t-3xl sm:rounded-3xl border-t sm:border border-[#E5E7EB] dark:border-[#2A2D35] shadow-2xl max-h-[90dvh] pb-[env(safe-area-inset-bottom,0px)] sm:pb-0 keyboard-modal-sheet animate-bottom-sheet flex flex-col overflow-hidden"
       >
-        <div className="sm:hidden w-10 h-1 rounded-full bg-zinc-300 dark:bg-zinc-700 mx-auto mt-3 shrink-0" />
+        <div className="sm:hidden w-10 h-1 rounded-full bg-[#D1D5DB] dark:bg-[#363A45] mx-auto mt-3 shrink-0" />
 
         {/* Header */}
-        <div className="px-5 pt-4 pb-3 border-b border-zinc-100 dark:border-zinc-800 flex items-center justify-between gap-3 shrink-0">
+        <div className="px-5 pt-4 pb-3 border-b border-[#F3F4F6] dark:border-[#22252C] flex items-center justify-between gap-3 shrink-0">
           <div className="min-w-0">
             <h2
               id="bank-capture-config-title"
-              className="text-base sm:text-lg font-bold text-zinc-900 dark:text-zinc-100 truncate"
+              className="text-base sm:text-lg font-bold text-[#1A1B1E] dark:text-[#F4F5F7] truncate"
             >
               Reconhecimento Financeiro & Fontes
             </h2>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
+            <p className="text-xs text-[#6B7280] dark:text-[#9CA3AF]">
               Bancos, Google Wallet, SMS, apps manuais e mensagens programadas
             </p>
           </div>
@@ -236,25 +236,25 @@ export const BankCaptureConfigModal: React.FC<BankCaptureConfigModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Fechar configurações de captura"
-            className="pressable w-10 h-10 rounded-full text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-center cursor-pointer shrink-0"
+            className="pressable w-10 h-10 rounded-full text-[#9CA3AF] hover:text-[#1A1B1E] dark:hover:text-[#F4F5F7] hover:bg-[#F2F3F5] dark:hover:bg-[#24272E] flex items-center justify-center cursor-pointer shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Tab Bar */}
-        <div className="px-5 pt-3 pb-2 border-b border-zinc-100 dark:border-zinc-800 shrink-0">
-          <div className="grid grid-cols-3 gap-1 bg-zinc-100 dark:bg-zinc-800/80 p-1 rounded-xl">
+        <div className="px-5 pt-3 pb-2 border-b border-[#F3F4F6] dark:border-[#22252C] shrink-0">
+          <div className="grid grid-cols-3 gap-1 bg-[#F2F3F5] dark:bg-[#24272E] p-1 rounded-full">
             <button
               type="button"
               onClick={() => {
                 hapticSelection();
                 setActiveTab('sources');
               }}
-              className={`px-2 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap truncate ${
+              className={`px-2 py-2 rounded-full text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap truncate ${
                 activeTab === 'sources'
-                  ? 'bg-white dark:bg-zinc-700 text-zinc-900 dark:text-zinc-100 shadow-xs'
-                  : 'text-zinc-600 dark:text-zinc-400'
+                  ? 'bg-[#1A1B1E] dark:bg-[#F4F5F7] text-white dark:text-[#111215] shadow-xs'
+                  : 'text-[#6B7280] dark:text-[#9CA3AF]'
               }`}
             >
               Fontes Automáticas
@@ -265,10 +265,10 @@ export const BankCaptureConfigModal: React.FC<BankCaptureConfigModalProps> = ({
                 hapticSelection();
                 setActiveTab('manual_apps');
               }}
-              className={`px-2 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap truncate ${
+              className={`px-2 py-2 rounded-full text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap truncate ${
                 activeTab === 'manual_apps'
-                  ? 'bg-white dark:bg-zinc-700 text-zinc-900 dark:text-zinc-100 shadow-xs'
-                  : 'text-zinc-600 dark:text-zinc-400'
+                  ? 'bg-[#1A1B1E] dark:bg-[#F4F5F7] text-white dark:text-[#111215] shadow-xs'
+                  : 'text-[#6B7280] dark:text-[#9CA3AF]'
               }`}
             >
               Apps Manuais ({bankCaptureSettings.manualApps.filter((a) => a.enabled).length})
@@ -279,10 +279,10 @@ export const BankCaptureConfigModal: React.FC<BankCaptureConfigModalProps> = ({
                 hapticSelection();
                 setActiveTab('scheduled');
               }}
-              className={`px-2 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap truncate ${
+              className={`px-2 py-2 rounded-full text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap truncate ${
                 activeTab === 'scheduled'
-                  ? 'bg-white dark:bg-zinc-700 text-zinc-900 dark:text-zinc-100 shadow-xs'
-                  : 'text-zinc-600 dark:text-zinc-400'
+                  ? 'bg-[#1A1B1E] dark:bg-[#F4F5F7] text-white dark:text-[#111215] shadow-xs'
+                  : 'text-[#6B7280] dark:text-[#9CA3AF]'
               }`}
             >
               Programadas ({scheduledValueMessages.filter((m) => m.enabled).length})
@@ -326,7 +326,7 @@ export const BankCaptureConfigModal: React.FC<BankCaptureConfigModalProps> = ({
                     <button
                       type="button"
                       onClick={() => void openBankListenerSettings()}
-                      className="pressable px-3 py-2 rounded-xl bg-[#A9442E] hover:bg-[#8E3624] dark:bg-[#E07A5F] dark:hover:bg-[#C9674D] text-white dark:text-[#191513] text-xs font-semibold cursor-pointer whitespace-nowrap"
+                      className="pressable px-3.5 py-2 rounded-full bg-[#1A1B1E] hover:bg-[#2C2E33] dark:bg-[#F4F5F7] dark:hover:bg-[#E5E7EB] text-white dark:text-[#111215] text-xs font-semibold cursor-pointer whitespace-nowrap"
                     >
                       {bankListenerPermission ? 'Ajustar no Android' : 'Ativar no Android'}
                     </button>
@@ -334,14 +334,14 @@ export const BankCaptureConfigModal: React.FC<BankCaptureConfigModalProps> = ({
                       type="button"
                       onClick={() => void refreshBankListenerPermission()}
                       aria-label="Verificar permissão"
-                      className="pressable w-9 h-9 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 flex items-center justify-center cursor-pointer"
+                      className="pressable w-9 h-9 rounded-full border border-[#E5E7EB] dark:border-[#2A2D35] bg-white dark:bg-[#111215] text-[#6B7280] dark:text-[#9CA3AF] flex items-center justify-center cursor-pointer"
                     >
                       <RefreshCw className="w-3.5 h-3.5" />
                     </button>
                   </div>
                 </div>
               ) : (
-                <div className="p-3.5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-800/40 text-xs text-zinc-600 dark:text-zinc-300">
+                <div className="p-3.5 rounded-2xl border border-[#E5E7EB] dark:border-[#2A2D35] bg-[#F7F8FA] dark:bg-[#111215] text-xs text-[#6B7280] dark:text-[#9CA3AF]">
                   Na versão Web você pode usar mensagens programadas com valores abaixo e colar qualquer aviso bancário, SMS ou recibo Google Wallet no botão <strong>Colar aviso / SMS</strong>. No APK Android a leitura das fontes abaixo é automática.
                 </div>
               )}
@@ -349,7 +349,7 @@ export const BankCaptureConfigModal: React.FC<BankCaptureConfigModalProps> = ({
               {/* Source Toggle Cards */}
               <div className="space-y-2.5">
                 <ToggleRow
-                  icon={<Landmark className="w-4 h-4 text-[#A9442E] dark:text-[#E07A5F]" />}
+                  icon={<Landmark className="w-4 h-4 text-[#E05A47] dark:text-[#F08070]" />}
                   title="Bancos e Fintechs (Push)"
                   description="Nubank, InfinitePay, Itaú, Bradesco, Santander, BB, Caixa, Inter, C6, Mercado Pago, PicPay, BTG, PagBank, iti, Banrisul e mais."
                   checked={bankCaptureSettings.captureBanksEnabled}
@@ -481,15 +481,15 @@ export const BankCaptureConfigModal: React.FC<BankCaptureConfigModalProps> = ({
                         }}
                         className={`pressable px-3 py-2 rounded-xl border text-left flex items-center justify-between gap-2 text-xs cursor-pointer transition-colors ${
                           isEnabled
-                            ? 'bg-[#F4E6DF] dark:bg-[#2B1F1B] border-[#E5CBBF] dark:border-[#4A3229] text-[#A9442E] dark:text-[#E07A5F] font-semibold'
-                            : 'bg-[#FAF7F2] dark:bg-[#241E1B]/70 border-[#E5DEC9] dark:border-[#2C2522] text-[#1D1816] dark:text-[#F5EFE6]'
+                            ? 'bg-[#FAF2E4] dark:bg-[#231D16] border-[#E9D9BE] dark:border-[#4A3B26] text-[#8C5E22] dark:text-[#E2C8A0] font-semibold'
+                            : 'bg-[#F7F8FA] dark:bg-[#24272E] border-[#E5E7EB] dark:border-[#2A2D35] text-[#1A1B1E] dark:text-[#F4F5F7]'
                         }`}
                       >
                         <span className="truncate">{sug.label}</span>
                         {isEnabled ? (
                           <Check className="w-3.5 h-3.5 shrink-0" />
                         ) : (
-                          <Plus className="w-3.5 h-3.5 shrink-0 text-zinc-400" />
+                          <Plus className="w-3.5 h-3.5 shrink-0 text-[#9CA3AF]" />
                         )}
                       </button>
                     );
@@ -501,13 +501,13 @@ export const BankCaptureConfigModal: React.FC<BankCaptureConfigModalProps> = ({
               {bankListenerSupported && (
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-xs font-bold text-zinc-800 dark:text-zinc-200 uppercase tracking-wider">
+                    <h3 className="text-xs font-bold text-[#1A1B1E] dark:text-[#F4F5F7] uppercase tracking-wider">
                       Apps instalados no dispositivo
                     </h3>
                     <button
                       type="button"
                       onClick={() => void handleRefreshApps()}
-                      className="text-xs font-semibold text-[#A9442E] dark:text-[#E07A5F] inline-flex items-center gap-1 cursor-pointer"
+                      className="text-xs font-semibold text-[#1A1B1E] dark:text-[#F4F5F7] underline underline-offset-2 inline-flex items-center gap-1 cursor-pointer"
                     >
                       <RefreshCw className={`w-3 h-3 ${loadingApps ? 'animate-spin' : ''}`} />
                       <span>Atualizar lista</span>
@@ -615,7 +615,7 @@ export const BankCaptureConfigModal: React.FC<BankCaptureConfigModalProps> = ({
                 )}
                 <button
                   type="submit"
-                  className="pressable min-h-[40px] px-4 py-2 rounded-xl bg-[#A9442E] hover:bg-[#8E3624] dark:bg-[#E07A5F] dark:hover:bg-[#C9674D] text-white dark:text-[#191513] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                  className="pressable min-h-[40px] px-4 py-2 rounded-full bg-[#1A1B1E] hover:bg-[#2C2E33] dark:bg-[#F4F5F7] dark:hover:bg-[#E5E7EB] text-white dark:text-[#111215] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Adicionar app manual</span>
@@ -789,14 +789,14 @@ export const BankCaptureConfigModal: React.FC<BankCaptureConfigModalProps> = ({
                 </div>
 
                 {schedFeedback && (
-                  <p className="text-xs font-medium text-[#A9442E] dark:text-[#E07A5F]">
+                  <p className="text-xs font-medium text-[#8C5E22] dark:text-[#E2C8A0]">
                     {schedFeedback}
                   </p>
                 )}
 
                 <button
                   type="submit"
-                  className="pressable w-full sm:w-auto min-h-[40px] px-4 py-2 rounded-xl bg-[#A9442E] hover:bg-[#8E3624] dark:bg-[#E07A5F] dark:hover:bg-[#C9674D] text-white dark:text-[#191513] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="pressable w-full sm:w-auto min-h-[40px] px-5 py-2 rounded-full bg-[#1A1B1E] hover:bg-[#2C2E33] dark:bg-[#F4F5F7] dark:hover:bg-[#E5E7EB] text-white dark:text-[#111215] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <BellRing className="w-3.5 h-3.5" />
                   <span>Salvar mensagem programada</span>
@@ -851,7 +851,7 @@ export const BankCaptureConfigModal: React.FC<BankCaptureConfigModalProps> = ({
                               setTimeout(() => setSchedFeedback(null), 3000);
                             }}
                             title="Enviar agora para fila de revisão"
-                            className="pressable px-2.5 py-1.5 rounded-lg border border-[#E5CBBF] dark:border-[#4A3229] text-[#A9442E] dark:text-[#E07A5F] text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                            className="pressable px-2.5 py-1.5 rounded-full border border-[#E5E7EB] dark:border-[#2A2D35] bg-[#F2F3F5] dark:bg-[#24272E] text-[#1A1B1E] dark:text-[#F4F5F7] text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
                           >
                             <Play className="w-3 h-3" />
                             <span>Enviar</span>
@@ -907,14 +907,14 @@ const ToggleRow: React.FC<ToggleRowProps> = ({
   checked,
   onToggle,
 }) => (
-  <div className="p-3.5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 flex items-center justify-between gap-3">
+  <div className="p-3.5 rounded-2xl border border-[#E5E7EB] dark:border-[#2A2D35] flex items-center justify-between gap-3">
     <div className="flex items-start gap-3 min-w-0">
-      <div className="w-9 h-9 rounded-xl bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center shrink-0 mt-0.5">
+      <div className="w-9 h-9 rounded-xl bg-[#F2F3F5] dark:bg-[#24272E] flex items-center justify-center shrink-0 mt-0.5">
         {icon}
       </div>
       <div className="min-w-0">
-        <p className="text-xs font-bold text-zinc-900 dark:text-zinc-100">{title}</p>
-        <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5 leading-relaxed">
+        <p className="text-xs font-bold text-[#1A1B1E] dark:text-[#F4F5F7]">{title}</p>
+        <p className="text-[11px] text-[#6B7280] dark:text-[#9CA3AF] mt-0.5 leading-relaxed">
           {description}
         </p>
       </div>
@@ -925,12 +925,14 @@ const ToggleRow: React.FC<ToggleRowProps> = ({
       aria-checked={checked}
       onClick={onToggle}
       className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${
-        checked ? 'bg-[#A9442E] dark:bg-[#E07A5F]' : 'bg-[#D8CFC0] dark:bg-[#3A322D]'
+        checked ? 'bg-[#1A1B1E] dark:bg-[#F4F5F7]' : 'bg-[#D1D5DB] dark:bg-[#363A45]'
       }`}
     >
       <span
-        className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-xs transition-transform ${
-          checked ? 'translate-x-5' : 'translate-x-0'
+        className={`pointer-events-none inline-block h-5 w-5 transform rounded-full shadow-xs transition-transform ${
+          checked
+            ? 'translate-x-5 bg-white dark:bg-[#111215]'
+            : 'translate-x-0 bg-white'
         }`}
       />
     </button>
